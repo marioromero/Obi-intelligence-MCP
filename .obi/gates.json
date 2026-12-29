@@ -2,9 +2,26 @@
   "schema": 1,
   "gates": {
     "harness": {
-      "argv": ["python3", "-m", "unittest", "discover", "-s", "tests/harness", "-v"],
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/harness",
+        "-v"
+      ],
       "timeout_s": 90,
       "category": "HARNESS"
+    },
+    "product": {
+      "argv": [
+        "composer",
+        "--working-dir=service",
+        "test"
+      ],
+      "timeout_s": 180,
+      "category": "PRODUCT"
     }
   },
   "product_ready": false,

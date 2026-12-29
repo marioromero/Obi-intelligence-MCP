@@ -4,10 +4,10 @@
   "repository": "marioromero/Obi-intelligence-MCP",
   "default_branch": "main",
   "phase": "SETUP",
-  "status": "SETUP_PENDING",
-  "next_actor": "ARCH",
-  "next_action": "Emitir OBI-010: scaffold local con Laravel y CI",
-  "active_task": null,
+  "status": "ACTIVE",
+  "next_actor": "OC",
+  "next_action": "OpenCode: implementar y publicar candidato OBI-010; no desplegar",
+  "active_task": "OBI-010",
   "completed": [
     "OBI-000"
   ],

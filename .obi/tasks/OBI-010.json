@@ -1,0 +1,24 @@
+{
+  "id": "OBI-010",
+  "status": "APPROVED",
+  "base": "32dc0eeffc2cfccc5616c21529da5c40b98143ee",
+  "branch": "obi/OBI-010",
+  "issue": null,
+  "allowed_paths": [
+    "service/",
+    ".github/workflows/product-ci.yml"
+  ],
+  "gates": [
+    "harness",
+    "product"
+  ],
+  "acceptance": [
+    "Crear scaffold Laravel 13.x headless bajo service/, con laravel/mcp, Composer lock y dependencias compatibles PHP 8.3; sin frontend, Vite, npm, SDK LLM ni migraciones ejecutadas; no cambiar archivos del harness. Configurar PHP 8.3 en Composer platform si es útil para reproducibilidad, sin fingir extensiones.",
+    "Health JSON mínimo sin datos internos; ruta MCP HTTP con una herramienta sintética de prueba y REST JSON de prueba, ambos reutilizan mismo servicio inofensivo determinista. Solo habilitar herramientas de demostración en local/testing, deshabilitadas por defecto en producción. No acceso SQL, credenciales, DB real ni OAuth real todavía.",
+    "Pruebas PHPUnit/Artisan para health, equivalencia de REST/MCP y prueba de bloqueo de demo en producción; confirmar HTTP MCP initialize, tools/list y tools/call con fixture local (no solo existencia de ruta), resultados válidos según protocolo.",
+    "Composer test pasa en cPanel dev con fixtures, sin .env productivo: drivers de cache/session/queue locales no DB cuando sea posible, config test sintética; composer validate, check-platform-reqs y audit o reportar hallazgos. No usar --ignore-platform-reqs, no force, no comprar servicios.",
+    "Agregar workflow product-ci.yml para pull_request y push main: checkout, setup PHP 8.3 y extensiones (acciones fijadas a SHA verificado o herramientas disponibles), composer install desde lock y composer --working-dir=service test. La CI de producto debe correr tests reales, no echo. No editar harness.yml.",
+    "Entregar PR contra main de la rama exacta, SHA, comandos y resultados, CI de candidato (harness y producto), versión instalada, evidencia MCP y limitaciones. No publicar en cPanel web, no merge, no otro paquete ni acceso real. Si hay bloqueo, entregar uno concreto sin workaround inseguro."
+  ],
+  "notes": "Leer AGENTS, docs/harness/WORKFLOW, PRODUCT, ARCHITECTURE, CONTRACTS, SECURITY, ACCEPTANCE y OPERATIONS. Después de fetch main verificado, crear rama desde despacho actual. Instalar solo dependencias del setup controladas y versionadas. Laravel root en service/ evita colisiones. El harness 1.0 prohíbe modificar control durante tarea. Si se necesita un cambio de control, ARCH lo realiza. Mantener un checkout permanente; el endpoint público HTTPS, OAuth y cuenta real Pro 100 son OBI-020 o posterior. No exponer demo a internet en esta tarea."
+}
