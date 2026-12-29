@@ -120,7 +120,7 @@ def version(cmd):
         if p.returncode:
             return {"status": "UNAVAILABLE"}
         line = p.stdout.decode("utf-8", "replace").splitlines()
-        m = re.search(r"\b\d+\.\d+(?:\.\d+)?(?:[-+][A-Za-z0-9.]+)?\b", line[0] if line else "")
+        m = re.search(r"(?<!\d)\d+\.\d+(?:\.\d+)?(?:[-+][A-Za-z0-9.]+)?\b", line[0] if line else "")
         return {"status": "FOUND", "version": m.group() if m else "UNKNOWN"}
     except (OSError, subprocess.TimeoutExpired):
         return {"status": "UNAVAILABLE"}

@@ -10,10 +10,16 @@ from tools import obi
 class HarnessTests(unittest.TestCase):
     def test_bootstrap(self):
         s = obi.validate()
-        self.assertEqual(s["phase"], "ONBOARDING")
-        self.assertIsNone(s["active_task"])
-        with self.assertRaises(obi.Block):
-            obi.scope()
+        self.assertIn(s["phase"], obi.STAGES)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shutil.copytree(obi.ROOT / ".obi", root / ".obi")
+            p = root / ".obi/state.json"
+            state = json.loads(p.read_text())
+            state.update(phase="ONBOARDING", status="DIAGNOSTIC_PENDING", active_task=None, completed=[])
+            p.write_text(json.dumps(state))
+            with self.assertRaises(obi.Block):
+                obi.scope(root)
 
     def test_paths(self):
         for path in ("app/query.php", "tests/fixtures/seed.sql", ".env.example"):
@@ -54,10 +60,10 @@ class HarnessTests(unittest.TestCase):
             base = git("rev-parse", "HEAD")
             state = root / ".obi/state.json"
             s = json.loads(state.read_text())
-            s.update(phase="SETUP", status="ACTIVE", active_task="OBI-010", completed=["OBI-000"])
+            s.update(phase="SETUP", status="ACTIVE", active_task="OBI-010", completed=["OBI-000"], next_actor="OC")
             state.write_text(json.dumps(s))
             task = root / ".obi/tasks/OBI-010.json"
-            task.parent.mkdir()
+            task.parent.mkdir(exist_ok=True)
             task.write_text(json.dumps(dict(id="OBI-010",status="APPROVED",base=base,branch="obi/OBI-010",allowed_paths=["app/"],acceptance=["fixture"],gates=["harness"])))
             git("add", ".obi")
             git("commit", "-m", "dispatch")
@@ -73,7 +79,7 @@ class HarnessTests(unittest.TestCase):
             git("add", "app")
             git("commit", "-m", "candidate")
             self.assertEqual(obi.scope(root)["paths"], ["app/ok.php"])
-            (root / ".obi/state.json").write_text(json.dumps({**s, "next_actor":"OC"}))
+            (root / ".obi/state.json").write_text(json.dumps({**s, "next_actor":"OWNER"}))
             with self.assertRaises(obi.Block):
                 obi.scope(root)
 
