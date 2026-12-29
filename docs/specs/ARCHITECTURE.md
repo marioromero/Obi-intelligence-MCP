@@ -1,0 +1,24 @@
+# Arquitectura OBI
+Status: propuesta técnica; runtime/versión pendiente OBI-000.
+
+## Principios
+Modular monolito headless. Dos herramientas de negocio, un servicio de políticas y consultas. Agnóstico de cliente IA y del CRM. Un adaptador por motor y por transporte, no abstracción universal SQL: se anuncia dialecto, versión/capacidades, y cada driver interpreta y valida su propio dialecto. Sin dependencia de Vue, SDK de modelos, API LLM, cron de análisis, contenedores obligatorios, daemon permanente o Redis salvo necesidad demostrada.
+
+## Runtime
+Preferencia PHP por cPanel compartido y PDO; evaluar Laravel MCP + Passport frente a implementación PHP con SDK mantenido, según PHP/Composer, compatibilidad MCP HTTP, OAuth y coste. Python/Node solo si el hosting soporta ejecución web, dependencias y procesos sin artificios; no instalar ni seleccionar definitivamente por memoria de otro proyecto. Confirmar document root, TLS, routing, acceso saliente MariaDB, tiempo máximo, upload/request caps, extensiones, proxy/SSE/streamable HTTP. Preferir respuestas HTTP JSON sin streaming prolongado si protocolo y cliente lo soportan; comprobar handshake, OAuth discovery y llamadas reales. No construir protocolo ni parser SQL casero. Registrar versiones exactas, lockfile y gates tras preflight. El harness usa Python 3.11+ fuera del runtime del producto.
+## Capas
+- Transportes: MCP remoto (Streamable HTTP) y REST HTTPS de respaldo, interfaces versionadas. Adaptador Sites del cliente opcional, llama REST; no contiene negocio, ni DB credentials, ni acceso directo a MariaDB.
+- Auth y tenant resolver: identidad verificada, membresía, fuentes permitidas y capacidades. El cliente nunca elige libremente la identidad/tenant.
+- Application: get_business_context y execute_query invocan autorización, catálogo y política SQL; DTO/errores consistentes. Única implementación de reglas.
+- Data sources: interfaz enumerar metadatos autorizados, dialecto, validar capacidad, ejecutar solo lectura con timeout y límites, devolver tipos/filas. MariaDB primero, MySQL/PostgreSQL/SQL Server post-MVP; no escribir adaptadores vacíos ni prometer compatibilidad.
+- Control plane: registro de tenants, membresías, fuentes, contexto versionado, referencias a secretos, límites y auditoría; independiente de las tablas empresariales. Selección de almacenamiento interno (persistente, mínimo privilegio) pendiente. Config. privada fuera de public_html y de Git. Cifrado con clave separada. No almacenar resultados de consultas.
+## Límites de producto
+Mantener el core agnóstico a clientes; dialectos explícitos, autenticación estándar y formatos transportables. Una consulta = una fuente. Para cruces entre fuentes el asistente combina resultados agregados, sin federación SQL MVP. Se puede separar infraestructura más adelante, no ahora.
+## Referencias
+- Laravel MCP: https://laravel.com/docs/12.x/mcp
+- OpenAI: https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt
+- OpenAI Sites bridge: https://learn.chatgpt.com/docs/extend/mcp
+- Claude remote MCP: https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp
+- MCP: https://modelcontextprotocol.io/specification
+- MariaDB GRANT: https://mariadb.com/docs/server/reference/sql-statements/account-management-sql-statements/grant
+Versiones, dependencias, formatos y comandos reales se cierran en setup y quedan anotados acá.

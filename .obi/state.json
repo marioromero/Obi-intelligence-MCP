@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "harness_version": "1.0.0",
+  "repository": "marioromero/Obi-intelligence-MCP",
+  "default_branch": "main",
+  "phase": "ONBOARDING",
+  "status": "DIAGNOSTIC_PENDING",
+  "next_actor": "OWNER",
+  "next_action": "Abrir OpenCode en el checkout permanente del repositorio y escribir OK para diagnóstico OBI-000",
+  "active_task": null,
+  "completed": [],
+  "runtime": null,
+  "development_root": null,
+  "compatibility": {
+    "chatgpt_pro_100_direct": "UNVERIFIED",
+    "chatgpt_pro_100_sites_bridge": "DOCUMENTED_NOT_TESTED",
+    "chatgpt_business": "DOCUMENTED_NOT_TESTED",
+    "claude_free_pro": "DOCUMENTED_NOT_TESTED",
+    "gemini_chile": "DEFERRED"
+  }
+}

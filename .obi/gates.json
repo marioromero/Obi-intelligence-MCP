@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "gates": {
+    "harness": {
+      "argv": ["python3", "-m", "unittest", "discover", "-s", "tests/harness", "-v"],
+      "timeout_s": 90,
+      "category": "HARNESS"
+    }
+  },
+  "product_ready": false,
+  "note": "ARCH incorporará gates reales del stack aprobado, sin comandos de relleno. El gate del harness no acredita el producto."
+}

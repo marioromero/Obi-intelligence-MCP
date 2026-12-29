@@ -1,0 +1,9 @@
+# Decisiones y límites
+- D01 — Confirmado por OWNER en conversación: asistente de IA del cliente como interfaz, sin componente dentro del CRM.
+- D02 — Confirmado: MCP multiempresa agnóstico a proveedor IA y motor en la medida útil; MariaDB primera implementación, extensiones futuras.
+- D03 — Confirmado: ChatGPT genera SQL; dos herramientas genéricas; servidor media, valida, audita y devuelve datos. Sin escrituras empresariales.
+- D04 — Confirmado: repositorio OBI separado, desarrollo remoto en sesión cPanel con OpenCode y guía de una acción por vez.
+- D05 — Confirmado: harness ligero especializado headless, no copiar todo Harness Híbrido 3.1.0; preservar continuidad de OK, Git/PR, specs, pruebas, seguridad. Fuente de diseño: marioromero/harness-h-brido-1, main 5ea7ceecf077d9d1a4a8c6e75568d268208e6646 (3.1.0). Sin modificación de ese repositorio.
+- D06 — Propuesta de ARCH: interfaz REST paralela para puente Sites y MCP directo; ambos mismo núcleo. Compatibilidad real Pro 100 no certificada. Probar temprano con cuenta del cliente, fixtures; no pedir cambio de plan por adelantado.
+- D07 — Pendiente: runtime/framework y versiones, raíz canónica y configuración OpenCode verificadas en cPanel; preferencia PHP. No instalar todavía.
+- D08 — Pendiente: métodos de autenticación/registro, almacenamiento de control, política exacta de límites/retención, permisos y esquema del piloto. La definición de negocio y autorización para datos reales requieren OWNER. No bloquear diagnóstico por esos temas.

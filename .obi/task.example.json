@@ -1,0 +1,11 @@
+{
+  "id": "OBI-010",
+  "status": "APPROVED",
+  "base": "REPLACE_WITH_40_CHAR_COMMIT_SHA",
+  "branch": "obi/OBI-010",
+  "issue": null,
+  "allowed_paths": ["app/", "tests/product/", "composer.json", "composer.lock"],
+  "acceptance": ["Ejemplo: reemplazar por criterios observables aprobados"],
+  "gates": ["harness", "product"],
+  "notes": "Plantilla ilustrativa. No autoriza trabajo."
+}

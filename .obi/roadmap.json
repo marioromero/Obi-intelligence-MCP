@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "groups": [
+    {"id":"OBI-000","title":"Preflight cPanel y sesión OpenCode; decisión de stack","stage":"ONBOARDING","depends_on":[],"requirements":["R01","R09"]},
+    {"id":"OBI-010","title":"Scaffold headless, transporte MCP de prueba, REST de prueba y CI de aplicación","stage":"SETUP","depends_on":["OBI-000"],"requirements":["R01","R02","R09"]},
+    {"id":"OBI-020","title":"Probar cuenta ChatGPT Pro 100 directa o puente privado con datos sintéticos; Claude","stage":"SETUP","depends_on":["OBI-010"],"requirements":["R02","R08"]},
+    {"id":"OBI-030","title":"Identidad, tenants, fuentes y configuración segura","stage":"BACKEND","depends_on":["OBI-020"],"requirements":["R03","R04","R07"]},
+    {"id":"OBI-040","title":"Catálogo empresarial versionado e importación de metadatos","stage":"BACKEND","depends_on":["OBI-030"],"requirements":["R05"]},
+    {"id":"OBI-050","title":"Adaptador MariaDB y guard SQL de solo lectura","stage":"BACKEND","depends_on":["OBI-040"],"requirements":["R04","R06","R07"]},
+    {"id":"OBI-060","title":"Dos herramientas, adaptadores MCP/REST y auditoría","stage":"BACKEND","depends_on":["OBI-050"],"requirements":["R02","R06","R07"]},
+    {"id":"OBI-070","title":"Pruebas E2E multiempresa y análisis desde clientes IA","stage":"INTEGRATION","depends_on":["OBI-060"],"requirements":["R02","R03","R04","R05","R06","R07","R08"]},
+    {"id":"OBI-080","title":"Onboarding del CRM piloto y comparación con cifras de referencia","stage":"INTEGRATION","depends_on":["OBI-070"],"requirements":["R05","R06","R08","R09"]},
+    {"id":"OBI-090","title":"Release autorizado y operación","stage":"RELEASE","depends_on":["OBI-080"],"requirements":["R09"]}
+  ]
+}
