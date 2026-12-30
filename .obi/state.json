@@ -6,7 +6,7 @@
   "phase": "SETUP",
   "status": "WAITING_OWNER",
   "next_actor": "OWNER",
-  "next_action": "OWNER: install/verify private b2b0db5 release and provision separate shared-oauth directory, exact callback pasted locally, private keys/control DB/migrations/static public client via reviewed recipe. No activation/current change. Then create synthetic user, verify and activate. OBI-020 remains pending.",
+  "next_action": "OWNER: re-detect OAuth in the exact ChatGPT Pro 100 form; verify unchanged callback, static client ID, no secret, auth none, scope mcp:use, PKCE S256, metadata endpoints. Create plugin and authenticate with synthetic user privately, invoke demo_snapshot. No real data. ARCH verifies sanitized results; OBI-020 pending.",
   "active_task": null,
   "completed": [
     "OBI-000",
@@ -84,7 +84,7 @@
     "hostname": "obi-mcp.trarocrm.cl",
     "document_root": "~/obi-mcp.trarocrm.cl",
     "tls": "OWNER_VERIFIED_CURL_0",
-    "status": "HTTPS_AUTHENTICATED_SYNTHETIC_VERIFIED_OWNER",
+    "status": "OAUTH_SYNTHETIC_PUBLIC_DISCOVERY_VERIFIED_OWNER",
     "private_app_root": "~/apps/obi-mcp",
     "http_probe": 200,
     "note": "curl HTTPS sin -k: HTTP 200, TLS 0; no acredita PHP web, routing, auth, OAuth ni endpoint MCP publicado.",
@@ -104,9 +104,41 @@
     },
     "chatgpt_ui_observation": "OWNER confirms account is ChatGPT Pro 100; screenshot shows custom MCP server form; dropdown OAuth, no auth, OAuth or no auth. No static bearer. UI availability observed, actual registration/invocation unverified. Keep authentication; OAuth direct pilot prioritized over Sites.",
     "oauth_candidate": {
-      "status": "MERGED_AWAITING_PRIVATE_INSTALL",
+      "status": "DEPLOYED_SYNTHETIC",
       "sha": "b2b0db5f0e5d875b8fc470e24536c9b81f788dda"
     },
-    "chatgpt_oauth_ui_observation": "OWNER screenshot 2026-12-30: advanced settings form supports user-defined OAuth client, exact generated callback, client ID, optional client secret, token endpoint auth method none, base/default scopes, manual endpoints, PKCE S256 checkbox. Current bearer release has no OAuth metadata, detection failed as expected. No callback/client credentials saved in repository. Static public Passport client is compatible in form; actual OAuth flow/tool invocation pending."
+    "chatgpt_oauth_ui_observation": "OWNER screenshot 2026-12-30: advanced settings form supports user-defined OAuth client, exact generated callback, client ID, optional client secret, token endpoint auth method none, base/default scopes, manual endpoints, PKCE S256 checkbox. Current bearer release has no OAuth metadata, detection failed as expected. No callback/client credentials saved in repository. Static public Passport client is compatible in form; actual OAuth flow/tool invocation pending.",
+    "oauth_web_probe": {
+      "source": "OWNER HTTPS curl staging report",
+      "health": {
+        "status": "ok"
+      },
+      "protected_resource": {
+        "resource": "https://obi-mcp.trarocrm.cl/mcp",
+        "authorization_servers": [
+          "https://obi-mcp.trarocrm.cl"
+        ],
+        "scopes_supported": [
+          "mcp:use"
+        ]
+      },
+      "authorization_server": {
+        "issuer": "https://obi-mcp.trarocrm.cl",
+        "authorization_endpoint": "https://obi-mcp.trarocrm.cl/oauth/authorize",
+        "token_endpoint": "https://obi-mcp.trarocrm.cl/oauth/token",
+        "code_challenge_methods_supported": [
+          "S256"
+        ],
+        "grant_types_supported": [
+          "authorization_code",
+          "refresh_token"
+        ],
+        "token_endpoint_auth_methods_supported": [
+          "none"
+        ]
+      },
+      "unauth_mcp_get": 401,
+      "provisioning": "OWNER reports private control migrations, static client, synthetic user and configuration cache succeeded; staging active. Callback/client ID not recorded in Git."
+    }
   }
 }
