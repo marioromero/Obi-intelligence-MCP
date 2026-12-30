@@ -6,7 +6,7 @@
   "phase": "SETUP",
   "status": "WAITING_OWNER",
   "next_actor": "OWNER",
-  "next_action": "OWNER: preparar release privado del candidato OBI-020 revisado 80d55a5ec72491f9f9b94a0947bec790f66020d2 en ~/apps/obi-mcp; no activar docroot aún. ARCH coordina configuración privada, prueba web sintética, transporte/compatibilidad Pro 100 y Claude. OBI-020 no completado.",
+  "next_action": "OWNER: ejecutar sonda HTTPS autenticada sintética REST/MCP desde cPanel, verificar initialize/list/call, equivalencia y rechazo sin token. No compartir credencial. ARCH coordina prueba Pro 100/Claude posterior; OBI-020 sigue abierto.",
   "active_task": null,
   "completed": [
     "OBI-000",
@@ -19,7 +19,7 @@
     "mcp": "laravel/mcp 1.4.0",
     "python": "3.11.18",
     "opencode": "2.6.3",
-    "web": "UNVERIFIED"
+    "web": "HTTPS Laravel health and auth rejection observed externally; web PHP version not verified."
   },
   "development_root": "~/projects/obi-intelligence-mcp",
   "compatibility": {
@@ -59,9 +59,14 @@
     "hostname": "obi-mcp.trarocrm.cl",
     "document_root": "~/obi-mcp.trarocrm.cl",
     "tls": "OWNER_VERIFIED_CURL_0",
-    "status": "CANDIDATE_MERGED_AWAITING_PRIVATE_INSTALL",
+    "status": "PUBLIC_SYNTHETIC_HEALTH_AND_AUTH_REJECTION_OBSERVED",
     "private_app_root": "~/apps/obi-mcp",
     "http_probe": 200,
-    "note": "curl HTTPS sin -k: HTTP 200, TLS 0; no acredita PHP web, routing, auth, OAuth ni endpoint MCP publicado."
+    "note": "curl HTTPS sin -k: HTTP 200, TLS 0; no acredita PHP web, routing, auth, OAuth ni endpoint MCP publicado.",
+    "external_probe": {
+      "health": "{\"status\":\"ok\"}",
+      "unauth_demo": "AUTH_REQUIRED",
+      "source": "ARCH browser from external environment; no authenticated request, status codes not independently captured"
+    }
   }
 }
