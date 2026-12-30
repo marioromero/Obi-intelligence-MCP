@@ -82,6 +82,31 @@ class StagingAuthTest extends TestCase
         $this->assertSame($rest, json_decode($callJson['result']['content'][0]['text'], true, flags: JSON_THROW_ON_ERROR));
     }
 
+    public function test_staging_defaults_fail_closed_without_opt_in_or_token_hash(): void
+    {
+        $this->assertFalse((bool) config('obi.staging.enabled'));
+        $this->assertSame([], config('obi.staging.token_hashes'));
+
+        $this->app['env'] = 'staging';
+
+        $this->getJson('/v1/demo', ['Authorization' => 'Bearer '.self::TOKEN])->assertStatus(401)
+            ->assertJsonPath('error.code', 'AUTH_REQUIRED');
+
+        $initialize = [
+            'jsonrpc' => '2.0',
+            'id' => 1,
+            'method' => 'initialize',
+            'params' => [
+                'protocolVersion' => '2025-11-25',
+                'capabilities' => (object) [],
+                'clientInfo' => ['name' => 'phpunit', 'version' => '1.0.0'],
+            ],
+        ];
+
+        $this->mcp($initialize, self::TOKEN)->assertStatus(401)
+            ->assertJsonPath('error.code', 'AUTH_REQUIRED');
+    }
+
     public function test_staging_disabled_or_unconfigured_fails_closed(): void
     {
         $this->useStaging(false, $this->hashToken(self::TOKEN));
