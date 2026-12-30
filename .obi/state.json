@@ -6,7 +6,7 @@
   "phase": "SETUP",
   "status": "WAITING_OWNER",
   "next_actor": "OWNER",
-  "next_action": "OWNER: instalar release OAuth privado del candidato exacto b2b0db5f0e5d875b8fc470e24536c9b81f788dda sin alterar current, obtener callback exacto y opciones cliente estático público de ChatGPT Pro 100 antes de configurar/activar OAuth. OBI-020 pendiente de prueba real; solo datos sintéticos.",
+  "next_action": "OWNER: install/verify private b2b0db5 release and provision separate shared-oauth directory, exact callback pasted locally, private keys/control DB/migrations/static public client via reviewed recipe. No activation/current change. Then create synthetic user, verify and activate. OBI-020 remains pending.",
   "active_task": null,
   "completed": [
     "OBI-000",
@@ -25,7 +25,7 @@
   },
   "development_root": "~/projects/obi-intelligence-mcp",
   "compatibility": {
-    "chatgpt_pro_100_direct": "OWNER_CONFIRMED_PLAN_CUSTOM_MCP_UI_OAUTH_REQUIRED_NOT_CONNECTED",
+    "chatgpt_pro_100_direct": "OWNER_CONFIRMED_STATIC_PUBLIC_CLIENT_NONE_PKCE_UI_NOT_CONNECTED",
     "chatgpt_pro_100_sites_bridge": "DOCUMENTED_ANY_PLAN_NOT_TESTED",
     "chatgpt_business": "DOCUMENTED_NOT_TESTED",
     "claude_free_pro": "DOCUMENTED_NOT_TESTED",
@@ -106,6 +106,7 @@
     "oauth_candidate": {
       "status": "MERGED_AWAITING_PRIVATE_INSTALL",
       "sha": "b2b0db5f0e5d875b8fc470e24536c9b81f788dda"
-    }
+    },
+    "chatgpt_oauth_ui_observation": "OWNER screenshot 2026-12-30: advanced settings form supports user-defined OAuth client, exact generated callback, client ID, optional client secret, token endpoint auth method none, base/default scopes, manual endpoints, PKCE S256 checkbox. Current bearer release has no OAuth metadata, detection failed as expected. No callback/client credentials saved in repository. Static public Passport client is compatible in form; actual OAuth flow/tool invocation pending."
   }
 }
