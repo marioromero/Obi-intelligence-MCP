@@ -4,10 +4,10 @@
   "repository": "marioromero/Obi-intelligence-MCP",
   "default_branch": "main",
   "phase": "SETUP",
-  "status": "WAITING_OWNER",
-  "next_actor": "OWNER",
-  "next_action": "OWNER: verify cPanel CLI PHP extensions PDO SQLite / MySQL and openssl (`php -m` filtered). ARCH then dispatch OBI-020 OAuth continuation using Laravel Passport + Laravel MCP official OAuth, independent private control storage, no real business data. Review explicit OAuth discovery routes under .well-known without disturbing ACME. No public anon demo; actual ChatGPT tool invocation pending.",
-  "active_task": null,
+  "status": "ACTIVE",
+  "next_actor": "OC",
+  "next_action": "OC: OBI-015 implementar OAuth 2.1 para conectar ChatGPT Pro 100 a staging sintético, entregar PR y CI; no desplegar. OBI-020 conserva pendiente la invocación real de cuenta.",
+  "active_task": "OBI-015",
   "completed": [
     "OBI-000",
     "OBI-010"
@@ -19,7 +19,8 @@
     "mcp": "laravel/mcp 1.4.0",
     "python": "3.11.18",
     "opencode": "2.6.3",
-    "web": "HTTPS Laravel health and auth rejection observed externally; web PHP version not verified."
+    "web": "HTTPS Laravel health and auth rejection observed externally; web PHP version not verified.",
+    "oauth_control_preflight": "OWNER CLI PHP: pdo_sqlite, sqlite3, pdo_mysql, openssl, sodium disponibles; PHP web pendiente."
   },
   "development_root": "~/projects/obi-intelligence-mcp",
   "compatibility": {
