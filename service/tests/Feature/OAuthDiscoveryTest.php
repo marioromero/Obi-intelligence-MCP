@@ -2,12 +2,15 @@
 
 namespace Tests\Feature;
 
+use Laravel\Passport\Passport;
+
 class OAuthDiscoveryTest extends OAuthTestCase
 {
     public function test_metadata_matches_implemented_oauth_endpoints_and_challenge_uses_https_resource_metadata(): void
     {
         $this->enableOAuth();
         $this->createPilotUser();
+        $clientId = $this->createStaticClient();
 
         $root = $this->getJson('/.well-known/oauth-protected-resource');
         $root->assertOk()
@@ -26,11 +29,19 @@ class OAuthDiscoveryTest extends OAuthTestCase
             ->assertJsonPath('issuer', 'https://obi.test')
             ->assertJsonPath('authorization_endpoint', 'https://obi.test/oauth/authorize')
             ->assertJsonPath('token_endpoint', 'https://obi.test/oauth/token')
+            ->assertJsonPath('response_types_supported', ['code'])
             ->assertJsonPath('code_challenge_methods_supported', ['S256'])
             ->assertJsonPath('scopes_supported', ['mcp:use'])
-            ->assertJsonPath('grant_types_supported', ['authorization_code', 'refresh_token']);
+            ->assertJsonPath('grant_types_supported', ['authorization_code', 'refresh_token'])
+            ->assertJsonPath('token_endpoint_auth_methods_supported', ['none']);
 
+        $client = Passport::client()->newQuery()->findOrFail($clientId);
         $metadata = $server->json();
+        $this->assertSame([self::REDIRECT_URI], $client->redirect_uris);
+        $this->assertFalse($client->confidential());
+        $this->assertNull($client->secret);
+        $this->assertSame($client->grant_types, $metadata['grant_types_supported']);
+        $this->assertSame(['none'], $metadata['token_endpoint_auth_methods_supported']);
         $this->assertArrayNotHasKey('registration_endpoint', $metadata);
         $this->assertArrayNotHasKey('client_id_metadata_document_supported', $metadata);
         $this->assertArrayNotHasKey('authorization_response_iss_parameter_supported', $metadata);

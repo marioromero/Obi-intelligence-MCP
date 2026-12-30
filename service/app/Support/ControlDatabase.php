@@ -12,54 +12,89 @@ final class ControlDatabase
      */
     public static function configured(): bool
     {
+        return self::canonicalPath() !== null;
+    }
+
+    public static function ready(): bool
+    {
+        $path = self::canonicalPath();
+
+        if ($path === null) {
+            return false;
+        }
+
+        if ($path === ':memory:') {
+            return app()->environment('testing');
+        }
+
+        return is_file($path) && is_readable($path) && is_writable($path);
+    }
+
+    public static function canonicalPath(): ?string
+    {
         $connection = config('database.connections.'.self::CONNECTION);
 
         if (! is_array($connection) || ($connection['driver'] ?? null) !== 'sqlite') {
-            return false;
+            return null;
+        }
+
+        $database = $connection['database'] ?? null;
+
+        if (! is_string($database) || trim($database) === '' || $database !== trim($database)) {
+            return null;
+        }
+
+        if ($database === ':memory:') {
+            return app()->environment('testing') ? ':memory:' : null;
+        }
+
+        if (! str_starts_with(str_replace('\\', '/', $database), '/')) {
+            return null;
+        }
+
+        $canonical = PrivatePath::privateFileOrNew($database);
+
+        if ($canonical === null) {
+            return null;
+        }
+
+        $default = self::defaultCanonicalPath();
+
+        if ($default !== null && $default !== ':memory:' && $canonical === $default) {
+            return null;
+        }
+
+        return $canonical;
+    }
+
+    private static function defaultCanonicalPath(): ?string
+    {
+        $name = config('database.default');
+
+        if (! is_string($name) || $name === self::CONNECTION) {
+            return null;
+        }
+
+        $connection = config('database.connections.'.$name);
+
+        if (! is_array($connection)) {
+            return null;
         }
 
         $database = $connection['database'] ?? null;
 
         if (! is_string($database) || trim($database) === '') {
-            return false;
+            return null;
         }
 
         if ($database === ':memory:') {
-            return app()->environment('testing');
+            return ':memory:';
         }
 
-        if (! str_starts_with($database, '/') || is_dir($database)) {
-            return false;
+        if (! str_starts_with(str_replace('\\', '/', $database), '/')) {
+            return null;
         }
 
-        $publicPath = rtrim(str_replace('\\', '/', public_path()), '/').'/';
-        $normalized = str_replace('\\', '/', $database);
-
-        if ($normalized === rtrim($publicPath, '/') || str_starts_with($normalized, $publicPath)) {
-            return false;
-        }
-
-        $default = config('database.connections.'.config('database.default').'.database');
-
-        if (is_string($default) && $default === $database) {
-            return false;
-        }
-
-        return true;
-    }
-
-    public static function ready(): bool
-    {
-        if (! self::configured()) {
-            return false;
-        }
-
-        $database = config('database.connections.'.self::CONNECTION.'.database');
-
-        if ($database === ':memory:') {
-            return app()->environment('testing');
-        }
-
-        return is_file($database) && is_readable($database) && is_writable($database);
+        return PrivatePath::privateFileOrNew($database);
     }
 }

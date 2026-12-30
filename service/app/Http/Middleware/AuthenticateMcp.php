@@ -20,10 +20,15 @@ final class AuthenticateMcp
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (! OAuthMode::enabled()) {
-            // Preserve the previous synthetic staging Bearer mode. In OAuth
-            // mode there is no fallback to that token or anonymous access.
+        if (! OAuthMode::requested()) {
+            // Preserve the previous synthetic staging Bearer mode only when
+            // OAuth is explicitly off. If OAuth is requested but not ready,
+            // there is no downgrade to the legacy bearer or anonymous access.
             return app(AuthenticateStaging::class)->handle($request, $next);
+        }
+
+        if (! OAuthMode::enabled()) {
+            return $this->unauthorized();
         }
 
         try {
@@ -38,9 +43,13 @@ final class AuthenticateMcp
         $client = is_string($clientId) || is_int($clientId)
             ? Passport::client()->newQuery()->where('revoked', false)->find($clientId)
             : null;
+        $grantTypes = is_array($client?->grant_types) ? $client->grant_types : [];
 
         if ($client === null
+            || $client->confidential()
+            || $client->secret !== null
             || ! $client->hasGrantType('authorization_code')
+            || array_diff($grantTypes, ['authorization_code', 'refresh_token']) !== []
             || ($client->provider !== null && $client->provider !== 'users')) {
             return $this->unauthorized();
         }

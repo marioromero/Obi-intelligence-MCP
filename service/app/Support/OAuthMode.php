@@ -6,9 +6,14 @@ final class OAuthMode
 {
     public const SCOPE = 'mcp:use';
 
+    public static function requested(): bool
+    {
+        return filter_var(config('obi.oauth.enabled', false), FILTER_VALIDATE_BOOL);
+    }
+
     public static function enabled(): bool
     {
-        if (! filter_var(config('obi.oauth.enabled', false), FILTER_VALIDATE_BOOL)) {
+        if (! self::requested()) {
             return false;
         }
 
@@ -32,11 +37,13 @@ final class OAuthMode
 
         $sessionFiles = config('session.files');
 
-        if (! is_string($sessionFiles)
-            || $sessionFiles === ''
-            || ! is_dir($sessionFiles)
-            || ! is_writable($sessionFiles)
-            || str_starts_with(str_replace('\\', '/', $sessionFiles), rtrim(str_replace('\\', '/', public_path()), '/').'/')) {
+        if (! is_string($sessionFiles)) {
+            return false;
+        }
+
+        $sessionDirectory = PrivatePath::privateDirectory($sessionFiles);
+
+        if ($sessionDirectory === null || ! is_writable($sessionDirectory)) {
             return false;
         }
 
@@ -64,9 +71,19 @@ final class OAuthMode
 
     public static function keysReady(): bool
     {
-        $path = self::keysPath();
+        $directory = PrivatePath::privateDirectory(self::keysPath());
 
-        return is_file($path.'/oauth-private.key') && is_file($path.'/oauth-public.key');
+        if ($directory === null) {
+            return false;
+        }
+
+        foreach (['oauth-private.key', 'oauth-public.key'] as $key) {
+            if (PrivatePath::privateFileWithin($directory.'/'.$key, $directory) === null) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public static function issuer(): string

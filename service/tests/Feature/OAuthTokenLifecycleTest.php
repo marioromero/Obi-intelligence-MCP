@@ -129,6 +129,38 @@ class OAuthTokenLifecycleTest extends OAuthTestCase
             ->assertJsonPath('error.code', 'AUTH_REQUIRED');
     }
 
+    public function test_mcp_rejects_tokens_from_non_public_or_extra_grant_client_configuration(): void
+    {
+        $this->enableOAuth();
+        $this->createPilotUser();
+        $clientId = $this->createStaticClient();
+        $this->loginThroughForm()->assertStatus(302);
+
+        $payload = $this->obtainToken($clientId);
+        $token = (string) $payload['access_token'];
+        $this->mcp($this->listPayload(), $token)->assertOk();
+
+        $client = Passport::client()->newQuery()->findOrFail($clientId);
+        $client->forceFill([
+            'grant_types' => ['authorization_code', 'refresh_token', 'client_credentials'],
+        ])->save();
+
+        $this->mcp($this->listPayload(), $token)
+            ->assertStatus(401)
+            ->assertJsonPath('error.code', 'AUTH_REQUIRED');
+
+        $client->forceFill([
+            'grant_types' => ['authorization_code', 'refresh_token'],
+        ])->save();
+        $this->mcp($this->listPayload(), $token)->assertOk();
+
+        $client->forceFill(['secret' => 'synthetic-confidential-secret'])->save();
+
+        $this->mcp($this->listPayload(), $token)
+            ->assertStatus(401)
+            ->assertJsonPath('error.code', 'AUTH_REQUIRED');
+    }
+
     public function test_invalid_token_is_not_logged_or_echoed(): void
     {
         $this->enableOAuth();

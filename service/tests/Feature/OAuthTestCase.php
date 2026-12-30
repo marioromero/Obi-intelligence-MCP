@@ -53,7 +53,7 @@ abstract class OAuthTestCase extends TestCase
     protected function tearDown(): void
     {
         foreach ($this->tempFiles as $path) {
-            if (is_file($path)) {
+            if (is_file($path) || is_link($path)) {
                 @unlink($path);
             }
         }
@@ -72,13 +72,44 @@ abstract class OAuthTestCase extends TestCase
         parent::tearDown();
     }
 
+    protected function makeTempDir(string $prefix): string
+    {
+        $dir = sys_get_temp_dir().'/'.$prefix.'-'.bin2hex(random_bytes(8));
+        mkdir($dir, 0700, true);
+        $this->tempDirs[] = $dir;
+
+        return $dir;
+    }
+
+    protected function makeTempFile(string $prefix, string $contents = ''): string
+    {
+        $file = sys_get_temp_dir().'/'.$prefix.'-'.bin2hex(random_bytes(8));
+        file_put_contents($file, $contents);
+        chmod($file, 0600);
+        $this->tempFiles[] = $file;
+
+        return $file;
+    }
+
     private function removeDirectory(string $dir): void
     {
+        if (is_link($dir)) {
+            @unlink($dir);
+
+            return;
+        }
+
         if (! is_dir($dir)) {
             return;
         }
 
         foreach (glob($dir.'/*', GLOB_MARK) ?: [] as $entry) {
+            if (is_link(rtrim($entry, '/'))) {
+                @unlink(rtrim($entry, '/'));
+
+                continue;
+            }
+
             str_ends_with($entry, '/') ? $this->removeDirectory(rtrim($entry, '/')) : @unlink($entry);
         }
 

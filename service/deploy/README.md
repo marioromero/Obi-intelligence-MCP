@@ -9,7 +9,8 @@ Solo describe un **release nuevo separado** y su rollback para cuando ARCH/OWNER
 - `OBI_OAUTH_ENABLED` es opt-in explícito y solo funciona en `staging`/`testing`; `production` y la configuración por defecto fallan cerrado (404 en login/OAuth, sin fixture ni endpoints de autenticación).
 - `GET /health` es el único endpoint público y devuelve solo `{"status":"ok"}`.
 - `/mcp` usa OAuth 2.1 (Laravel Passport + Laravel MCP) cuando el modo OAuth está activo. El Bearer sintético anterior queda **rechazado en `/mcp`** en ese modo, sin fallback anónimo; `GET /v1/demo` puede conservar su Bearer sintético aislado y el mismo fixture.
-- Si OAuth está desactivado, se conserva el modo anterior de Bearer sintético de staging. En producción ambos quedan bloqueados.
+- Si `OBI_OAUTH_ENABLED=true` está solicitado pero la configuración no está lista (issuer, sesión segura, claves privadas canónicas o DB de control aislada inválidas), `/mcp` responde 401 para todas las operaciones y **no cae** al Bearer anterior.
+- Solo si OAuth está explícitamente desactivado (`OBI_OAUTH_ENABLED=false`) se conserva el modo anterior de Bearer sintético de staging. En producción ambos quedan bloqueados y no se expone fixture.
 - No usar datos reales, credenciales de cliente ni conexiones a MariaDB/CRM en esta prueba.
 - No publicar credenciales: `APP_KEY`, token sintético, contraseña del piloto, claves OAuth y DB de control se quedan en archivos privados `600` fuera de Git y del web root. El Client ID público y el redirect URI no son secretos, pero la contraseña nunca se pasa por argv ni se imprime.
 
@@ -19,8 +20,10 @@ Solo describe un **release nuevo separado** y su rollback para cuando ARCH/OWNER
 - **Registro dinámico de clientes (DCR) queda deshabilitado** (`Mcp::oauthRoutes(registration: false)`); no se anuncia `registration_endpoint`.
 - **CIMD no está soportado** por laravel/mcp 1.4/Passport 13.15 y no se anuncia `client_id_metadata_document_supported`.
 - Tampoco se anuncia `authorization_response_iss_parameter_supported` ni cumplimiento RFC 8707 completo: Passport emite JWT con `aud` igual al `client_id` (no al recurso OAuth) y sin claim `iss` en el token. El servidor valida firma, expiración, revocación, cliente activo, usuario activo y scope `mcp:use`, y si el cliente envía `resource` se exige que sea el recurso OBI permitido; no se afirma compliance audience/resource no comprobada. Las capacidades no anunciadas no deben presentarse como soportadas.
-- El cliente primario es un cliente público PKCE registrado estáticamente con el redirect URI exacto obtenido en la UI del cliente (por ejemplo el callback específico de ChatGPT), sin wildcard ni redirect abierto. Si la UI exigiera DCR/CIMD, se reporta bloqueo a ARCH antes de inventar stubs inseguros.
-- El control OAuth es SQLite privado (`PDO SQLite` en PHP web pendiente de verificación real) y está abstraído en una conexión `obi_control` separada de futuras conexiones empresariales. Las migraciones se ejecutan solo con el comando explícito `obi:control-migrate`, que rechaza producción y paths relativos/dentro del web root; nunca usar `php artisan migrate` genérico con una DB empresarial.
+- El cliente primario es un cliente público PKCE registrado estáticamente con el redirect URI exacto obtenido en la UI del cliente (por ejemplo el callback específico de ChatGPT), sin wildcard ni redirect abierto. La metadata anuncia solo `token_endpoint_auth_methods_supported: ["none"]`, coherente con ese cliente público sin secreto. Si la UI exigiera cliente confidencial, DCR o CIMD, se reporta bloqueo a ARCH antes de inventar stubs o fallbacks inseguros.
+- El issuer, las claves de firma OAuth y la DB `obi_control` son exclusivos de este recurso sintético OBI; no reutilizar con otros recursos o tipos de cliente.
+- El control OAuth es SQLite privado (`PDO SQLite` en PHP web pendiente de verificación real) y está abstraído en una conexión `obi_control` separada de futuras conexiones empresariales. Las migraciones se ejecutan solo con el comando explícito `obi:control-migrate`, que rechaza producción, valida la ruta canónica (archivo existente o padre existente) contra aliases/traversal hacia el web root o la DB por defecto, propaga fallos de migración y crea el archivo ausente solo en un padre privado canónico (modo `600`); nunca usar `php artisan migrate` genérico con una DB empresarial.
+- El runtime valida rutas canónicas y readiness de los directorios privados de claves/sesiones y de la DB de control fuera del web root; los bits exactos `600`/`700` quedan a cargo del aprovisionamiento (receta con `umask 077`/`install`/`chmod`), no se imponen retroactivamente en runtime.
 
 ## Diseño portable (sin rutas cPanel en código de producto)
 
@@ -204,7 +207,7 @@ chmod 700 "$PILOT_SHARED/oauth"
 php artisan obi:control-migrate
 ```
 
-`obi:control-migrate` rechaza producción, configuración no opt-in y paths relativos o dentro del web root; aplica las migraciones de Passport y `obi_pilot_users` únicamente en la conexión `obi_control`. No ejecutar `php artisan migrate` genérico ni configurar credenciales del CRM.
+`obi:control-migrate` rechaza producción, configuración no opt-in y paths relativos, traversal o symlinks/aliases hacia el web root o la DB por defecto; canonicaliza archivo existente o padre existente, propaga el código de fallo y aplica las migraciones de Passport y `obi_pilot_users` únicamente en la conexión `obi_control`. No ejecutar `php artisan migrate` genérico ni configurar credenciales del CRM. Verificar además que `control.sqlite` y claves quedaron `600` y sus directorios `700` (aplicado por la receta; el runtime valida ruta canónica y readiness pero no fuerza esos bits).
 
 ## 4. Cliente OAuth estático y usuario sintético
 
