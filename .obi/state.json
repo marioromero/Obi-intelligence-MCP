@@ -4,18 +4,19 @@
   "repository": "marioromero/Obi-intelligence-MCP",
   "default_branch": "main",
   "phase": "SETUP",
-  "status": "ACTIVE",
-  "next_actor": "OC",
-  "next_action": "OpenCode: implementar y publicar candidato OBI-010; no desplegar",
-  "active_task": "OBI-010",
+  "status": "WAITING_OWNER",
+  "next_actor": "OWNER",
+  "next_action": "Confirmar subdominio HTTPS de staging aislado y autorización de prueba sintética OBI-020; no reutilizar sitios existentes sin verificación.",
+  "active_task": null,
   "completed": [
-    "OBI-000"
+    "OBI-000",
+    "OBI-010"
   ],
   "runtime": {
     "php": "8.3.38 (CLI, evidencia OWNER)",
     "composer": "2.8.10",
-    "framework": "Laravel 13.x (resolver y fijar con lockfile)",
-    "mcp": "laravel/mcp compatible según Composer",
+    "framework": "Laravel 13.50.0",
+    "mcp": "laravel/mcp 1.4.0",
     "python": "3.11.18",
     "opencode": "2.6.3",
     "web": "UNVERIFIED"
@@ -27,5 +28,19 @@
     "chatgpt_business": "DOCUMENTED_NOT_TESTED",
     "claude_free_pro": "DOCUMENTED_NOT_TESTED",
     "gemini_chile": "DEFERRED"
+  },
+  "evidence": {
+    "OBI-010": {
+      "candidate": "b597f28dc0ca42296be0f61beda31adfd04cc253",
+      "pr": 1,
+      "merged": "d87e9486d43fb92954ceb9644d19f76f36ed735f",
+      "tree_verified": true,
+      "ci": {
+        "harness": 52651985347,
+        "product": 52651985513
+      },
+      "local": "OC-reported: 5 tests / 40 assertions, scope and gates PASS, platform and audit PASS",
+      "arch": "Reviewed changed scope, MCP/REST shared service, production demo restriction, tests and exact CI; no public HTTP verified."
+    }
   }
 }

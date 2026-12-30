@@ -24,6 +24,6 @@
       "category": "PRODUCT"
     }
   },
-  "product_ready": false,
+  "product_ready": true,
   "note": "ARCH incorporará gates reales del stack aprobado, sin comandos de relleno. El gate del harness no acredita el producto."
 }
