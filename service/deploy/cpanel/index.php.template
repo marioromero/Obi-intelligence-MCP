@@ -7,9 +7,12 @@ define('LARAVEL_START', microtime(true));
 
 // Render this placeholder at deploy time to the private application root.
 // Keep the concrete path in deployment configuration, never in product code.
+// The sentinel below is split so deploy-time sed only replaces the assignment.
 $appRoot = '__OBI_APP_ROOT__';
+$unrenderedRoot = '__OBI_'.'APP_ROOT__';
 
-if ($appRoot === '__OBI_APP_ROOT__'
+if ($appRoot === $unrenderedRoot
+    || $appRoot === ''
     || ! is_file($appRoot.'/bootstrap/app.php')
     || ! is_file($appRoot.'/vendor/autoload.php')) {
     http_response_code(500);

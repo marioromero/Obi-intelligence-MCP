@@ -68,7 +68,7 @@ ln -s "$PRIVATE_ROOT/shared/.env" "$RELEASE_APP/.env"
 
 ## 2. Configuración privada `.env`
 
-Crear `$PRIVATE_ROOT/shared/.env` con permisos `600` (nunca dentro del web root ni en Git). Solo nombres y ejemplo de forma:
+Crear `$PRIVATE_ROOT/shared/.env` con permisos `600` (nunca dentro del web root ni en Git). Debe fijar al menos:
 
 ```dotenv
 APP_NAME="OBI Intelligence MCP"
@@ -86,16 +86,60 @@ OBI_STAGING_TOKEN_HASHES=<sha256-hex-64-de-la-credencial-sintetica>
 # No configurar DB_HOST/DB_DATABASE/DB_USERNAME/DB_PASSWORD empresariales en staging.
 ```
 
-Generar en terminal privada, sin pegar secretos en chat, issues, Git ni logs:
+En la primera instalación, generar `APP_KEY`, el token sintético y su hash sin imprimir secretos ni pasarlos por argv, guardándolos en archivos privados `600` con `umask 077`:
 
 ```bash
-# APP_KEY (una vez por instancia)
-php -r 'echo "base64:".base64_encode(random_bytes(32)).PHP_EOL;'
+umask 077
+PRIVATE_ROOT="${PRIVATE_ROOT:-$HOME/apps/obi-mcp}"
+SHARED_DIR="$PRIVATE_ROOT/shared"
+ENV_FILE="$SHARED_DIR/.env"
+TOKEN_FILE="$SHARED_DIR/staging-bearer.token"
+install -d -m 700 "$SHARED_DIR"
 
-# Token sintético de alta entropía y su hash SHA-256; guardar el token en un almacén privado.
-# En el servidor solo va OBI_STAGING_TOKEN_HASHES (nunca el token en claro).
-php -r '$t = bin2hex(random_bytes(32)); echo "TOKEN=".$t.PHP_EOL."HASH=".hash("sha256", $t).PHP_EOL;'
+if [ -e "$ENV_FILE" ] || [ -e "$TOKEN_FILE" ]; then
+  echo "Bloqueado: ya existen .env o token; usar la rotación para cambios." >&2
+  exit 1
+fi
+
+ENV_FILE="$ENV_FILE" TOKEN_FILE="$TOKEN_FILE" php <<'PHP'
+<?php
+$envFile = getenv('ENV_FILE');
+$tokenFile = getenv('TOKEN_FILE');
+if ($envFile === false || $tokenFile === false) {
+    fwrite(STDERR, "Faltan rutas privadas para generar la configuración\n");
+    exit(1);
+}
+$appKey = "base64:".base64_encode(random_bytes(32));
+$token = bin2hex(random_bytes(32));
+$hash = hash("sha256", $token);
+$env = <<<ENV
+APP_NAME="OBI Intelligence MCP"
+APP_ENV=staging
+APP_DEBUG=false
+APP_KEY={$appKey}
+APP_URL=https://obi-mcp.trarocrm.cl
+LOG_CHANNEL=single
+LOG_LEVEL=warning
+CACHE_STORE=file
+SESSION_DRIVER=array
+OBI_DEMO_ENABLED=true
+OBI_STAGING_ENABLED=true
+OBI_STAGING_TOKEN_HASHES={$hash}
+ENV;
+$env .= PHP_EOL;
+foreach ([[$envFile, $env], [$tokenFile, $token.PHP_EOL]] as [$path, $contents]) {
+    if (file_put_contents($path, $contents, LOCK_EX) === false) {
+        fwrite(STDERR, "No se pudo escribir archivo privado\n");
+        exit(1);
+    }
+    chmod($path, 0600);
+}
+fwrite(STDOUT, "Configuración privada y token sintético creados con permisos 600; valores no impresos.\n");
+PHP
+chmod 600 "$ENV_FILE" "$TOKEN_FILE"
 ```
+
+El token queda únicamente en `$PRIVATE_ROOT/shared/staging-bearer.token` (600) y en el servidor solo se configura su hash en `OBI_STAGING_TOKEN_HASHES`. No pegar el token ni `APP_KEY` en chat, issues, Git ni logs.
 
 `OBI_STAGING_TOKEN_HASHES` admite hashes separados por coma para rotación. Un hash malformado o ausente falla cerrado (401).
 La comparación usa `hash_equals` sobre SHA-256.
@@ -113,36 +157,124 @@ php artisan config:cache
 Después de cambiar `.env` (rotación, revocación) repetir `php artisan config:cache` o `php artisan config:clear` antes de validar.
 No usar `route:cache` sin verificar antes en staging.
 
-## 4. Activar release y front controller
+## 4. Preflight, activación de release y front controller
+
+Antes de tocar el document root, comprobar que el `.env` privado es de staging con debug apagado y autenticación configurada.
+Si falta algo, la receta se detiene y no activa el front controller:
+
+```bash
+PRIVATE_ROOT="${PRIVATE_ROOT:-$HOME/apps/obi-mcp}"
+ENV_FILE="$PRIVATE_ROOT/shared/.env"
+
+if ! grep -qx 'APP_ENV=staging' "$ENV_FILE" \
+  || ! grep -qx 'APP_DEBUG=false' "$ENV_FILE" \
+  || ! grep -qx 'OBI_STAGING_ENABLED=true' "$ENV_FILE" \
+  || ! grep -Eq '^OBI_STAGING_TOKEN_HASHES=[0-9a-f]{64}(,[0-9a-f]{64})*$' "$ENV_FILE"; then
+  echo "Bloqueado: .env debe fijar APP_ENV=staging, APP_DEBUG=false, OBI_STAGING_ENABLED=true y hashes SHA-256 válidos." >&2
+  exit 1
+fi
+```
+
+Activar release:
 
 ```bash
 ln -sfn "$RELEASE_APP" "$PRIVATE_ROOT/current.new"
 mv -Tf "$PRIVATE_ROOT/current.new" "$PRIVATE_ROOT/current"
 ```
 
-Antes de tocar el document root, inspeccionar si ya existe `$DOCROOT/index.php`. Si existe, hacer backup y resolver el conflicto
-sin sobrescribirlo silenciosamente. No modificar `php.ini`, `.user.ini`, `.well-known` ni `cgi-bin`.
+Registrar hashes de los archivos de hosting que no deben cambiar y comprobar que existen `.well-known` y `cgi-bin` (ACME/PHP de cPanel):
 
-Para el front controller, renderizar la plantilla con la ruta privada concreta (el repositorio mantiene el placeholder):
+```bash
+for preserved in "$DOCROOT/php.ini" "$DOCROOT/.user.ini"; do
+  [ -e "$preserved" ] && sha256sum "$preserved"
+done > "$PRIVATE_ROOT/shared/cpanel-preserved-before.sha256"
+test -d "$DOCROOT/.well-known" && test -d "$DOCROOT/cgi-bin" || {
+  echo "Bloqueado: faltan .well-known o cgi-bin en el document root." >&2
+  exit 1
+}
+```
+
+Antes de crear `$DOCROOT/index.php`, si ya existe detenerse y resolver el conflicto manualmente con backup (no sobrescribir
+silenciosamente). No modificar `php.ini`, `.user.ini`, `.well-known` ni `cgi-bin`.
+
+```bash
+if [ -e "$DOCROOT/index.php" ]; then
+  echo "Bloqueado: $DOCROOT/index.php ya existe; hacer backup/revisión manual antes de continuar." >&2
+  exit 1
+fi
+```
+
+Para el front controller, renderizar la plantilla con la ruta privada concreta (el repositorio mantiene el placeholder) y
+verificar que quedó renderizada:
 
 ```bash
 sed "s|__OBI_APP_ROOT__|$PRIVATE_ROOT/current|g" \
   "$RELEASE_APP/deploy/cpanel/index.php.template" > "$DOCROOT/index.php"
 chmod 644 "$DOCROOT/index.php"
+if grep -q "__OBI_APP_ROOT__" "$DOCROOT/index.php"; then
+  echo "Bloqueado: front controller sin renderizar." >&2
+  rm -f "$DOCROOT/index.php"
+  exit 1
+fi
 ```
 
 Fusionar `service/deploy/cpanel/htaccess-obi.conf` en el `.htaccess` existente, preservando handlers PHP y reglas de ACME.
 Hacer backup previo de `.htaccess` y revisar que las reglas existentes no intercepten `/health`, `/mcp` o `/v1/demo` antes
-del bloque OBI. El bloque reenvía `Authorization` a PHP (`HTTP_AUTHORIZATION`) y excluye `/.well-known` y `/cgi-bin` del
-enrutamiento a `index.php`. No reemplazar el archivo completo.
+del bloque OBI. Agregar el bloque al final sin reemplazar el archivo completo:
+
+```bash
+if [ ! -f "$DOCROOT/.htaccess" ] || grep -q 'OBI staging front controller' "$DOCROOT/.htaccess"; then
+  echo "Bloqueado: falta .htaccess o ya contiene el bloque OBI; revisar manualmente." >&2
+  exit 1
+fi
+HTACCESS_BACKUP="$PRIVATE_ROOT/shared/htaccess.$(date -u +%Y%m%dT%H%M%SZ).bak"
+cp -p "$DOCROOT/.htaccess" "$HTACCESS_BACKUP"
+cat "$RELEASE_APP/deploy/cpanel/htaccess-obi.conf" >> "$DOCROOT/.htaccess"
+if ! head -c "$(wc -c < "$HTACCESS_BACKUP")" "$DOCROOT/.htaccess" | cmp -s - "$HTACCESS_BACKUP"; then
+  echo "Error: el contenido original de .htaccess cambió; restaurar desde $HTACCESS_BACKUP" >&2
+  exit 1
+fi
+```
+
+Verificar que los archivos preservados del hosting siguen intactos:
+
+```bash
+if [ -s "$PRIVATE_ROOT/shared/cpanel-preserved-before.sha256" ]; then
+  sha256sum -c "$PRIVATE_ROOT/shared/cpanel-preserved-before.sha256"
+fi
+```
+
+El bloque OBI reenvía `Authorization` a PHP (`HTTP_AUTHORIZATION`) y excluye `/.well-known` y `/cgi-bin` del
+enrutamiento a `index.php`. No reemplazar el archivo `.htaccess` completo ni tocar `php.ini`, `.user.ini`, `.well-known` o `cgi-bin`.
 
 ## 5. Verificación sanitizada posterior al deploy autorizado
 
-No incluir el token en comandos, historial, issues, logs ni capturas. Cargarlo sin eco y limpiarlo al terminar:
+No incluir el token en comandos, historial, issues, logs ni capturas. Cargarlo sin eco desde el archivo privado (o con
+`read -rsp` si se ingresa manualmente), validarlo como hexadecimal de 64 caracteres y limpiarlo al terminar. El header se
+pasa por stdin con `curl --config -`; nunca en argv ni en la URL:
 
 ```bash
-STAGING_HOST="obi-mcp.trarocrm.cl"
-read -rsp "Token sintético: " OBI_TEST_TOKEN; echo; export OBI_TEST_TOKEN
+STAGING_HOST="${STAGING_HOST:-obi-mcp.trarocrm.cl}"
+PRIVATE_ROOT="${PRIVATE_ROOT:-$HOME/apps/obi-mcp}"
+
+read -r OBI_TEST_TOKEN < "$PRIVATE_ROOT/shared/staging-bearer.token" || {
+  echo "No se pudo leer el token sintético privado." >&2
+  exit 1
+}
+case "$OBI_TEST_TOKEN" in
+  ''|*[!0-9a-fA-F]*) echo "Token sintético inválido: se espera hexadecimal." >&2; unset OBI_TEST_TOKEN; exit 1 ;;
+esac
+if [ "${#OBI_TEST_TOKEN}" -ne 64 ]; then
+  echo "Token sintético inválido: longitud inesperada." >&2
+  unset OBI_TEST_TOKEN
+  exit 1
+fi
+
+# printf es interno del shell; el token no aparece en argv ni en archivos de historial.
+obi_curl_bearer() {
+  printf 'header = "Authorization: Bearer %s"\n' "$OBI_TEST_TOKEN" |
+    curl --config - --silent --show-error --fail "$@"
+}
 ```
 
 Health público y TLS (sin `-k`; `ssl_verify_result=0` verifica la cadena):
@@ -167,33 +299,31 @@ curl --silent --show-error --output /dev/null \
 # esperado: unauth_mcp=401
 ```
 
-Bearer válido en REST y MCP (el token no se imprime; comprobar que 401 con token válido no aparece: indicaría header
-`Authorization` perdido o hash/config cache incorrecto):
+Bearer válido en REST y MCP (el token no se imprime ni se pasa por argv; `obi_curl_bearer` lee el header desde stdin.
+Comprobar que 401 con token válido no aparece: indicaría header `Authorization` perdido o hash/config cache incorrecto):
 
 ```bash
-curl --silent --show-error --fail \
-  -H "Authorization: Bearer $OBI_TEST_TOKEN" \
-  "https://$STAGING_HOST/v1/demo"
+obi_curl_bearer "https://$STAGING_HOST/v1/demo"
 # esperado: 200 con fixture sintético {"demo":true,...}
 
-curl --silent --show-error --fail \
-  -X POST -H "Authorization: Bearer $OBI_TEST_TOKEN" \
+obi_curl_bearer \
+  -X POST \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json, text/event-stream' \
   --data '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"staging-check","version":"1.0.0"}}}' \
   "https://$STAGING_HOST/mcp"
 # esperado: 200 JSON-RPC initialize
 
-curl --silent --show-error --fail \
-  -X POST -H "Authorization: Bearer $OBI_TEST_TOKEN" \
+obi_curl_bearer \
+  -X POST \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json, text/event-stream' \
   --data '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
   "https://$STAGING_HOST/mcp"
 # esperado: 200 con demo_snapshot
 
-curl --silent --show-error --fail \
-  -X POST -H "Authorization: Bearer $OBI_TEST_TOKEN" \
+obi_curl_bearer \
+  -X POST \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json, text/event-stream' \
   --data '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"demo_snapshot","arguments":{}}}' \
@@ -207,6 +337,7 @@ curl --silent --show-error --output /dev/null \
 # esperado: invalid_bearer=401
 
 unset OBI_TEST_TOKEN
+unset -f obi_curl_bearer
 ```
 
 Comprobar además que un error no expone trazas ni `APP_DEBUG`:
@@ -225,11 +356,40 @@ No ejecutar `phpinfo()`, no volcar `php -i`, `.env` ni logs completos. Si `Autho
 
 Rotación sin ventana de corte:
 
-1. Generar token nuevo en terminal privada y obtener su SHA-256.
-2. En `shared/.env`, añadir el hash nuevo a `OBI_STAGING_TOKEN_HASHES` separado por coma del anterior.
+1. Generar token nuevo y su SHA-256 en archivos privados `600` con `umask 077`, sin imprimir valores:
+
+```bash
+PRIVATE_ROOT="${PRIVATE_ROOT:-$HOME/apps/obi-mcp}"
+NEXT_TOKEN_FILE="$PRIVATE_ROOT/shared/staging-bearer.next.token"
+NEXT_HASH_FILE="$PRIVATE_ROOT/shared/staging-bearer.next.sha256"
+(
+  umask 077
+  NEXT_TOKEN_FILE="$NEXT_TOKEN_FILE" NEXT_HASH_FILE="$NEXT_HASH_FILE" php <<'PHP'
+<?php
+$tokenFile = getenv('NEXT_TOKEN_FILE');
+$hashFile = getenv('NEXT_HASH_FILE');
+if ($tokenFile === false || $hashFile === false) {
+    fwrite(STDERR, "Faltan rutas privadas para la rotación\n");
+    exit(1);
+}
+$token = bin2hex(random_bytes(32));
+$hash = hash("sha256", $token);
+foreach ([[$tokenFile, $token.PHP_EOL], [$hashFile, $hash.PHP_EOL]] as [$path, $contents]) {
+    if (file_put_contents($path, $contents, LOCK_EX) === false) {
+        fwrite(STDERR, "No se pudo escribir archivo privado\n");
+        exit(1);
+    }
+    chmod($path, 0600);
+}
+fwrite(STDOUT, "Token nuevo y hash guardados en archivos privados 600; valores no impresos.\n");
+PHP
+)
+```
+
+2. En `shared/.env`, añadir el hash nuevo desde `$NEXT_HASH_FILE` a `OBI_STAGING_TOKEN_HASHES` separado por coma del anterior, sin imprimir secretos.
 3. `cd "$PRIVATE_ROOT/current" && php artisan config:cache` y validar que el token nuevo responde 200 y el anterior sigue 200.
-4. Quitar el hash anterior de `OBI_STAGING_TOKEN_HASHES`, repetir `config:cache` y validar que el anterior responde 401 y el nuevo 200.
-5. Retirar el token anterior del almacén privado.
+4. Quitar el hash anterior de `OBI_STAGING_TOKEN_HASHES`, repetir `config:cache` y validar que el anterior responde 401 y el nuevo 200 usando `obi_curl_bearer` (validando `OBI_TEST_TOKEN` como hexadecimal de 64 caracteres, sin argv).
+5. Retirar el token anterior del almacén privado; al confirmar, sustituir `$PRIVATE_ROOT/shared/staging-bearer.token` por `$NEXT_TOKEN_FILE` y borrar `$NEXT_HASH_FILE`.
 
 Revocación inmediata: eliminar todos los hashes de `OBI_STAGING_TOKEN_HASHES` o poner `OBI_STAGING_ENABLED=false`,
 ejecutar `php artisan config:cache` (o `config:clear`) y verificar 401 en `/v1/demo` y `/mcp`; `/health` debe seguir 200.
