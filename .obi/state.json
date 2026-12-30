@@ -4,13 +4,14 @@
   "repository": "marioromero/Obi-intelligence-MCP",
   "default_branch": "main",
   "phase": "SETUP",
-  "status": "ACTIVE",
-  "next_actor": "OC",
-  "next_action": "OC: reconciliar despacho OBI-015 en rama/PR #3 existente (merge origin/main sin force), resolver observaciones ARCH y verificar candidato exacto. No desplegar.",
-  "active_task": "OBI-015",
+  "status": "WAITING_OWNER",
+  "next_actor": "OWNER",
+  "next_action": "OWNER: instalar release OAuth privado del candidato exacto b2b0db5f0e5d875b8fc470e24536c9b81f788dda sin alterar current, obtener callback exacto y opciones cliente estático público de ChatGPT Pro 100 antes de configurar/activar OAuth. OBI-020 pendiente de prueba real; solo datos sintéticos.",
+  "active_task": null,
   "completed": [
     "OBI-000",
-    "OBI-010"
+    "OBI-010",
+    "OBI-015"
   ],
   "runtime": {
     "php": "8.3.38 (CLI, evidencia OWNER)",
@@ -65,6 +66,18 @@
       "reported_product": "32 tests / 400 assertions",
       "scope": "BLOCK: original dispatch included roadmap; ARCH corrects via new dispatch, not waive gate",
       "status": "CHANGES_REQUIRED"
+    },
+    "OBI-015": {
+      "candidate": "b2b0db5f0e5d875b8fc470e24536c9b81f788dda",
+      "pr": 3,
+      "merged": "456a504577d9699ce064a7277dd4bc445eef2d38",
+      "tree_verified": true,
+      "ci": {
+        "harness": 52671998345,
+        "product": 52671998370
+      },
+      "local": "OC reports gates PASS, 40 tests/829 assertions, composer validate/platform/audit and pint PASS",
+      "arch": "Reconciled dispatch, independently examined corrections: no bearer downgrade, control migration failure propagation, canonical paths, static client metadata/auth, verified exact CI. Synthetic pilot only; Passport JWT aud client ID and no issuer claim/full RFC8707, DCR/CIMD not available, actual client compatibility untested."
     }
   },
   "staging": {
@@ -89,6 +102,10 @@
       "equivalence": true,
       "item_count": 2
     },
-    "chatgpt_ui_observation": "OWNER confirms account is ChatGPT Pro 100; screenshot shows custom MCP server form; dropdown OAuth, no auth, OAuth or no auth. No static bearer. UI availability observed, actual registration/invocation unverified. Keep authentication; OAuth direct pilot prioritized over Sites."
+    "chatgpt_ui_observation": "OWNER confirms account is ChatGPT Pro 100; screenshot shows custom MCP server form; dropdown OAuth, no auth, OAuth or no auth. No static bearer. UI availability observed, actual registration/invocation unverified. Keep authentication; OAuth direct pilot prioritized over Sites.",
+    "oauth_candidate": {
+      "status": "MERGED_AWAITING_PRIVATE_INSTALL",
+      "sha": "b2b0db5f0e5d875b8fc470e24536c9b81f788dda"
+    }
   }
 }
