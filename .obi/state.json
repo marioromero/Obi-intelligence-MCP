@@ -6,7 +6,7 @@
   "phase": "SETUP",
   "status": "ACTIVE",
   "next_actor": "OC",
-  "next_action": "OC: OBI-015 implementar OAuth 2.1 para conectar ChatGPT Pro 100 a staging sintético, entregar PR y CI; no desplegar. OBI-020 conserva pendiente la invocación real de cuenta.",
+  "next_action": "OC: reconciliar despacho OBI-015 en rama/PR #3 existente (merge origin/main sin force), resolver observaciones ARCH y verificar candidato exacto. No desplegar.",
   "active_task": "OBI-015",
   "completed": [
     "OBI-000",
@@ -54,6 +54,17 @@
       },
       "local": "OC: 16 tests/115 assertions, gates, composer validate/platform/audit PASS.",
       "arch": "Reviewed PR initial and correction 80d55a5; render guard fixed, front-controller regression uses synthetic stub (not actual PHP web), token removed from argv, staging preflight and preserving cPanel. No real deployment, OAuth or client proof."
+    },
+    "OBI-015-review1": {
+      "candidate": "5cc70a4391fc25b450d20b693484f4d7559c3eae",
+      "pr": 3,
+      "ci": {
+        "product": 52670778430,
+        "harness": 52670778421
+      },
+      "reported_product": "32 tests / 400 assertions",
+      "scope": "BLOCK: original dispatch included roadmap; ARCH corrects via new dispatch, not waive gate",
+      "status": "CHANGES_REQUIRED"
     }
   },
   "staging": {

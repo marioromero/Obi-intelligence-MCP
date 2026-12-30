@@ -1,7 +1,7 @@
 {
   "id": "OBI-015",
   "status": "APPROVED",
-  "base": "0ea6f58346f291a4e1c32378b17a1c5073e184ae",
+  "base": "5a26bd13fef01ccedfe64fcd1cc8f416fec1cfb3",
   "branch": "obi/OBI-015",
   "issue": null,
   "allowed_paths": [
@@ -20,5 +20,5 @@
     "Documentar despliegue reversible nuevo release separado (no ejecutar) con PDO SQLite web, control DB y claves OAuth privados 600, migraciones solo sobre DB control explícitamente configurada y comprobada (no permitir fallback a DB empresarial), sesiones file seguras + storage persistente, variable de entorno nueva solo nombres y valores no secretos. Preservar .htaccess PHP y ACME cPanel; OAuth usa /.well-known/oauth-protected-resource y /.well-known/oauth-authorization-server y, según paquete, subruta /mcp: receta debe permitir rutas OAuth exactas y conservar otras /.well-known. PHP CLI wrapper de cPanel ignora stdin/-r multilínea observado, usar comandos artisan reales o archivo PHP privado/ejecutable y Python para generar secretos, no scripts PHP stdin. Verificar Web HTTPS en tramo posterior autorizado; no tocar docroot, no editar la instalación existente, no crear credenciales reales ni activar OAuth en producción.",
     "CI producto incluir pdo_sqlite explícito si necesario, composer validate, check-platform-reqs, audit, gates harness/product, pruebas OAuth reales y SHA exacto; entregar rama obi/OBI-015 PR contra main. No merge, no deploy, no modificación de control ni intento de cuenta real. No pedir secretos. El único objetivo es habilitar un piloto estándar seguro para la conexión directa confirmada por OWNER; identidad multiempresa completa será OBI-030, OBI-020 seguirá pendiente de prueba real de la cuenta."
   ],
-  "notes": "Evidencia OWNER: CLI módulos pdo_sqlite, sqlite3, pdo_mysql, openssl, sodium. Pro 100 mostró formulario MCP directo con OAuth/no auth/mixed; elegimos OAuth. Staging actual revisión 80d55a5 funcional con Bearer. No reimplementar todo; leer AGENTS y specs relevantes, usar librería oficial, acotar cambios. No inventar endpoints de protocolo ni publicar DB, token, app key u OAuth keys. Si soporte librería incompleto, detener y reportar evidencia. No ejecutar migraciones sobre instalaciones existentes. Mantener checkout y producto aislado."
+  "notes": "Evidencia OWNER: CLI módulos pdo_sqlite, sqlite3, pdo_mysql, openssl, sodium. Pro 100 mostró formulario MCP directo con OAuth/no auth/mixed; elegimos OAuth. Staging actual revisión 80d55a5 funcional con Bearer. No reimplementar todo; leer AGENTS y specs relevantes, usar librería oficial, acotar cambios. No inventar endpoints de protocolo ni publicar DB, token, app key u OAuth keys. Si soporte librería incompleto, detener y reportar evidencia. No ejecutar migraciones sobre instalaciones existentes. Mantener checkout y producto aislado.\nARCH reconciles original dispatch: roadmap already committed in parent 5a26bd1; new dispatch changes only state/task. Existing PR #3 and branch obi/OBI-015 remain authoritative; fetch main, merge origin/main into clean branch without force/reset/rebase and preserve code; apply ARCH PR review and rerun exact gates."
 }
