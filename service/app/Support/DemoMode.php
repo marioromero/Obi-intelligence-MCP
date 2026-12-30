@@ -14,6 +14,7 @@ final class DemoMode
             return true;
         }
 
-        return app()->environment('staging') && StagingAccess::configured();
+        return app()->environment('staging')
+            && (StagingAccess::configured() || OAuthMode::enabled());
     }
 }

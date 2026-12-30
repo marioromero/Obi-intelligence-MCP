@@ -2,7 +2,12 @@
 
 namespace App\Providers;
 
+use App\Support\OAuthMode;
+use DateInterval;
+use Illuminate\Http\Request;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Mcp\Server\Middleware\AddWwwAuthenticateHeader;
+use Laravel\Passport\Passport;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -11,7 +16,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // OAuth routes are declared explicitly so only the pilot endpoints
+        // exist (no device, JSON API or refresh-cookie routes).
+        Passport::ignoreRoutes();
+        Passport::$deviceCodeGrantEnabled = false;
     }
 
     /**
@@ -19,6 +27,30 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Passport::loadKeysFrom(OAuthMode::keysPath());
+        Passport::authorizationView(
+            fn (array $parameters) => view('oauth.authorize', $parameters),
+        );
+        Passport::tokensCan([
+            OAuthMode::SCOPE => 'Use the OBI Intelligence MCP synthetic pilot',
+        ]);
+
+        $accessMinutes = max(1, (int) config('obi.oauth.access_token_ttl_minutes', 15));
+        $refreshDays = max(1, (int) config('obi.oauth.refresh_token_ttl_days', 30));
+
+        Passport::tokensExpireIn(new DateInterval('PT'.$accessMinutes.'M'));
+        Passport::refreshTokensExpireIn(new DateInterval('P'.$refreshDays.'D'));
+
+        config(['mcp.authorization_server' => OAuthMode::issuer()]);
+
+        AddWwwAuthenticateHeader::resolveResourceMetadataUrlUsing(
+            static function (Request $request): ?string {
+                if (! OAuthMode::enabled()) {
+                    return null;
+                }
+
+                return OAuthMode::protectedResourceMetadataUrl($request->path());
+            },
+        );
     }
 }

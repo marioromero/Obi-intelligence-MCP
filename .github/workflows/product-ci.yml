@@ -16,7 +16,7 @@ jobs:
       - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a
         with:
           php-version: '8.3'
-          extensions: mbstring, intl, xml, curl, openssl, json, ctype, fileinfo, pdo_mysql, sodium
+          extensions: mbstring, intl, xml, curl, openssl, json, ctype, fileinfo, pdo_mysql, pdo_sqlite, sqlite3, sodium
           coverage: none
           tools: composer:v2
       - name: Install dependencies from lock

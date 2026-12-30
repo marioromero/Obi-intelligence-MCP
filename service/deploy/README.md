@@ -1,16 +1,26 @@
-# Despliegue sintético de staging (receta no ejecutada)
+# Despliegue sintético de staging (receta reversible no ejecutada)
 
-Esta receta no fue ejecutada por OBI-020. No cambia cPanel, dominios, `.htaccess`, PHP, TLS ni el checkout de desarrollo.
-Solo describe un despliegue portable y su rollback para cuando ARCH/OWNER autoricen la publicación sintética.
+Esta receta **no fue ejecutada** por OBI-015. No cambia cPanel, dominios, `.htaccess`, PHP, TLS, el document root ni el checkout de desarrollo.
+Solo describe un **release nuevo separado** y su rollback para cuando ARCH/OWNER autoricen publicar el piloto sintético OAuth 2.1.
 
 ## Límites de esta etapa
 
-- El candidato prepara una prueba sintética opt-in (`APP_ENV=staging`) con `APP_DEBUG=false`, sin base empresarial, sin herramientas SQL y sin OAuth casero.
-- El Bearer de prueba **no equivale a OAuth 2.1** ni garantiza que ChatGPT Pro 100 pueda conectarse directo. Si el plan exige OAuth, se reporta y no se desactiva la autenticación.
+- Staging sintético opt-in (`APP_ENV=staging`, `APP_DEBUG=false`), sin base empresarial, sin herramientas SQL y sin datos reales.
+- `OBI_OAUTH_ENABLED` es opt-in explícito y solo funciona en `staging`/`testing`; `production` y la configuración por defecto fallan cerrado (404 en login/OAuth, sin fixture ni endpoints de autenticación).
 - `GET /health` es el único endpoint público y devuelve solo `{"status":"ok"}`.
-- `POST /mcp` (initialize, tools/list, tools/call y métodos aplicables) y `GET /v1/demo` exigen el Bearer sintético en staging.
-- Producción sigue bloqueada aunque existan flags o credenciales de staging.
-- No usar datos reales, credenciales de cliente ni conexiones a MariaDB en esta prueba.
+- `/mcp` usa OAuth 2.1 (Laravel Passport + Laravel MCP) cuando el modo OAuth está activo. El Bearer sintético anterior queda **rechazado en `/mcp`** en ese modo, sin fallback anónimo; `GET /v1/demo` puede conservar su Bearer sintético aislado y el mismo fixture.
+- Si OAuth está desactivado, se conserva el modo anterior de Bearer sintético de staging. En producción ambos quedan bloqueados.
+- No usar datos reales, credenciales de cliente ni conexiones a MariaDB/CRM en esta prueba.
+- No publicar credenciales: `APP_KEY`, token sintético, contraseña del piloto, claves OAuth y DB de control se quedan en archivos privados `600` fuera de Git y del web root. El Client ID público y el redirect URI no son secretos, pero la contraseña nunca se pasa por argv ni se imprime.
+
+## Soporte real y límites conocidos de la librería
+
+- Se usan mecanismos oficiales de Laravel MCP 1.4 y Laravel Passport 13.15 (authorization code + PKCE S256, refresh tokens, revocación, expiración, metadata MCP `/.well-known/oauth-protected-resource` y `/.well-known/oauth-authorization-server`).
+- **Registro dinámico de clientes (DCR) queda deshabilitado** (`Mcp::oauthRoutes(registration: false)`); no se anuncia `registration_endpoint`.
+- **CIMD no está soportado** por laravel/mcp 1.4/Passport 13.15 y no se anuncia `client_id_metadata_document_supported`.
+- Tampoco se anuncia `authorization_response_iss_parameter_supported` ni cumplimiento RFC 8707 completo: Passport emite JWT con `aud` igual al `client_id` (no al recurso OAuth) y sin claim `iss` en el token. El servidor valida firma, expiración, revocación, cliente activo, usuario activo y scope `mcp:use`, y si el cliente envía `resource` se exige que sea el recurso OBI permitido; no se afirma compliance audience/resource no comprobada. Las capacidades no anunciadas no deben presentarse como soportadas.
+- El cliente primario es un cliente público PKCE registrado estáticamente con el redirect URI exacto obtenido en la UI del cliente (por ejemplo el callback específico de ChatGPT), sin wildcard ni redirect abierto. Si la UI exigiera DCR/CIMD, se reporta bloqueo a ARCH antes de inventar stubs inseguros.
+- El control OAuth es SQLite privado (`PDO SQLite` en PHP web pendiente de verificación real) y está abstraído en una conexión `obi_control` separada de futuras conexiones empresariales. Las migraciones se ejecutan solo con el comando explícito `obi:control-migrate`, que rechaza producción y paths relativos/dentro del web root; nunca usar `php artisan migrate` genérico con una DB empresarial.
 
 ## Diseño portable (sin rutas cPanel en código de producto)
 
@@ -19,175 +29,250 @@ que ya contiene `.htaccess`, `php.ini`, `.user.ini`, `.well-known` y `cgi-bin`. 
 otros sitios o el checkout permanente.
 
 ```text
-$PRIVATE_ROOT/                         # p. ej. ~/apps/obi-mcp (fuera del web root)
-├── releases/<release-id>/service/     # código de la app desplegada
-├── shared/.env                        # permisos 600, fuera de Git y del web root
-├── shared/storage/                    # storage persistente entre releases
+$PRIVATE_ROOT/                           # p. ej. ~/apps/obi-mcp (fuera del web root)
+├── releases/<release-id>/service/       # código del release nuevo (separado del actual)
+├── shared-oauth/                        # privado NUEVO para el release OAuth; no altera shared/ anterior
+│   ├── .env                             # 600
+│   ├── control.sqlite                   # 600, DB de control aislada
+│   ├── oauth/                           # 700, claves privadas 600
+│   ├── storage/                         # 700, storage persistente del release
+│   └── staging-bearer.token             # 600, opcional para REST demo aislado
+├── shared/                              # instalación anterior: se preserva sin cambios para rollback
 └── current -> releases/<release-id>/service
 
-$DOCROOT/                              # p. ej. ~/obi-mcp.trarocrm.cl
-├── index.php                          # front controller generado desde deploy/cpanel/index.php.template
-├── .htaccess                          # existente + bloque OBI fusionado, no reemplazado
-├── php.ini / .user.ini                # preservados
-├── .well-known/                       # preservado (ACME)
-└── cgi-bin/                           # preservado
+$DOCROOT/                                # p. ej. ~/obi-mcp.trarocrm.cl
+├── index.php                            # front controller generado desde deploy/cpanel/index.php.template
+├── .htaccess                            # existente + bloque OBI fusionado, no reemplazado
+├── php.ini / .user.ini                  # preservados
+├── .well-known/                         # preservado (ACME y otras rutas); solo OAuth discovery llega a Laravel
+└── cgi-bin/                             # preservado
 ```
 
 El front controller de `$DOCROOT/index.php` solo contiene la ruta privada concreta al renderizarse en el servidor.
 El código versionado en `service/` no incluye `~/apps/obi-mcp` ni rutas hardcodeadas.
 
-## 1. Construir un release privado
+> Nota cPanel observada: el wrapper PHP CLI de cPanel ignora stdin/`-r` multilínea. Para secretos usar Python (como abajo)
+> y para la aplicación usar comandos Artisan reales o un archivo PHP privado/ejecutable; no usar scripts PHP recibidos por stdin.
 
-Usar un SHA candidato revisado, no `main` móvil. Ejemplo desde el checkout de desarrollo (solo copia el árbol versionado):
+## 1. Construir un release nuevo separado
+
+Usar un SHA candidato revisado, no `main` móvil. No editar ni reemplazar el release que esté en `current`.
 
 ```bash
 DOCROOT="${DOCROOT:-$HOME/obi-mcp.trarocrm.cl}"
 PRIVATE_ROOT="${PRIVATE_ROOT:-$HOME/apps/obi-mcp}"
+PILOT_SHARED="$PRIVATE_ROOT/shared-oauth"
 CANDIDATE_SHA="<sha-exacto-revisado>"
 RELEASE_ID="$(date -u +%Y%m%dT%H%M%SZ)"
 RELEASE_APP="$PRIVATE_ROOT/releases/$RELEASE_ID/service"
 
-install -d -m 700 "$PRIVATE_ROOT/releases/$RELEASE_ID" "$PRIVATE_ROOT/shared"
+install -d -m 700 "$PRIVATE_ROOT/releases/$RELEASE_ID" "$PILOT_SHARED" "$PILOT_SHARED/oauth"
 git archive --format=tar "$CANDIDATE_SHA" service | tar -x -C "$PRIVATE_ROOT/releases/$RELEASE_ID"
 
 # Dependencias fijadas por composer.lock; sin dependencias de desarrollo.
 composer --working-dir="$RELEASE_APP" install \
   --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader
 
-# Storage persistente fuera de public y enlazado al release.
+# Storage persistente nuevo fuera de public y enlazado al release.
 install -d -m 700 \
-  "$PRIVATE_ROOT/shared/storage/app" \
-  "$PRIVATE_ROOT/shared/storage/framework/cache/data" \
-  "$PRIVATE_ROOT/shared/storage/framework/sessions" \
-  "$PRIVATE_ROOT/shared/storage/framework/views" \
-  "$PRIVATE_ROOT/shared/storage/logs"
+  "$PILOT_SHARED/storage/app/private" \
+  "$PILOT_SHARED/storage/framework/cache/data" \
+  "$PILOT_SHARED/storage/framework/cache/locks" \
+  "$PILOT_SHARED/storage/framework/sessions" \
+  "$PILOT_SHARED/storage/framework/views" \
+  "$PILOT_SHARED/storage/logs"
 rm -rf "$RELEASE_APP/storage"
-ln -s "$PRIVATE_ROOT/shared/storage" "$RELEASE_APP/storage"
-ln -s "$PRIVATE_ROOT/shared/.env" "$RELEASE_APP/.env"
+ln -s "$PILOT_SHARED/storage" "$RELEASE_APP/storage"
+ln -s "$PILOT_SHARED/.env" "$RELEASE_APP/.env"
 ```
 
-## 2. Configuración privada `.env`
+Preflight de extensiones PHP web: el hosting debe exponer `pdo_sqlite`, `sqlite3`, `openssl`, `mbstring`, `json`, `ctype`, `fileinfo`. CLI ya reportó módulos; **PHP web sigue pendiente de verificación autorizada** en el tramo posterior. No ejecutar `phpinfo()` ni volcar `.env`/logs.
 
-Crear `$PRIVATE_ROOT/shared/.env` con permisos `600` (nunca dentro del web root ni en Git). Debe fijar al menos:
+## 2. Configuración privada `.env` y secretos
 
-```dotenv
-APP_NAME="OBI Intelligence MCP"
-APP_ENV=staging
-APP_DEBUG=false
-APP_KEY=<base64:<32-bytes-aleatorios-generados-en-terminal-privada>>
-APP_URL=https://obi-mcp.trarocrm.cl
-LOG_CHANNEL=single
-LOG_LEVEL=warning
-CACHE_STORE=file
-SESSION_DRIVER=array
-OBI_DEMO_ENABLED=true
-OBI_STAGING_ENABLED=true
-OBI_STAGING_TOKEN_HASHES=<sha256-hex-64-de-la-credencial-sintetica>
-# No configurar DB_HOST/DB_DATABASE/DB_USERNAME/DB_PASSWORD empresariales en staging.
-```
-
-En la primera instalación, generar `APP_KEY`, el token sintético y su hash sin imprimir secretos ni pasarlos por argv, guardándolos en archivos privados `600` con `umask 077`:
+Crear `$PILOT_SHARED/control.sqlite` vacío con permisos `600` y generar `$PILOT_SHARED/.env`, `APP_KEY` y el token REST opcional sin imprimir secretos ni pasarlos por argv:
 
 ```bash
-umask 077
 PRIVATE_ROOT="${PRIVATE_ROOT:-$HOME/apps/obi-mcp}"
-SHARED_DIR="$PRIVATE_ROOT/shared"
-ENV_FILE="$SHARED_DIR/.env"
-TOKEN_FILE="$SHARED_DIR/staging-bearer.token"
-install -d -m 700 "$SHARED_DIR"
+PILOT_SHARED="$PRIVATE_ROOT/shared-oauth"
+ENV_FILE="$PILOT_SHARED/.env"
+TOKEN_FILE="$PILOT_SHARED/staging-bearer.token"
+CONTROL_DB="$PILOT_SHARED/control.sqlite"
+OAUTH_KEYS_DIR="$PILOT_SHARED/oauth"
+STAGING_HOST="${STAGING_HOST:?definir hostname HTTPS exacto ya autorizado}"
+OAUTH_REDIRECT_URI="${OAUTH_REDIRECT_URI:?copiar el redirect URI HTTPS exacto mostrado en la UI; sin wildcard}"
 
-if [ -e "$ENV_FILE" ] || [ -e "$TOKEN_FILE" ]; then
-  echo "Bloqueado: ya existen .env o token; usar la rotación para cambios." >&2
+umask 077
+install -d -m 700 "$PILOT_SHARED" "$OAUTH_KEYS_DIR" "$PILOT_SHARED/storage/framework/sessions"
+if [ -e "$ENV_FILE" ] || [ -e "$CONTROL_DB" ] || [ -e "$TOKEN_FILE" ] || [ -e "$OAUTH_KEYS_DIR/oauth-private.key" ]; then
+  echo "Bloqueado: ya existen .env/DB/token/claves; revisar rotación o un PILOT_SHARED nuevo." >&2
   exit 1
 fi
+install -m 600 /dev/null "$CONTROL_DB"
 
-ENV_FILE="$ENV_FILE" TOKEN_FILE="$TOKEN_FILE" php <<'PHP'
-<?php
-$envFile = getenv('ENV_FILE');
-$tokenFile = getenv('TOKEN_FILE');
-if ($envFile === false || $tokenFile === false) {
-    fwrite(STDERR, "Faltan rutas privadas para generar la configuración\n");
-    exit(1);
-}
-$appKey = "base64:".base64_encode(random_bytes(32));
-$token = bin2hex(random_bytes(32));
-$hash = hash("sha256", $token);
-$env = <<<ENV
-APP_NAME="OBI Intelligence MCP"
+ENV_FILE="$ENV_FILE" TOKEN_FILE="$TOKEN_FILE" STAGING_HOST="$STAGING_HOST" \
+OAUTH_REDIRECT_URI="$OAUTH_REDIRECT_URI" CONTROL_DB="$CONTROL_DB" OAUTH_KEYS_DIR="$OAUTH_KEYS_DIR" \
+python3 - <<'PY'
+import base64, hashlib, os, secrets
+
+env_file = os.environ["ENV_FILE"]
+token_file = os.environ["TOKEN_FILE"]
+host = os.environ["STAGING_HOST"]
+redirect = os.environ["OAUTH_REDIRECT_URI"]
+control_db = os.environ["CONTROL_DB"]
+keys_dir = os.environ["OAUTH_KEYS_DIR"]
+
+if not redirect.startswith("https://"):
+    raise SystemExit("OBI_OAUTH_REDIRECT_URI debe ser HTTPS exacto sin wildcard")
+
+app_key = "base64:" + base64.b64encode(secrets.token_bytes(32)).decode("ascii")
+legacy_token = secrets.token_hex(32)
+legacy_hash = hashlib.sha256(legacy_token.encode("ascii")).hexdigest()
+
+env = f'''APP_NAME="OBI Intelligence MCP"
 APP_ENV=staging
 APP_DEBUG=false
-APP_KEY={$appKey}
-APP_URL=https://obi-mcp.trarocrm.cl
+APP_KEY={app_key}
+APP_URL=https://{host}
 LOG_CHANNEL=single
 LOG_LEVEL=warning
 CACHE_STORE=file
-SESSION_DRIVER=array
+SESSION_DRIVER=file
+SESSION_ENCRYPT=true
+SESSION_LIFETIME=60
+SESSION_SECURE_COOKIE=true
+SESSION_HTTP_ONLY=true
+SESSION_SAME_SITE=lax
+FILESYSTEM_DISK=local
 OBI_DEMO_ENABLED=true
 OBI_STAGING_ENABLED=true
-OBI_STAGING_TOKEN_HASHES={$hash}
-ENV;
-$env .= PHP_EOL;
-foreach ([[$envFile, $env], [$tokenFile, $token.PHP_EOL]] as [$path, $contents]) {
-    if (file_put_contents($path, $contents, LOCK_EX) === false) {
-        fwrite(STDERR, "No se pudo escribir archivo privado\n");
-        exit(1);
-    }
-    chmod($path, 0600);
-}
-fwrite(STDOUT, "Configuración privada y token sintético creados con permisos 600; valores no impresos.\n");
-PHP
-chmod 600 "$ENV_FILE" "$TOKEN_FILE"
+OBI_STAGING_TOKEN_HASHES={legacy_hash}
+OBI_CONTROL_DATABASE={control_db}
+OBI_OAUTH_ENABLED=true
+OBI_OAUTH_ISSUER=https://{host}
+OBI_OAUTH_REDIRECT_URI={redirect}
+OBI_OAUTH_CLIENT_NAME="OBI Intelligence MCP Pilot"
+OBI_OAUTH_KEYS_PATH={keys_dir}
+OBI_OAUTH_ACCESS_TOKEN_TTL_MINUTES=15
+OBI_OAUTH_REFRESH_TOKEN_TTL_DAYS=30
+# No configurar DB_HOST/DB_DATABASE/DB_USERNAME/DB_PASSWORD empresariales.
+'''
+
+for path, contents, mode in (
+    (env_file, env, 0o600),
+    (token_file, legacy_token + "\n", 0o600),
+):
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode)
+    with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        handle.write(contents)
+    os.chmod(path, mode)
+
+print("Configuración privada y token REST opcional creados 600; valores no impresos.")
+PY
+chmod 600 "$ENV_FILE" "$TOKEN_FILE" "$CONTROL_DB"
+chmod 700 "$OAUTH_KEYS_DIR"
 ```
 
-El token queda únicamente en `$PRIVATE_ROOT/shared/staging-bearer.token` (600) y en el servidor solo se configura su hash en `OBI_STAGING_TOKEN_HASHES`. No pegar el token ni `APP_KEY` en chat, issues, Git ni logs.
+Variables nuevas (solo nombres y valores no secretos; los paths pueden variar por instalación):
 
-`OBI_STAGING_TOKEN_HASHES` admite hashes separados por coma para rotación. Un hash malformado o ausente falla cerrado (401).
-La comparación usa `hash_equals` sobre SHA-256.
+- `OBI_OAUTH_ENABLED=true` — opt-in explícito; sin él OAuth queda apagado.
+- `OBI_OAUTH_ISSUER=https://<host-staging>` — issuer HTTPS idéntico a `APP_URL` y a la metadata.
+- `OBI_OAUTH_REDIRECT_URI=<URL HTTPS exacta de la UI>` — sin comodines; el cliente se registra con este único valor.
+- `OBI_OAUTH_CLIENT_NAME=<etiqueta no secreta>`.
+- `OBI_OAUTH_KEYS_PATH=<ruta absoluta privada>` — directorio `700`, fuera del web root.
+- `OBI_OAUTH_ACCESS_TOKEN_TTL_MINUTES=15` y `OBI_OAUTH_REFRESH_TOKEN_TTL_DAYS=30` (por defecto seguros); expiración/refresh reales.
+- `OBI_CONTROL_DATABASE=<ruta absoluta privada SQLite>` — archivo `600`, nunca dentro del web root ni igual a la DB por defecto.
+- `SESSION_DRIVER=file`, `SESSION_ENCRYPT=true`, `SESSION_SECURE_COOKIE=true`, `SESSION_HTTP_ONLY=true`, `SESSION_SAME_SITE=lax`, `CACHE_STORE=file` — sesiones persistentes privadas y cookies seguras; OAuth falla cerrado si faltan.
+- `OBI_STAGING_ENABLED=true` + `OBI_STAGING_TOKEN_HASHES=<sha256>` — solo para el `/v1/demo` REST aislado; en modo OAuth ese Bearer no autentica `/mcp`.
 
-## 3. Configuración cacheada de Laravel
+## 3. Claves OAuth privadas (600) y migración de control
 
-`config/obi.php` y el middleware leen solo el repositorio de configuración; la suite prueba que la configuración es serializable
-para `config:cache`. En el servidor, después de fijar `.env`:
+Generar claves con el comando oficial de Passport (usa `OBI_OAUTH_KEYS_PATH` del `.env`; no imprimir claves):
+
+```bash
+PRIVATE_ROOT="${PRIVATE_ROOT:-$HOME/apps/obi-mcp}"
+PILOT_SHARED="$PRIVATE_ROOT/shared-oauth"
+RELEASE_APP="$PRIVATE_ROOT/releases/<release-id>/service"  # reemplazar por el release nuevo concreto
+cd "$RELEASE_APP"
+
+php artisan config:clear
+php artisan passport:keys --length=4096
+chmod 600 "$PILOT_SHARED/oauth/oauth-private.key" "$PILOT_SHARED/oauth/oauth-public.key"
+chmod 700 "$PILOT_SHARED/oauth"
+
+# Migraciones SOLO sobre la DB de control aislada, explícitamente configurada y comprobada.
+php artisan obi:control-migrate
+```
+
+`obi:control-migrate` rechaza producción, configuración no opt-in y paths relativos o dentro del web root; aplica las migraciones de Passport y `obi_pilot_users` únicamente en la conexión `obi_control`. No ejecutar `php artisan migrate` genérico ni configurar credenciales del CRM.
+
+## 4. Cliente OAuth estático y usuario sintético
+
+Registrar el cliente público PKCE con el redirect URI exacto de la UI (sin DCR, sin wildcard, sin secreto):
 
 ```bash
 cd "$RELEASE_APP"
+php artisan obi:oauth-client
+# Salida: Client ID público + redirect exacto + scope mcp:use. No imprime secretos.
+```
+
+Si la UI mostrara un callback específico, copiar ese valor exacto en `OBI_OAUTH_REDIRECT_URI` antes de ejecutar el comando. No reutilizar un cliente para otro redirect.
+
+Crear el usuario sintético aislado solo por consola privada; la contraseña se ingresa oculta (no hay `--password`), longitud mínima 16 y hash fuerte (`bcrypt` con `BCRYPT_ROUNDS=12` por defecto). No hay seed con contraseña fija:
+
+```bash
+php artisan obi:oauth-user --email=<email-sintetico>
+# Pide "Password (min 16 characters)" y confirmación sin eco; no imprime la contraseña.
+```
+
+Verificar BCRYPT_ROUNDS≥12 en el `.env` privado. No pegar la contraseña en chat, issues, Git ni argumentos de shell.
+
+Cachear configuración y revisar que no queden secretos en el repositorio:
+
+```bash
 php artisan config:cache
 ```
 
-Después de cambiar `.env` (rotación, revocación) repetir `php artisan config:cache` o `php artisan config:clear` antes de validar.
-No usar `route:cache` sin verificar antes en staging.
+## 5. Activación de release y front controller (solo con autorización posterior)
 
-## 4. Preflight, activación de release y front controller
-
-Antes de tocar el document root, comprobar que el `.env` privado es de staging con debug apagado y autenticación configurada.
-Si falta algo, la receta se detiene y no activa el front controller:
+Antes de tocar el document root, comprobar que el `.env` es de staging con debug apagado, OAuth opt-in, sesión segura y paths privados absolutos. Si falta algo, detenerse:
 
 ```bash
 PRIVATE_ROOT="${PRIVATE_ROOT:-$HOME/apps/obi-mcp}"
-ENV_FILE="$PRIVATE_ROOT/shared/.env"
+PILOT_SHARED="$PRIVATE_ROOT/shared-oauth"
+ENV_FILE="$PILOT_SHARED/.env"
 
 if ! grep -qx 'APP_ENV=staging' "$ENV_FILE" \
   || ! grep -qx 'APP_DEBUG=false' "$ENV_FILE" \
-  || ! grep -qx 'OBI_STAGING_ENABLED=true' "$ENV_FILE" \
-  || ! grep -Eq '^OBI_STAGING_TOKEN_HASHES=[0-9a-f]{64}(,[0-9a-f]{64})*$' "$ENV_FILE"; then
-  echo "Bloqueado: .env debe fijar APP_ENV=staging, APP_DEBUG=false, OBI_STAGING_ENABLED=true y hashes SHA-256 válidos." >&2
+  || ! grep -qx 'OBI_OAUTH_ENABLED=true' "$ENV_FILE" \
+  || ! grep -qx 'SESSION_DRIVER=file' "$ENV_FILE" \
+  || ! grep -qx 'SESSION_ENCRYPT=true' "$ENV_FILE" \
+  || ! grep -qx 'SESSION_SECURE_COOKIE=true' "$ENV_FILE" \
+  || ! grep -Eq '^OBI_OAUTH_REDIRECT_URI=https://[^[:space:]*]+$' "$ENV_FILE" \
+  || ! grep -Eq '^OBI_CONTROL_DATABASE=/[^[:space:]]+\.sqlite$' "$ENV_FILE" \
+  || ! grep -Eq '^OBI_OAUTH_KEYS_PATH=/[^[:space:]]+$' "$ENV_FILE"; then
+  echo "Bloqueado: .env OAuth de staging incompleto o inseguro." >&2
   exit 1
 fi
+test -f "$PILOT_SHARED/control.sqlite" && test -f "$PILOT_SHARED/oauth/oauth-private.key" || {
+  echo "Bloqueado: faltan DB de control o claves OAuth privadas." >&2
+  exit 1
+}
 ```
 
-Activar release:
+Activar release nuevo sin tocar el anterior:
 
 ```bash
 ln -sfn "$RELEASE_APP" "$PRIVATE_ROOT/current.new"
 mv -Tf "$PRIVATE_ROOT/current.new" "$PRIVATE_ROOT/current"
 ```
 
-Registrar hashes de los archivos de hosting que no deben cambiar y comprobar que existen `.well-known` y `cgi-bin` (ACME/PHP de cPanel):
+Registrar hashes de archivos de hosting que no deben cambiar y comprobar que existen `.well-known` y `cgi-bin` (ACME/PHP de cPanel):
 
 ```bash
 for preserved in "$DOCROOT/php.ini" "$DOCROOT/.user.ini"; do
   [ -e "$preserved" ] && sha256sum "$preserved"
-done > "$PRIVATE_ROOT/shared/cpanel-preserved-before.sha256"
+done > "$PILOT_SHARED/cpanel-preserved-before.sha256"
 test -d "$DOCROOT/.well-known" && test -d "$DOCROOT/cgi-bin" || {
   echo "Bloqueado: faltan .well-known o cgi-bin en el document root." >&2
   exit 1
@@ -204,8 +289,7 @@ if [ -e "$DOCROOT/index.php" ]; then
 fi
 ```
 
-Para el front controller, renderizar la plantilla con la ruta privada concreta (el repositorio mantiene el placeholder) y
-verificar que quedó renderizada:
+Renderizar el front controller con la ruta privada concreta y comprobar que quedó renderizada:
 
 ```bash
 sed "s|__OBI_APP_ROOT__|$PRIVATE_ROOT/current|g" \
@@ -219,15 +303,16 @@ fi
 ```
 
 Fusionar `service/deploy/cpanel/htaccess-obi.conf` en el `.htaccess` existente, preservando handlers PHP y reglas de ACME.
-Hacer backup previo de `.htaccess` y revisar que las reglas existentes no intercepten `/health`, `/mcp` o `/v1/demo` antes
-del bloque OBI. Agregar el bloque al final sin reemplazar el archivo completo:
+El bloque permite llegar a Laravel solo a los discovery OAuth exactos `/.well-known/oauth-protected-resource` (y subruta `/mcp`),
+`/.well-known/oauth-authorization-server`; conserva las demás rutas `/.well-known` fuera del enrutamiento a `index.php`.
+No reemplazar el archivo completo. Hacer backup previo:
 
 ```bash
 if [ ! -f "$DOCROOT/.htaccess" ] || grep -q 'OBI staging front controller' "$DOCROOT/.htaccess"; then
   echo "Bloqueado: falta .htaccess o ya contiene el bloque OBI; revisar manualmente." >&2
   exit 1
 fi
-HTACCESS_BACKUP="$PRIVATE_ROOT/shared/htaccess.$(date -u +%Y%m%dT%H%M%SZ).bak"
+HTACCESS_BACKUP="$PILOT_SHARED/htaccess.$(date -u +%Y%m%dT%H%M%SZ).bak"
 cp -p "$DOCROOT/.htaccess" "$HTACCESS_BACKUP"
 cat "$RELEASE_APP/deploy/cpanel/htaccess-obi.conf" >> "$DOCROOT/.htaccess"
 if ! head -c "$(wc -c < "$HTACCESS_BACKUP")" "$DOCROOT/.htaccess" | cmp -s - "$HTACCESS_BACKUP"; then
@@ -239,187 +324,83 @@ fi
 Verificar que los archivos preservados del hosting siguen intactos:
 
 ```bash
-if [ -s "$PRIVATE_ROOT/shared/cpanel-preserved-before.sha256" ]; then
-  sha256sum -c "$PRIVATE_ROOT/shared/cpanel-preserved-before.sha256"
+if [ -s "$PILOT_SHARED/cpanel-preserved-before.sha256" ]; then
+  sha256sum -c "$PILOT_SHARED/cpanel-preserved-before.sha256"
 fi
 ```
 
-El bloque OBI reenvía `Authorization` a PHP (`HTTP_AUTHORIZATION`) y excluye `/.well-known` y `/cgi-bin` del
-enrutamiento a `index.php`. No reemplazar el archivo `.htaccess` completo ni tocar `php.ini`, `.user.ini`, `.well-known` o `cgi-bin`.
+## 6. Verificación HTTPS posterior autorizada (sin ejecutar en OBI-015)
 
-## 5. Verificación sanitizada posterior al deploy autorizado
+Comprobar TLS/cadena sin `-k`, health público, 401 con challenge `WWW-Authenticate` que incluya
+`resource_metadata="https://<host>/.well-known/oauth-protected-resource/mcp"`, metadata root y `/mcp`, metadata del servidor de
+autorización, y que el Bearer antiguo responde 401 en `/mcp` pero sigue disponible en `/v1/demo` si se configuró. No incluir
+tokens en argv, historial, issues, logs ni capturas; usar `curl --config -` alimentado por stdin desde archivo privado o prueba
+interactiva OAuth. No ejecutar `phpinfo()`, no volcar `.env` ni logs completos.
 
-No incluir el token en comandos, historial, issues, logs ni capturas. Cargarlo sin eco desde el archivo privado (o con
-`read -rsp` si se ingresa manualmente), validarlo como hexadecimal de 64 caracteres y limpiarlo al terminar. El header se
-pasa por stdin con `curl --config -`; nunca en argv ni en la URL:
-
-```bash
-STAGING_HOST="${STAGING_HOST:-obi-mcp.trarocrm.cl}"
-PRIVATE_ROOT="${PRIVATE_ROOT:-$HOME/apps/obi-mcp}"
-
-read -r OBI_TEST_TOKEN < "$PRIVATE_ROOT/shared/staging-bearer.token" || {
-  echo "No se pudo leer el token sintético privado." >&2
-  exit 1
-}
-case "$OBI_TEST_TOKEN" in
-  ''|*[!0-9a-fA-F]*) echo "Token sintético inválido: se espera hexadecimal." >&2; unset OBI_TEST_TOKEN; exit 1 ;;
-esac
-if [ "${#OBI_TEST_TOKEN}" -ne 64 ]; then
-  echo "Token sintético inválido: longitud inesperada." >&2
-  unset OBI_TEST_TOKEN
-  exit 1
-fi
-
-# printf es interno del shell; el token no aparece en argv ni en archivos de historial.
-obi_curl_bearer() {
-  printf 'header = "Authorization: Bearer %s"\n' "$OBI_TEST_TOKEN" |
-    curl --config - --silent --show-error --fail "$@"
-}
-```
-
-Health público y TLS (sin `-k`; `ssl_verify_result=0` verifica la cadena):
+Puntos mínimos:
 
 ```bash
+STAGING_HOST="${STAGING_HOST:-<host-autorizado>}"
 curl --silent --show-error --output /dev/null \
   --write-out 'health=%{http_code} tls=%{ssl_verify_result}\n' \
   "https://$STAGING_HOST/health"
-# esperado: health=200 tls=0
 
-curl --silent --show-error --output /dev/null \
-  --write-out 'unauth_rest=%{http_code}\n' \
-  "https://$STAGING_HOST/v1/demo"
-# esperado: unauth_rest=401
+curl --silent --show-error --fail "https://$STAGING_HOST/.well-known/oauth-protected-resource/mcp"
+curl --silent --show-error --fail "https://$STAGING_HOST/.well-known/oauth-authorization-server"
 
-curl --silent --show-error --output /dev/null \
-  --write-out 'unauth_mcp=%{http_code}\n' \
+curl --silent --show-error --output /dev/null --dump-header - \
   -X POST -H 'Content-Type: application/json' \
-  -H 'Accept: application/json, text/event-stream' \
-  --data '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}' \
-  "https://$STAGING_HOST/mcp"
-# esperado: unauth_mcp=401
-```
-
-Bearer válido en REST y MCP (el token no se imprime ni se pasa por argv; `obi_curl_bearer` lee el header desde stdin.
-Comprobar que 401 con token válido no aparece: indicaría header `Authorization` perdido o hash/config cache incorrecto):
-
-```bash
-obi_curl_bearer "https://$STAGING_HOST/v1/demo"
-# esperado: 200 con fixture sintético {"demo":true,...}
-
-obi_curl_bearer \
-  -X POST \
-  -H 'Content-Type: application/json' \
-  -H 'Accept: application/json, text/event-stream' \
-  --data '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"staging-check","version":"1.0.0"}}}' \
-  "https://$STAGING_HOST/mcp"
-# esperado: 200 JSON-RPC initialize
-
-obi_curl_bearer \
-  -X POST \
-  -H 'Content-Type: application/json' \
   -H 'Accept: application/json, text/event-stream' \
   --data '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
   "https://$STAGING_HOST/mcp"
-# esperado: 200 con demo_snapshot
+# esperado: 401 y WWW-Authenticate con resource_metadata HTTPS del recurso /mcp
 
-obi_curl_bearer \
-  -X POST \
-  -H 'Content-Type: application/json' \
-  -H 'Accept: application/json, text/event-stream' \
-  --data '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"demo_snapshot","arguments":{}}}' \
-  "https://$STAGING_HOST/mcp"
-# esperado: 200; structuredContent y content[0].text equivalentes al JSON de /v1/demo
-
-curl --silent --show-error --output /dev/null \
-  --write-out 'invalid_bearer=%{http_code}\n' \
-  -H 'Authorization: Bearer synthetic-invalid' \
-  "https://$STAGING_HOST/v1/demo"
-# esperado: invalid_bearer=401
-
-unset OBI_TEST_TOKEN
-unset -f obi_curl_bearer
-```
-
-Comprobar además que un error no expone trazas ni `APP_DEBUG`:
-
-```bash
-curl --silent --show-error --output /dev/null \
-  --write-out 'missing_route=%{http_code}\n' \
+curl --silent --show-error --output /dev/null --write-out 'missing_route=%{http_code}\n' \
   "https://$STAGING_HOST/ruta-inexistente"
 # esperado: 404 sin stack trace, rutas privadas ni phpinfo
 ```
 
-No ejecutar `phpinfo()`, no volcar `php -i`, `.env` ni logs completos. Si `Authorization` no llega a PHP, corregir la fusión de
-`.htaccess`/proxy del hosting antes de seguir; no desactivar la autenticación.
+La prueba real desde la cuenta ChatGPT Pro 100 sigue siendo OBI-020 y requiere autorización/cuenta del cliente; no se marca
+completa por esta receta ni por tests locales.
 
-## 6. Rotación y revocación del token sintético
+## 7. Rotación, revocación y rollback
 
-Rotación sin ventana de corte:
-
-1. Generar token nuevo y su SHA-256 en archivos privados `600` con `umask 077`, sin imprimir valores:
+Revocación real de credenciales OAuth del piloto sintético:
 
 ```bash
-PRIVATE_ROOT="${PRIVATE_ROOT:-$HOME/apps/obi-mcp}"
-NEXT_TOKEN_FILE="$PRIVATE_ROOT/shared/staging-bearer.next.token"
-NEXT_HASH_FILE="$PRIVATE_ROOT/shared/staging-bearer.next.sha256"
-(
-  umask 077
-  NEXT_TOKEN_FILE="$NEXT_TOKEN_FILE" NEXT_HASH_FILE="$NEXT_HASH_FILE" php <<'PHP'
-<?php
-$tokenFile = getenv('NEXT_TOKEN_FILE');
-$hashFile = getenv('NEXT_HASH_FILE');
-if ($tokenFile === false || $hashFile === false) {
-    fwrite(STDERR, "Faltan rutas privadas para la rotación\n");
-    exit(1);
-}
-$token = bin2hex(random_bytes(32));
-$hash = hash("sha256", $token);
-foreach ([[$tokenFile, $token.PHP_EOL], [$hashFile, $hash.PHP_EOL]] as [$path, $contents]) {
-    if (file_put_contents($path, $contents, LOCK_EX) === false) {
-        fwrite(STDERR, "No se pudo escribir archivo privado\n");
-        exit(1);
-    }
-    chmod($path, 0600);
-}
-fwrite(STDOUT, "Token nuevo y hash guardados en archivos privados 600; valores no impresos.\n");
-PHP
-)
+cd "$PRIVATE_ROOT/current"
+php artisan obi:oauth-revoke --email=<email-sintetico>
+php artisan config:clear # opcional según caché
 ```
 
-2. En `shared/.env`, añadir el hash nuevo desde `$NEXT_HASH_FILE` a `OBI_STAGING_TOKEN_HASHES` separado por coma del anterior, sin imprimir secretos.
-3. `cd "$PRIVATE_ROOT/current" && php artisan config:cache` y validar que el token nuevo responde 200 y el anterior sigue 200.
-4. Quitar el hash anterior de `OBI_STAGING_TOKEN_HASHES`, repetir `config:cache` y validar que el anterior responde 401 y el nuevo 200 usando `obi_curl_bearer` (validando `OBI_TEST_TOKEN` como hexadecimal de 64 caracteres, sin argv).
-5. Retirar el token anterior del almacén privado; al confirmar, sustituir `$PRIVATE_ROOT/shared/staging-bearer.token` por `$NEXT_TOKEN_FILE` y borrar `$NEXT_HASH_FILE`.
+Esto revoca tokens de acceso, refresh tokens y códigos de autorización del usuario; las consultas `/mcp` con tokens previos
+responden 401. Para rotar clave de cliente/redirect, crear un cliente nuevo con `obi:oauth-client` tras actualizar
+`OBI_OAUTH_REDIRECT_URI`; para rotar claves OAuth, generar un `PILOT_SHARED`/release nuevo y cambiar el symlink, o retirar claves
+antiguas solo tras confirmar rollback; nunca imprimir claves. La revocación inmediata de todo el piloto también se logra con
+`OBI_OAUTH_ENABLED=false` + `config:cache` (conserva el modo Bearer anterior si sigue configurado) o apagando `OBI_STAGING_ENABLED`.
 
-Revocación inmediata: eliminar todos los hashes de `OBI_STAGING_TOKEN_HASHES` o poner `OBI_STAGING_ENABLED=false`,
-ejecutar `php artisan config:cache` (o `config:clear`) y verificar 401 en `/v1/demo` y `/mcp`; `/health` debe seguir 200.
-
-## 7. Rollback
-
-El front controller apunta a `$PRIVATE_ROOT/current`, así que el rollback no edita código de producto:
+Rollback reversible (sin editar código de producto ni el docroot si no fue tocado):
 
 ```bash
 PREVIOUS="$(readlink -f "$PRIVATE_ROOT/current")"
+# elegir el release anterior concreto:
 ln -sfn "$PRIVATE_ROOT/releases/<release-anterior>/service" "$PRIVATE_ROOT/current.new"
 mv -Tf "$PRIVATE_ROOT/current.new" "$PRIVATE_ROOT/current"
 cd "$PRIVATE_ROOT/current"
 php artisan config:clear
-# Opcional: php artisan config:cache
 ```
 
-Verificar de nuevo `/health` (200, TLS 0), `/v1/demo` sin auth (401), token válido (200) y MCP initialize/list/call.
-Si el problema viene del document root, restaurar el backup del `.htaccess` y, solo si fue creado por este despliegue,
-retirar `$DOCROOT/index.php`; si existía previamente, restaurar su backup. No tocar otros sitios, el checkout permanente ni
-los archivos de cPanel `.well-known`, `cgi-bin`, `php.ini` o `.user.ini`.
+El release anterior conserva su `shared/` propio y sigue apuntando a su `.env`/DB anteriores; no se modificó durante OBI-015.
+Si el problema viniera del document root, restaurar el backup de `.htaccess` y, solo si fue creado por este despliegue, retirar
+`$DOCROOT/index.php`; si existía previamente, restaurar su backup. No tocar otros sitios, el checkout permanente, `php.ini`,
+`.user.ini`, `.well-known` (incluido ACME) ni `cgi-bin`. El nuevo `PILOT_SHARED` puede conservarse para rollback o eliminarse
+solo con autorización explícita tras revocar tokens y confirmar que no está en uso.
 
-## 8. Ruta OAuth 2.1 / puente REST privado
+## 8. Relación con OBI-020 y OBI-030
 
-- Este staging usa un Bearer sintético rotatorio/revocable como control de acceso de prueba. No implementa OAuth ni emite
-  tokens de usuario/tenant; no debe presentarse como conexión ChatGPT validada.
-- Si la cuenta ChatGPT Pro 100 exige OAuth 2.1 para MCP directo, ARCH debe abrir el tramo de identidad/OAuth con el soporte
-  estándar de Laravel MCP/Laravel Passport (descubrimiento, PKCE, issuer/audience/expiry, revocación), sin servidor OAuth
-  casero y sin quitar autenticación.
-- La alternativa de puente privado (Sites → REST) usará el mismo núcleo de aplicación y REST `/v1/...` con credencial
-  rotatoria vinculada a tenant en el tramo de identidad; esta prueba sintética no define todavía ese vínculo.
-- La prueba real desde una cuenta Pro 100/Claude requiere autorización y cuenta del cliente; hasta entonces OBI-020 no se
-  marca completo y la compatibilidad sigue documentada como no verificada.
+- OBI-015 solo habilita y prueba localmente el estándar OAuth 2.1 con cliente estático y datos sintéticos; no despliega, no hace
+  merge, no crea credenciales reales ni intenta conectar la cuenta real.
+- OBI-020 seguirá pendiente de la invocación real con la cuenta ChatGPT Pro 100 (y Claude cuando exista); la metadata/UI no
+  sustituyen esa prueba.
+- La identidad multiempresa completa, membresías, fuentes y permisos corresponde a OBI-030; esta DB `obi_control` sintética no
+  es el esquema empresarial ni debe recibir datos del CRM.
