@@ -6,7 +6,7 @@
   "phase": "SETUP",
   "status": "WAITING_OWNER",
   "next_actor": "OWNER",
-  "next_action": "Confirmar subdominio HTTPS de staging aislado y autorización de prueba sintética OBI-020; no reutilizar sitios existentes sin verificación.",
+  "next_action": "OWNER: crear subdominio obi-mcp.trarocrm.cl con document root exclusivo de staging (no apuntar a checkout ni CRM), confirmar ruta y TLS. OBI-020 continúa con prueba sintética protegida; no autoriza datos reales.",
   "active_task": null,
   "completed": [
     "OBI-000",
@@ -42,5 +42,11 @@
       "local": "OC-reported: 5 tests / 40 assertions, scope and gates PASS, platform and audit PASS",
       "arch": "Reviewed changed scope, MCP/REST shared service, production demo restriction, tests and exact CI; no public HTTP verified."
     }
+  },
+  "staging": {
+    "hostname": "obi-mcp.trarocrm.cl",
+    "document_root": "PENDING_OWNER_CONFIRMATION",
+    "tls": "UNVERIFIED",
+    "status": "PLANNED"
   }
 }
