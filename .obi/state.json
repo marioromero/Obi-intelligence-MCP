@@ -4,10 +4,10 @@
   "repository": "marioromero/Obi-intelligence-MCP",
   "default_branch": "main",
   "phase": "SETUP",
-  "status": "WAITING_OWNER",
-  "next_actor": "OWNER",
-  "next_action": "OWNER: crear subdominio obi-mcp.trarocrm.cl con document root exclusivo de staging (no apuntar a checkout ni CRM), confirmar ruta y TLS. OBI-020 continúa con prueba sintética protegida; no autoriza datos reales.",
-  "active_task": null,
+  "status": "ACTIVE",
+  "next_actor": "OC",
+  "next_action": "OC: OBI-020 preparar candidato de staging sintético autenticado y receta de despliegue; entregar PR y CI, sin desplegar ni cerrar compatibilidad del plan.",
+  "active_task": "OBI-020",
   "completed": [
     "OBI-000",
     "OBI-010"
@@ -45,8 +45,11 @@
   },
   "staging": {
     "hostname": "obi-mcp.trarocrm.cl",
-    "document_root": "PENDING_OWNER_CONFIRMATION",
-    "tls": "UNVERIFIED",
-    "status": "PLANNED"
+    "document_root": "~/obi-mcp.trarocrm.cl",
+    "tls": "OWNER_VERIFIED_CURL_0",
+    "status": "PREFLIGHT_OWNER_VERIFIED",
+    "private_app_root": "~/apps/obi-mcp",
+    "http_probe": 200,
+    "note": "curl HTTPS sin -k: HTTP 200, TLS 0; no acredita PHP web, routing, auth, OAuth ni endpoint MCP publicado."
   }
 }

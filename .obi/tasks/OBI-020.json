@@ -1,0 +1,22 @@
+{
+  "id": "OBI-020",
+  "status": "APPROVED",
+  "base": "99b126d9083b841d601069bfcb7ba59212ec8a26",
+  "branch": "obi/OBI-020",
+  "issue": null,
+  "allowed_paths": [
+    "service/"
+  ],
+  "gates": [
+    "harness",
+    "product"
+  ],
+  "acceptance": [
+    "Preparar exclusivamente una prueba de staging sintética, explícitamente opt-in, APP_DEBUG=false, sin BD empresarial y sin herramientas SQL. Mantener demo local/testing y bloqueo en production; staging sin flag o credencial válida falla cerrado.",
+    "Proteger MCP HTTP (initialize, tools/list, tools/call y demás métodos aplicables) y REST demo en staging con autorización de servidor común, credencial de prueba de alta entropía rotatoria/revocable, hash/comparación segura, sin secretos en código, logs ni fixtures reales; health mínimo público. Usar middleware de Laravel y transporte real de Laravel MCP; no implementar servidor OAuth casero. Bearer de prueba no equivale a OAuth ni garantiza conexión ChatGPT. Documentar ruta hacia OAuth 2.1 compatible / puente REST privado según capacidad del plan observada; si OAuth es requerido, reportar y no desactivar auth.",
+    "Tests positivos y negativos reales vía HTTP de Laravel MCP y REST: ausencia/incorrecto/revocación de token, staging desactivado/default, prod bloqueado, initialize/list/call válido, REST y MCP equivalentes; health no revela datos. Validar compatibilidad de configuración cacheada si aplica; no activar debug en staging.",
+    "Incluir bajo service/ una receta portable de despliegue reproducible y rollback sin ejecutar: código y .env en raíz privada, document root solo contenido de public; para cPanel OWNER confirma ~/obi-mcp.trarocrm.cl (existe con .htaccess, php.ini, .user.ini, .well-known, cgi-bin), app privada propuesta ~/apps/obi-mcp, no tocar checkout ni otros sitios. Diseñar front controller apuntando al bootstrap privado sin hardcode en código de producto, preservar handlers PHP y ACME de cPanel; comprobar web runtime, Authorization header, rutas /health, /mcp, /v1/demo, TLS y negativa sin auth después de deploy autorizado. Incluir comandos de verificación sanitizados, no publicar secretos ni dump phpinfo. No cambiar servidor en esta tarea.",
+    "Composer validate/check-platform-reqs/audit y tests locales/CI; no instalar dependencia nueva salvo necesidad demostrada y compatible. Entregar PR, SHA exacto, gates y CI. Diferenciar candidato, despliegue pendiente y validación real en cuenta Pro 100/Claude pendiente; no marcar OBI-020 completo hasta prueba desde cuenta real o bloqueo documentado por ARCH."
+  ],
+  "notes": "OWNER reportó curl HTTP 200 TLS 0 desde cPanel. Implementación interna autorizada; esta tarea no autoriza deploy público, cambio de configuración cPanel, credenciales reales ni acceso a BD. ARCH revisará candidato antes de coordinar publicación sintética y prueba de cuenta. Si se necesita OAuth para integración real, ARCH delimita la continuación sin fingir compatibilidad. No exponer secretos. Usar src genérico y documentación de instalación por entorno. No modificar control harness."
+}
