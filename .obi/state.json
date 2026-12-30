@@ -6,7 +6,7 @@
   "phase": "SETUP",
   "status": "WAITING_OWNER",
   "next_actor": "OWNER",
-  "next_action": "OWNER: ejecutar sonda HTTPS autenticada sintética REST/MCP desde cPanel, verificar initialize/list/call, equivalencia y rechazo sin token. No compartir credencial. ARCH coordina prueba Pro 100/Claude posterior; OBI-020 sigue abierto.",
+  "next_action": "OWNER: verificar en cuenta exacta Pro 100 si Plugins > + ofrece Add custom MCP server; informar opciones de auth sin introducir credencial. Docs oficiales al 2026-12-30 limitan custom MCP directo a Business/Enterprise/Edu y enumeran OAuth/no auth/mixed, no Bearer estático. Si no disponible, ARCH coordina prueba privada Sites-hosted plugin→REST con secreto server-side y fixtures; sin datos reales. Claude pendiente. OBI-020 no completo.",
   "active_task": null,
   "completed": [
     "OBI-000",
@@ -23,8 +23,8 @@
   },
   "development_root": "~/projects/obi-intelligence-mcp",
   "compatibility": {
-    "chatgpt_pro_100_direct": "UNVERIFIED",
-    "chatgpt_pro_100_sites_bridge": "DOCUMENTED_NOT_TESTED",
+    "chatgpt_pro_100_direct": "NOT_LISTED_IN_CURRENT_OFFICIAL_PLAN_AVAILABILITY_ACCOUNT_UNVERIFIED",
+    "chatgpt_pro_100_sites_bridge": "DOCUMENTED_ANY_PLAN_NOT_TESTED",
     "chatgpt_business": "DOCUMENTED_NOT_TESTED",
     "claude_free_pro": "DOCUMENTED_NOT_TESTED",
     "gemini_chile": "DEFERRED"
@@ -59,7 +59,7 @@
     "hostname": "obi-mcp.trarocrm.cl",
     "document_root": "~/obi-mcp.trarocrm.cl",
     "tls": "OWNER_VERIFIED_CURL_0",
-    "status": "PUBLIC_SYNTHETIC_HEALTH_AND_AUTH_REJECTION_OBSERVED",
+    "status": "HTTPS_AUTHENTICATED_SYNTHETIC_VERIFIED_OWNER",
     "private_app_root": "~/apps/obi-mcp",
     "http_probe": 200,
     "note": "curl HTTPS sin -k: HTTP 200, TLS 0; no acredita PHP web, routing, auth, OAuth ni endpoint MCP publicado.",
@@ -67,6 +67,15 @@
       "health": "{\"status\":\"ok\"}",
       "unauth_demo": "AUTH_REQUIRED",
       "source": "ARCH browser from external environment; no authenticated request, status codes not independently captured"
+    },
+    "authenticated_probe": {
+      "source": "OWNER Python urllib HTTPS from cPanel (reported 2026-12-30)",
+      "rest": 200,
+      "mcp_initialize": 200,
+      "mcp_tools_list": 200,
+      "mcp_tools_call": 200,
+      "equivalence": true,
+      "item_count": 2
     }
   }
 }
