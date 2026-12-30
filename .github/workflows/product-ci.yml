@@ -1,0 +1,31 @@
+name: OBI product CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  service:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, xml, curl, openssl, json, ctype, fileinfo, pdo_mysql, sodium
+          coverage: none
+          tools: composer:v2
+      - name: Install dependencies from lock
+        run: composer install --working-dir=service --no-interaction --prefer-dist --no-progress
+      - name: Validate composer metadata
+        run: composer validate --working-dir=service --strict --no-interaction
+      - name: Check platform requirements
+        run: composer check-platform-reqs --working-dir=service
+      - name: Audit locked dependencies
+        run: composer audit --working-dir=service --locked --no-interaction
+      - name: Run product tests
+        run: composer --working-dir=service test
