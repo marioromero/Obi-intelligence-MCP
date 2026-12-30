@@ -6,7 +6,7 @@
   "phase": "SETUP",
   "status": "WAITING_OWNER",
   "next_actor": "OWNER",
-  "next_action": "OWNER: confirmar si captura de Add custom MCP server es de la cuenta Pro 100 exacta o Plus; abrir selector de autenticación e informar opciones (sin claves). ARCH delimita OAuth estándar si solo OAuth/no auth; mantener Bearer staging y no deshabilitar auth. No acceso real.",
+  "next_action": "OWNER: verify cPanel CLI PHP extensions PDO SQLite / MySQL and openssl (`php -m` filtered). ARCH then dispatch OBI-020 OAuth continuation using Laravel Passport + Laravel MCP official OAuth, independent private control storage, no real business data. Review explicit OAuth discovery routes under .well-known without disturbing ACME. No public anon demo; actual ChatGPT tool invocation pending.",
   "active_task": null,
   "completed": [
     "OBI-000",
@@ -23,7 +23,7 @@
   },
   "development_root": "~/projects/obi-intelligence-mcp",
   "compatibility": {
-    "chatgpt_pro_100_direct": "CUSTOM_MCP_FORM_OWNER_SCREENSHOT_PLAN_CONFIRMATION_AND_AUTH_PENDING",
+    "chatgpt_pro_100_direct": "OWNER_CONFIRMED_PLAN_CUSTOM_MCP_UI_OAUTH_REQUIRED_NOT_CONNECTED",
     "chatgpt_pro_100_sites_bridge": "DOCUMENTED_ANY_PLAN_NOT_TESTED",
     "chatgpt_business": "DOCUMENTED_NOT_TESTED",
     "claude_free_pro": "DOCUMENTED_NOT_TESTED",
@@ -77,6 +77,6 @@
       "equivalence": true,
       "item_count": 2
     },
-    "chatgpt_ui_observation": "User screenshot: Add custom MCP server form visible, URL/tunnel selection, OAuth selected and advanced OAuth control present. Exact account/plan and other auth options not yet confirmed; no server registered or tool invoked."
+    "chatgpt_ui_observation": "OWNER confirms account is ChatGPT Pro 100; screenshot shows custom MCP server form; dropdown OAuth, no auth, OAuth or no auth. No static bearer. UI availability observed, actual registration/invocation unverified. Keep authentication; OAuth direct pilot prioritized over Sites."
   }
 }
