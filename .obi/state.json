@@ -6,7 +6,7 @@
   "phase": "SETUP",
   "status": "WAITING_OWNER",
   "next_actor": "OWNER",
-  "next_action": "OWNER: verificar en cuenta exacta Pro 100 si Plugins > + ofrece Add custom MCP server; informar opciones de auth sin introducir credencial. Docs oficiales al 2026-12-30 limitan custom MCP directo a Business/Enterprise/Edu y enumeran OAuth/no auth/mixed, no Bearer estático. Si no disponible, ARCH coordina prueba privada Sites-hosted plugin→REST con secreto server-side y fixtures; sin datos reales. Claude pendiente. OBI-020 no completo.",
+  "next_action": "OWNER: confirmar si captura de Add custom MCP server es de la cuenta Pro 100 exacta o Plus; abrir selector de autenticación e informar opciones (sin claves). ARCH delimita OAuth estándar si solo OAuth/no auth; mantener Bearer staging y no deshabilitar auth. No acceso real.",
   "active_task": null,
   "completed": [
     "OBI-000",
@@ -23,7 +23,7 @@
   },
   "development_root": "~/projects/obi-intelligence-mcp",
   "compatibility": {
-    "chatgpt_pro_100_direct": "NOT_LISTED_IN_CURRENT_OFFICIAL_PLAN_AVAILABILITY_ACCOUNT_UNVERIFIED",
+    "chatgpt_pro_100_direct": "CUSTOM_MCP_FORM_OWNER_SCREENSHOT_PLAN_CONFIRMATION_AND_AUTH_PENDING",
     "chatgpt_pro_100_sites_bridge": "DOCUMENTED_ANY_PLAN_NOT_TESTED",
     "chatgpt_business": "DOCUMENTED_NOT_TESTED",
     "claude_free_pro": "DOCUMENTED_NOT_TESTED",
@@ -76,6 +76,7 @@
       "mcp_tools_call": 200,
       "equivalence": true,
       "item_count": 2
-    }
+    },
+    "chatgpt_ui_observation": "User screenshot: Add custom MCP server form visible, URL/tunnel selection, OAuth selected and advanced OAuth control present. Exact account/plan and other auth options not yet confirmed; no server registered or tool invoked."
   }
 }
