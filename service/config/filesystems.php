@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // No application storage GET/PUT routes in this headless pilot.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

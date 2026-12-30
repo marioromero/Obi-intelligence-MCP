@@ -32,6 +32,21 @@ return [
 
     'connections' => [
 
+        /*
+        | Isolated private SQLite control plane for the synthetic OAuth pilot.
+        | Never shares the default/enterprise database connection.
+        */
+        'obi_control' => [
+            'driver' => 'sqlite',
+            'database' => env('OBI_CONTROL_DATABASE'),
+            'prefix' => '',
+            'foreign_key_constraints' => true,
+            'busy_timeout' => 5000,
+            'journal_mode' => null,
+            'synchronous' => null,
+            'transaction_mode' => 'DEFERRED',
+        ],
+
         'sqlite' => [
             'driver' => 'sqlite',
             'url' => env('DB_URL'),
