@@ -5,6 +5,7 @@ namespace App\Query;
 use App\Context\Catalog;
 use App\Context\PrivateImport;
 use App\Pilot\PilotMode;
+use App\Registry\Installation;
 use App\Support\ControlDatabase;
 use Illuminate\Support\Facades\DB;
 use PDO;
@@ -12,18 +13,22 @@ use RuntimeException;
 
 final readonly class ReaderProfile
 {
-    private function __construct(private string $sourceId, public string $schema, public string $user, public array $columns, public string $socket, private string $reference, private string $digest, public string $binding, public array $limits) {}
+    private function __construct(private string $sourceId, public string $schema, public string $user, public array $columns, public string $socket, private string $reference, private string $digest, public string $binding, public array $limits, private array $endpoint, public string $accountHost, private ?string $caDigest) {}
 
     public static function resolve(string $id): self
     {
         $source = Catalog::source(DB::connection(ControlDatabase::CONNECTION), $id);
-        $endpoint = config('registry.endpoints')[$source->endpoint_ref];
+        $endpoint = Installation::endpoint($source->endpoint_ref);
         $profiles = config('readers.profiles');
-        $profile = $profiles[$id] ?? [];
-        if ($endpoint['mode'] !== 'socket' || count($profile) !== 5 || ($profile['credential_ref'] ?? null) !== $source->credential_ref
+        $single = Installation::enabled();
+        $profile = Installation::profile($id) ?? [];
+        $name = $single ? '/\A[a-zA-Z][a-zA-Z0-9_]{0,31}\z/' : '/\Aobi_[a-z0-9_]{1,28}\z/';
+        $schema = $single ? '/\A[a-zA-Z][a-zA-Z0-9_]{0,63}\z/' : '/\Aobi_[a-z0-9_]{1,60}\z/';
+        if ((! $single && $endpoint['mode'] !== 'socket') || count($profile) !== ($single ? 7 : 5)
+            || ($single && ($source->code !== 'company' || $source->driver !== 'mariadb' || $source->endpoint_ref !== 'installation')) || ($profile['credential_ref'] ?? null) !== $source->credential_ref
             || ! preg_match('/\A[a-f0-9]{64}\z/', $profile['digest'] ?? '')
-            || ! preg_match('/\Aobi_[a-z0-9_]{1,28}\z/', $profile['user'] ?? '')
-            || ! preg_match('/\Aobi_[a-z0-9_]{1,60}\z/', $profile['schema'] ?? '')
+            || ! preg_match($name, $profile['user'] ?? '')
+            || ! preg_match($schema, $profile['schema'] ?? '')
             || ! is_array($profile['columns'] ?? null) || ! $profile['columns'] || ! config('context.web_roots')) {
             throw new RuntimeException;
         }
@@ -49,7 +54,7 @@ final readonly class ReaderProfile
             }
         }
 
-        return new self($id, $profile['schema'], $profile['user'], $profile['columns'], $endpoint['path'], $source->credential_ref, $profile['digest'], Catalog::binding($source), $source->policy);
+        return new self($id, $profile['schema'], $profile['user'], $profile['columns'], $endpoint['path'] ?? '', $source->credential_ref, $profile['digest'], Catalog::binding($source), $source->policy, $endpoint, $profile['account_host'] ?? 'localhost', $profile['ca'] ?? null);
     }
 
     public function verifyCredential(): void
@@ -72,23 +77,48 @@ final readonly class ReaderProfile
         return $pass;
     }
 
+    public function tls(): bool
+    {
+        return $this->endpoint['mode'] === 'tls_verify_identity';
+    }
+
     public function connect(): PDO
     {
-        if (app()->environment('staging')) {
+        $single = Installation::enabled();
+        if ($single) {
+            if ($this->endpoint !== Installation::endpoint('installation')) {
+                throw new RuntimeException;
+            }
+        } elseif (app()->environment('staging')) {
             PilotMode::assertReader($this->sourceId, $this->schema, $this->user, $this->reference, $this->columns, $this->limits, $this->socket);
         } elseif (! app()->runningUnitTests() || getenv('OBI_TEST_SOCKET') !== $this->socket) {
             throw new RuntimeException;
         }
-        if (realpath($this->socket) !== $this->socket || filetype($this->socket) !== 'socket'
-            || (fileperms(dirname($this->socket)) & 0077) !== 0) {
-            throw new RuntimeException;
+        $options = [];
+        if ($this->endpoint['mode'] === 'socket') {
+            if (realpath($this->socket) !== $this->socket || filetype($this->socket) !== 'socket'
+                || (! $single && (fileperms(dirname($this->socket)) & 0077) !== 0)) {
+                throw new RuntimeException;
+            }
+            $dsn = "unix_socket={$this->socket}";
+        } else {
+            if (! $single || ! in_array($this->endpoint['mode'], ['loopback', 'tls_verify_identity'], true)) {
+                throw new RuntimeException;
+            }
+            $dsn = "host={$this->endpoint['host']};port={$this->endpoint['port']}";
+            if ($this->tls()) {
+                if (! extension_loaded('mysqlnd') || $this->caDigest !== hash('sha256', Installation::ca())) {
+                    throw new RuntimeException;
+                }
+                $options = [PDO::MYSQL_ATTR_SSL_CA => PrivateImport::directory().'/ca.pem', PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => true];
+            }
         }
         $old = ini_set('mysqlnd.net_read_timeout', '6');
         if ($old === false) {
             throw new RuntimeException;
         }
         try {
-            return new PDO("mysql:unix_socket={$this->socket};dbname={$this->schema};charset=utf8mb4", $this->user, $this->password(), [
+            return new PDO("mysql:{$dsn};dbname={$this->schema};charset=utf8mb4", $this->user, $this->password(), $options + [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES => false,
                 PDO::ATTR_PERSISTENT => false, PDO::ATTR_TIMEOUT => 3, PDO::ATTR_STRINGIFY_FETCHES => true,
                 PDO::MYSQL_ATTR_MULTI_STATEMENTS => false, PDO::MYSQL_ATTR_LOCAL_INFILE => false,

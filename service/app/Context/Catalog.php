@@ -4,6 +4,7 @@ namespace App\Context;
 
 use App\Pilot\PilotMode;
 use App\Pilot\Retail;
+use App\Registry\Installation;
 use App\Registry\SourceConfig;
 use App\Support\ControlDatabase;
 use Illuminate\Database\Connection;
@@ -29,8 +30,8 @@ final class Catalog
         if ($source->driver === 'retail_memory') {
             return hash('sha256', json_encode([$source, 'retail-memory-v1', Retail::rows($source->code)], JSON_THROW_ON_ERROR));
         }
-        $binding = [$source, config('registry.endpoints')[$source->endpoint_ref]];
-        $profile = config('readers.profiles')[$source->id] ?? null;
+        $binding = [$source, Installation::endpoint($source->endpoint_ref)];
+        $profile = Installation::profile($source->id);
         if ($profile !== null) {
             $binding[] = $profile;
         }

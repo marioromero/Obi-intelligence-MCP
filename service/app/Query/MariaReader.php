@@ -4,6 +4,7 @@ namespace App\Query;
 
 use App\Context\BusinessContext;
 use App\Pilot\Retail;
+use App\Registry\Installation;
 use App\Support\ControlDatabase;
 use App\Support\OAuthMode;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -39,7 +40,7 @@ final class MariaReader implements ReadAdapter
                         }
                     }
                 }
-                if (app()->environment('staging')) {
+                if (app()->environment('staging') && ! Installation::enabled()) {
                     Retail::verify($pdo, $profile->schema);
                 }
                 $stmt = $pdo->prepare($text.' LIMIT '.($profile->limits['rows'] + 1));

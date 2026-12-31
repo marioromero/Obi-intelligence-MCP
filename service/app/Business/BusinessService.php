@@ -10,6 +10,7 @@ use App\Models\PilotUser;
 use App\Pilot\PilotMode;
 use App\Query\ReadAdapter;
 use App\Query\SelectGuard;
+use App\Registry\Installation;
 use App\Registry\SourceAccess;
 use App\Support\OAuthMode;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -30,7 +31,7 @@ final class BusinessService
 
     public static function enabled(): bool
     {
-        return PilotMode::enabled()
+        return Installation::enabled() || PilotMode::enabled()
             || (app()->environment('testing') && config('obi.business_enabled') === true && OAuthMode::enabled());
     }
 
