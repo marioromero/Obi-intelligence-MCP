@@ -4,9 +4,9 @@
   "repository": "marioromero/Obi-intelligence-MCP",
   "default_branch": "main",
   "phase": "INTEGRATION",
-  "status": "READY",
-  "next_actor": "ARCH",
-  "next_action": "Continuar el preflight web y piloto autorizado retail-memory-v1 en el alojamiento actual según D16. Verificar después con ChatGPT Pro. Sin CRM ni cambio del demo.",
+  "status": "BLOCKED",
+  "next_actor": "OWNER",
+  "next_action": "Reconectar OBI Intelligence en ChatGPT Pro como bruma@example.test y actualizar las herramientas de la conexión existente.",
   "active_task": null,
   "completed": [
     "OBI-000",
@@ -304,8 +304,8 @@
       "handoff": "service/docs/handoffs/OBI-060.md"
     },
     "OBI-070": {
-      "status": "AUTHORIZED_WEB_PREFLIGHT_PENDING",
-      "pending": "Preflight de la instalación, HTTPS y prueba directa del cliente. Aislamiento de procesos no acreditado ni exigido. OBI-075 sigue bloqueando datos reales.",
+      "status": "DEPLOYED_CLIENT_PENDING",
+      "pending": "Catálogo de ChatGPT desactualizado. Pendientes aceptación directa de las dos herramientas y pruebas de ambas identidades. Fuentes reales bloqueadas hasta OBI-075.",
       "handoff": "service/docs/handoffs/OBI-070.md",
       "revision_1": {
         "dispatch_pr": 11,
@@ -420,11 +420,12 @@
         "sha": "c443d81b1b40348b82b041f5ba51b4d57cb72aec",
         "environment": "cPanel compartido, staging sintético retail-memory-v1",
         "authorized": true,
-        "deployed": false,
+        "deployed": true,
         "runbook": "service/docs/retail-pilot.md",
         "probe_blob": "c10e925ae4c8213e5125ab941a81363f3f5c577d",
-        "authorization": "OWNER, 2026-12-31. Autorizado el piloto temporal retail-memory-v1 en cPanel compartido para este SHA. Publicación HTTPS condicionada a PHP web, aislamiento verificado, preflight y retirada. Sin gastos ni cambios en demo, CRM o producción.",
-        "operational_access": "CPANEL_TERMINAL_OBSERVED"
+        "authorization": "D17, OWNER 2026-12-31. Actualizar OBI sintético en obi-mcp.trarocrm.cl con respaldo y reversión. Sin DNS, gastos ni CRM. Revisiones compatibles sujetas a gates.",
+        "operational_access": "CPANEL_TERMINAL_OBSERVED",
+        "previous_authorization": "OWNER, 2026-12-31. Autorizado el piloto temporal retail-memory-v1 en cPanel compartido para este SHA. Publicación HTTPS condicionada a PHP web, aislamiento verificado, preflight y retirada. Sin gastos ni cambios en demo, CRM o producción."
       },
       "cpanel_cli": {
         "source": "OWNER, salida facilitada en el chat",
@@ -464,10 +465,46 @@
           "domain_basedir_flag": 1,
           "multiphp_available": false,
           "effective_identity": "UNVERIFIED",
-          "bidirectional_canaries": "NOT_RUN"
+          "bidirectional_canaries": "NOT_RUN",
+          "health": 200,
+          "http_redirect": 308,
+          "anonymous_mcp": 401,
+          "anonymous_context": 401,
+          "anonymous_query": 401,
+          "issuer_match": true,
+          "pkce": [
+            "S256"
+          ],
+          "private_probes": [
+            403,
+            403,
+            404,
+            404
+          ]
         },
-        "deployed": false,
-        "direct_client_test": "PENDING"
+        "deployed": true,
+        "direct_client_test": "PENDING",
+        "private_install": {
+          "release": "c443d81b1b40348b82b041f5ba51b4d57cb72aec",
+          "outside_current_web_roots": true,
+          "composer_no_dev": true,
+          "control_migrated": true,
+          "keys_generated": true,
+          "anonymous_mcp_cgi": 401,
+          "public_origin": "https://obi-mcp.trarocrm.cl",
+          "users": "VERIFIED",
+          "retail_init": "Retail pilot verified.",
+          "active_synthetic_sources": 2,
+          "anonymous_context_cgi": 401,
+          "anonymous_query_cgi": 401,
+          "demo_https_recheck": [
+            200,
+            401
+          ],
+          "local_retail_tests": 3,
+          "local_retail_assertions": 335
+        },
+        "rollback": "SQLite integrity_check OK, ensayo aditivo correcto, destino anterior verificado. Sin conmutación inversa en vivo."
       }
     }
   },
