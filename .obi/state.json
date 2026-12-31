@@ -4,10 +4,10 @@
   "repository": "marioromero/Obi-intelligence-MCP",
   "default_branch": "main",
   "phase": "INTEGRATION",
-  "status": "READY",
-  "next_actor": "ARCH",
-  "next_action": "Despachar OBI-075 independiente según D19. Conservar la validación directa de OBI-070 pendiente.",
-  "active_task": null,
+  "status": "ACTIVE",
+  "next_actor": "OC",
+  "next_action": "Implementar preflight y alta de una instalación MariaDB sintética independiente. OBI-070 sigue pendiente de ChatGPT.",
+  "active_task": "OBI-075",
   "completed": [
     "OBI-000",
     "OBI-010",
@@ -305,7 +305,7 @@
     },
     "OBI-070": {
       "status": "DEPLOYED_CLIENT_PENDING",
-      "pending": "ChatGPT Pro solo anunció demo_snapshot incluso tras actualizar. Verificar transporte HTTPS autenticado y distinguir del cliente real.",
+      "pending": "ChatGPT Primary anuncia solo demo_snapshot. Prueba directa de negocio pendiente. No inferir caché ni caducidad.",
       "handoff": "service/docs/handoffs/OBI-070.md",
       "revision_1": {
         "dispatch_pr": 11,
@@ -583,7 +583,32 @@
         ],
         "direct_client_test": "PENDING"
       },
-      "primary_demo": "Primary recibió dos registros sintéticos con demo habilitada temporalmente. Se restauró la configuración, salud 200 y anónimo 401. Sin prueba de negocio."
+      "primary_demo": "Primary recibió dos registros sintéticos con demo habilitada temporalmente. Se restauró la configuración, salud 200 y anónimo 401. Sin prueba de negocio.",
+      "https_probe": {
+        "release": "2c342ba104acf95ec93971c11d17a94dd1b9b4a1",
+        "origin": "terminal del servidor hacia URL HTTPS pública, TLS verificado",
+        "authorization": "cliente PKCE efímero, autorización privada del fixture de lectura, no sesión Primary",
+        "token": 200,
+        "initialize": 200,
+        "protocol": "2025-06-18",
+        "initialized": 202,
+        "tools_list": 200,
+        "tools": [
+          "get_business_context",
+          "execute_query"
+        ],
+        "tools_call_200": 5,
+        "monthly_clp": [
+          190010,
+          260010,
+          390010
+        ],
+        "errors": [
+          "FORBIDDEN",
+          "SQL_DENIED"
+        ],
+        "after_revocation": 401
+      }
     }
   },
   "infrastructure_policy": {
