@@ -4,10 +4,10 @@
   "repository": "marioromero/Obi-intelligence-MCP",
   "default_branch": "main",
   "phase": "INTEGRATION",
-  "status": "BLOCKED",
-  "next_actor": "OWNER",
-  "next_action": "Reconectar OBI Intelligence en ChatGPT Pro como bruma@example.test y actualizar las herramientas de la conexión existente.",
-  "active_task": null,
+  "status": "ACTIVE",
+  "next_actor": "OC",
+  "next_action": "Implementar revisión 3 de identidad OAuth existente limitada a Bruma.",
+  "active_task": "OBI-070",
   "completed": [
     "OBI-000",
     "OBI-010",
@@ -305,7 +305,7 @@
     },
     "OBI-070": {
       "status": "DEPLOYED_CLIENT_PENDING",
-      "pending": "Catálogo de ChatGPT desactualizado. Pendientes aceptación directa de las dos herramientas y pruebas de ambas identidades. Fuentes reales bloqueadas hasta OBI-075.",
+      "pending": "Verificación directa con una cuenta existente. Separación Bruma y Junco mediante pruebas automatizadas.",
       "handoff": "service/docs/handoffs/OBI-070.md",
       "revision_1": {
         "dispatch_pr": 11,
@@ -505,7 +505,10 @@
           "local_retail_assertions": 335
         },
         "rollback": "SQLite integrity_check OK, ensayo aditivo correcto, destino anterior verificado. Sin conmutación inversa en vivo."
-      }
+      },
+      "decision": "D18. Reutilizar el sujeto original verificado sin inferir identidad a partir de etiquetas. Solo Bruma con membresía explícita de lectura. Sin cuentas nuevas ni reconexión rutinaria.",
+      "operations_pr": 22,
+      "operations_merge": "e5e3e4c13ad65e8065376a3ddc56a8c30f24ebd8"
     }
   },
   "infrastructure_policy": {

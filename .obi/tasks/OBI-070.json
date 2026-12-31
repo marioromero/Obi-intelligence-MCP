@@ -1,7 +1,7 @@
 {
   "id": "OBI-070",
   "status": "APPROVED",
-  "base": "029549ea21bb6ffbdbf4f4d5b4efe2736cdfd3e9",
+  "base": "e5e3e4c13ad65e8065376a3ddc56a8c30f24ebd8",
   "branch": "obi/OBI-070",
   "issue": null,
   "allowed_paths": [
@@ -12,13 +12,11 @@
     "product"
   ],
   "acceptance": [
-    "Dos empresas ficticias, ventas por período, categoría, estados, nulos, importes exactos y referencia independiente. Comparar MCP y REST con OAuth y MariaDB 11.8 sintética.",
-    "Piloto staging dedicado, apagado por defecto. Solo fixture identificado, sin testing público ni fuentes empresariales. Conservar demo, controles, límites, auditoría y aislamiento. Negativos cruzados, escritura, contexto, indisponibilidad y parcial.",
-    "Entregar matriz funcional, prompts libres sin SQL, protocolo, preflight, aislamiento y rollback en service/docs/handoffs/OBI-070.md. Diferenciar CI y prueba real. Sin despliegue ni nuevas exposiciones.",
-    "Scope, verify, lint, Pint, Composer y CI de harness, servicio e integración en SHA exacto. Integrar código verificado, documentar release y dejar etapa pendiente hasta validar directamente ChatGPT Pro. OBI-075 previo a onboarding real.",
-    "Perfil sintético de cPanel sin servidor nuevo. Solo datos ficticios por empresa en memoria, control privado separado. No reducir OAuth, guard, cuotas, auditoría ni integración MariaDB existente. Indicar motor y diferencias.",
-    "Pruebas MCP y REST con OAuth y negativos. Un procedimiento verificable sin claves por chat para comprobar capacidades y límites del hosting. Sin acceso SSH no acreditar aislamiento ni versión. Nueva autorización antes de publicar un cambio de SHA o entorno."
+    "D18. Conservar OAuth y el registro privado. Permitir al sujeto existente solo Bruma mediante asignación explícita en retail-memory-v1. Sin selección de identidad por el cliente, privilegios implícitos ni acceso real.",
+    "Probar MCP y REST con OAuth, descubrimiento sin demo, contexto y consultas dinámicas, rechazos ante acceso cruzado, escritura, revocación o configuración ausente. Conservar matriz Bruma/Junco y CI MariaDB.",
+    "Scope y verify en candidato exacto, lint, Pint, Composer y CI. Separar en el relevo comprobación de servidor, pruebas automatizadas y validación directa ChatGPT Pro con una identidad. No exigir dos sesiones manuales.",
+    "Tras integración y gates, ARCH podrá aplicar D17 al mismo staging sintético con respaldo, comprobación de permisos y rollback. Sin DNS, gastos, CRM ni fuentes reales. OBI-075 se mantiene."
   ],
-  "previous_dispatch": "e728523dcc4140b09998bd59234b15ecd1a927d2",
-  "revision": 2
+  "previous_dispatch": "61f2956c81fc2573257fe73a236b99e368ff4ba0",
+  "revision": 3
 }
