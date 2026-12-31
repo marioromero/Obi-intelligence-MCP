@@ -6,7 +6,7 @@
   "phase": "INTEGRATION",
   "status": "BLOCKED",
   "next_actor": "OWNER",
-  "next_action": "Autorizar el piloto temporal retail-memory-v1 en cPanel compartido para c443d81b1b40348b82b041f5ba51b4d57cb72aec. Primero validar PHP web y aislamiento en privado. Publicar por HTTPS solo si pasan todos los controles. Sin gastos ni cambios al demo o CRM.",
+  "next_action": "Facilitar una sesión de la terminal de cPanel del proyecto. ARCH continúa con el preflight privado sin repetir la autorización ni el diagnóstico CLI.",
   "active_task": null,
   "completed": [
     "OBI-000",
@@ -201,7 +201,8 @@
     "deploy": "Explicit OWNER authorization and ARCH approved exact SHA plus rollback only; no deploy by routine OK.",
     "governance": "GPT Pro ARCH + OC, fases diferenciadas sin autoaprobación ficticia. Mandato OWNER para merge tras CI exacta. Producción excluida.",
     "governance_pr": 7,
-    "governance_merge": "d87149079a373a2d18b92bd0de7955d1378a68db"
+    "governance_merge": "d87149079a373a2d18b92bd0de7955d1378a68db",
+    "autonomy": "Ejecutar de forma autónoma las operaciones disponibles dentro del alcance delegado. No repetir autorizaciones resueltas. Registrar impedimentos técnicos y conservar controles, exclusiones y límites del proyecto."
   },
   "integration_reviews": {
     "OBI-050": {
@@ -303,8 +304,8 @@
       "handoff": "service/docs/handoffs/OBI-060.md"
     },
     "OBI-070": {
-      "status": "CLI_READY_WEB_PREFLIGHT_PENDING",
-      "pending": "Autorización para el nuevo SHA y entorno, aislamiento efectivo y PHP web, preflight operativo y validación directa en ChatGPT Pro. MariaDB del host sin verificar. No es requisito de retail-memory-v1. OBI-075 pendiente antes de onboarding.",
+      "status": "AUTHORIZED_CPANEL_ACCESS_PENDING",
+      "pending": "Acceso operativo a la terminal cPanel, PHP web, verificación de aislamiento, preflight y prueba directa de ChatGPT Pro. MariaDB del host sin verificar. OBI-075 pendiente.",
       "handoff": "service/docs/handoffs/OBI-070.md",
       "revision_1": {
         "dispatch_pr": 11,
@@ -418,10 +419,12 @@
       "release": {
         "sha": "c443d81b1b40348b82b041f5ba51b4d57cb72aec",
         "environment": "cPanel compartido, staging sintético retail-memory-v1",
-        "authorized": false,
+        "authorized": true,
         "deployed": false,
         "runbook": "service/docs/retail-pilot.md",
-        "probe_blob": "c10e925ae4c8213e5125ab941a81363f3f5c577d"
+        "probe_blob": "c10e925ae4c8213e5125ab941a81363f3f5c577d",
+        "authorization": "OWNER, 2026-12-31. Autorizado el piloto temporal retail-memory-v1 en cPanel compartido para este SHA. Publicación HTTPS condicionada a PHP web, aislamiento verificado, preflight y retirada. Sin gastos ni cambios en demo, CRM o producción.",
+        "operational_access": "PENDING"
       },
       "cpanel_cli": {
         "source": "OWNER, salida facilitada en el chat",
