@@ -3,7 +3,9 @@
 namespace App\Query;
 
 use App\Context\PrivateImport;
+use App\Registry\Installation;
 use PDO;
+use PDOException;
 use RuntimeException;
 
 final class MariaSession
@@ -42,25 +44,47 @@ final class MariaSession
         $expected = explode(',', self::MODE);
         sort($modes);
         sort($expected);
-        if (! preg_match('/^11\.8\.\d+-MariaDB/', $version) || $db !== $profile->schema || $user !== $profile->user.'@localhost'
+        if (! str_contains($version, '-MariaDB') || $db !== $profile->schema || $user !== $profile->user.'@'.$profile->accountHost
             || $role !== null || $modes !== $expected || (float) $timeout !== (float) $profile->limits['seconds']
             || $charset !== 'utf8mb4' || (int) $lower !== 0) {
             throw new RuntimeException;
         }
+        if ($profile->tls()) {
+            $tls = $pdo->query("SHOW SESSION STATUS LIKE 'Ssl_version'")->fetchAll(PDO::FETCH_NUM);
+            if (! in_array($tls[0][1] ?? null, ['TLSv1.2', 'TLSv1.3'], true)) {
+                throw new RuntimeException;
+            }
+        }
+        if (Installation::enabled()) {
+            try {
+                $public = $pdo->query('SHOW GRANTS FOR PUBLIC')->fetchAll(PDO::FETCH_COLUMN);
+                foreach ($public as $grant) {
+                    if (! preg_match('/\AGRANT USAGE ON \*\.\* TO \x60?PUBLIC\x60?\z/i', $grant)) {
+                        throw new RuntimeException;
+                    }
+                }
+            } catch (PDOException $e) {
+                // ER_NONEXISTING_GRANT means PUBLIC has never been granted anything.
+                if (($e->errorInfo[1] ?? 0) !== 1141) {
+                    throw new RuntimeException;
+                }
+            }
+        }
         $usage = false;
         $remaining = $profile->columns;
-        $account = preg_quote($profile->user, '/');
+        $account = preg_quote($profile->user, '/').'@'.preg_quote($profile->accountHost, '/');
+        $require = $profile->tls() ? ' REQUIRE SSL' : '';
         $schema = preg_quote($profile->schema, '/');
 
         $grants = $pdo->query('SHOW GRANTS');
         while (($line = $grants->fetchColumn()) !== false) {
-            $line = preg_replace('/\x60([A-Za-z0-9_]+)\x60/', '$1', $line);
-            if (preg_match("/\AGRANT USAGE ON \*\.\* TO $account@localhost(?: IDENTIFIED BY PASSWORD '[*A-F0-9]{41}')?\z/", $line)) {
+            $line = preg_replace('/\x60([A-Za-z0-9_.:-]+)\x60/', '$1', $line);
+            if (preg_match("/\AGRANT USAGE ON \*\.\* TO {$account}(?: IDENTIFIED BY PASSWORD '[*A-F0-9]{41}')?{$require}\z/", $line)) {
                 $usage = true;
 
                 continue;
             }
-            if (! preg_match("/\AGRANT SELECT\s*\(([a-zA-Z0-9_, ]+)\) ON $schema\.([a-zA-Z0-9_]+) TO $account@localhost\z/", $line, $m)
+            if (! preg_match("/\AGRANT SELECT\s*\(([a-zA-Z0-9_, ]+)\) ON $schema\.([a-zA-Z0-9_]+) TO {$account}\z/", $line, $m)
                 || ! isset($remaining[$m[2]])) {
                 throw new RuntimeException;
             }

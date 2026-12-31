@@ -69,6 +69,10 @@ final class SourceAccess
                 throw new AuthorizationException;
             }
 
+            if (Installation::enabled() && (count($visible) !== 1 || $visible[0]['code'] !== 'company'
+                || $db->table('obi_sources')->count() !== 1 || $db->table('obi_principals')->count() !== 1)) {
+                throw new AuthorizationException;
+            }
             if (PilotMode::enabled()) {
                 $shop = $visible[0]['code'] ?? '';
                 $expected = Retail::SHOPS[$shop] ?? null;

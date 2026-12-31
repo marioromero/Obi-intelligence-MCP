@@ -23,9 +23,7 @@ final class SourceConfig
             return;
         }
         self::requireValid($source['driver'] === 'mariadb' && $source['dialect'] === 'mariadb');
-        $endpoints = config('registry.endpoints');
-        self::requireValid(is_array($endpoints));
-        self::endpoint($endpoints[$source['endpoint_ref']] ?? []);
+        self::endpoint(Installation::endpoint($source['endpoint_ref']));
 
         $policy = $source['policy'];
         self::requireValid(is_array($policy) && count($policy) === 5 && ($policy['version'] ?? null) === 1);
@@ -57,7 +55,7 @@ final class SourceConfig
         self::requireValid(count($endpoint) === 3 && match ($mode) {
             'loopback' => in_array($host, ['127.0.0.1', '::1'], true),
             'private_authorized' => $private,
-            'tls_verify_identity' => filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)
+            'tls_verify_identity' => ($host === '127.0.0.1' && Installation::enabled()) || filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)
                 && preg_match('/\.[a-zA-Z]{2,}\z/', $host)
                 && ! preg_match('/(?:^|\.)(localhost|local|internal|metadata)(?:\.|$)/i', $host),
             default => false,
