@@ -4,9 +4,9 @@
   "repository": "marioromero/Obi-intelligence-MCP",
   "default_branch": "main",
   "phase": "INTEGRATION",
-  "status": "READY",
-  "next_actor": "ARCH",
-  "next_action": "Continuar el preflight web y piloto autorizado retail-memory-v1 en el alojamiento actual según D16. Verificar después con ChatGPT Pro. Sin CRM ni cambio del demo.",
+  "status": "BLOCKED",
+  "next_actor": "OWNER",
+  "next_action": "Definir y confirmar en la terminal privada las contraseñas de las dos identidades ficticias. No enviarlas por chat.",
   "active_task": null,
   "completed": [
     "OBI-000",
@@ -467,7 +467,17 @@
           "bidirectional_canaries": "NOT_RUN"
         },
         "deployed": false,
-        "direct_client_test": "PENDING"
+        "direct_client_test": "PENDING",
+        "private_install": {
+          "release": "c443d81b1b40348b82b041f5ba51b4d57cb72aec",
+          "outside_current_web_roots": true,
+          "composer_no_dev": true,
+          "control_migrated": true,
+          "keys_generated": true,
+          "anonymous_mcp_cgi": 401,
+          "public_origin": "PENDING",
+          "users": "PENDING"
+        }
       }
     }
   },
