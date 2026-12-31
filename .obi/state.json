@@ -4,10 +4,10 @@
   "repository": "marioromero/Obi-intelligence-MCP",
   "default_branch": "main",
   "phase": "INTEGRATION",
-  "status": "BLOCKED",
-  "next_actor": "OWNER",
-  "next_action": "Conectar un entorno de ejecución con acceso operativo al staging sintético aislado. Autorización ya registrada para el SHA de OBI-070. ARCH verificará preflight antes de publicar.",
-  "active_task": null,
+  "status": "ACTIVE",
+  "next_actor": "OC",
+  "next_action": "Adaptar el piloto sintético a cPanel sin servidor de datos adicional. No desplegar.",
+  "active_task": "OBI-070",
   "completed": [
     "OBI-000",
     "OBI-010",
@@ -194,7 +194,7 @@
     }
   },
   "execution": {
-    "actor": "ARCH",
+    "actor": "OC",
     "preferred_executor": "GPT Pro in authorized development account/workspace; OpenCode optional",
     "handoff_path": "service/docs/handoffs/<ID>.md",
     "handoff_chat": "single line ENTREGADO or BLOQUEADO",
@@ -303,7 +303,7 @@
       "handoff": "service/docs/handoffs/OBI-060.md"
     },
     "OBI-070": {
-      "status": "AUTHORIZED_PENDING_STAGING_ACCESS",
+      "status": "CPANEL_ADAPTATION",
       "dispatch_pr": 11,
       "dispatch": "e728523dcc4140b09998bd59234b15ecd1a927d2",
       "pr": 12,
@@ -360,10 +360,15 @@
         "deployed": false,
         "runbook": "service/docs/retail-pilot.md",
         "authorization": "OWNER delegó y ARCH autorizó el 2026-12-31 solo este SHA para publicación HTTPS temporal en staging sintético retail-v1, con preflight y retirada obligatorios. Sin cambios del demo, CRM, producción ni gasto autorizado.",
-        "operational_access": "PENDING"
+        "operational_access": "SUPERSEDED_FOR_CPANEL"
       },
       "pending": "Preflight operativo, validación directa de consultas libres, gráfico, supuestos y respuestas ante errores. Claude y Gemini diferidos. OBI-075 requiere OBI-070 completo y sigue bloqueando onboarding.",
       "handoff": "service/docs/handoffs/OBI-070.md"
     }
+  },
+  "infrastructure_policy": {
+    "priority": "cPanel compartido existente. Infraestructura mínima, sin costos ni contratación sin autorización expresa. No añadir contenedores, VPS, servicios externos ni procesos residentes salvo necesidad demostrada y autorizada. CI previa no impone requisitos al hosting.",
+    "isolation": "Verificar aislamiento efectivo y permisos mínimos. Un subdominio no basta. No tocar demo, CRM ni datos reales. Mantener soporte conceptual para fuentes locales y remotas. Verificar versión efectiva antes de certificar MariaDB, nunca deducirla del cliente.",
+    "release": "Autorización operativa por SHA y entorno. Cambios de entorno o versión requieren autorización nueva."
   }
 }
