@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Services\DemoSnapshotService;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 class DemoEquivalenceTest extends TestCase
@@ -131,7 +132,7 @@ class DemoEquivalenceTest extends TestCase
         $this->assertSame([], $list->json()['result']['tools'] ?? null);
     }
 
-    private function mcp(array $payload): \Illuminate\Testing\TestResponse
+    private function mcp(array $payload): TestResponse
     {
         return $this->postJson('/mcp', $payload, [
             'Accept' => 'application/json, text/event-stream',

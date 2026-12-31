@@ -11,6 +11,7 @@ use App\Support\OAuthMode;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Throwable;
 
 final class SourceAccess
@@ -71,8 +72,14 @@ final class SourceAccess
             if (PilotMode::enabled()) {
                 $shop = $visible[0]['code'] ?? '';
                 $expected = Retail::SHOPS[$shop] ?? null;
+                // The private pin is additional to OAuth and the active reader membership.
+                // Keep fixture identities fixed even if an operator pins the wrong one.
+                $pin = config('obi.retail_bruma_principal');
+                $existingReader = $shop === 'bruma' && PilotMode::memory()
+                    && is_string($pin) && Str::isUuid($pin) && $pin === $principal->id
+                    && ! in_array($user->email, ['bruma@example.test', 'junco@example.test'], true);
                 if (! $expected || count($visible) !== 1 || $visible[0]['id'] !== $expected
-                    || $user->email !== $shop.'@example.test') {
+                    || (! $existingReader && $user->email !== $shop.'@example.test')) {
                     throw new AuthorizationException;
                 }
             }
