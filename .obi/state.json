@@ -6,7 +6,7 @@
   "phase": "INTEGRATION",
   "status": "BLOCKED",
   "next_actor": "OWNER",
-  "next_action": "Facilitar una sesión de la terminal de cPanel del proyecto. ARCH continúa con el preflight privado sin repetir la autorización ni el diagnóstico CLI.",
+  "next_action": "Obtener del proveedor la modalidad disponible sin costo para aislar el proceso PHP del piloto de los otros sitios de la cuenta, verificable en ambos sentidos. No repetir autenticación ni diagnóstico si la sesión sigue disponible.",
   "active_task": null,
   "completed": [
     "OBI-000",
@@ -304,8 +304,8 @@
       "handoff": "service/docs/handoffs/OBI-060.md"
     },
     "OBI-070": {
-      "status": "AUTHORIZED_CPANEL_ACCESS_PENDING",
-      "pending": "Acceso operativo a la terminal cPanel, PHP web, verificación de aislamiento, preflight y prueba directa de ChatGPT Pro. MariaDB del host sin verificar. OBI-075 pendiente.",
+      "status": "WEB_ISOLATION_UNVERIFIED",
+      "pending": "Acreditar separación web por identidad o confinamiento del proveedor. Probar señuelos bidireccionales en privado antes de publicar. ChatGPT Pro pendiente. Versión del servidor MariaDB desconocida, fuera del perfil en memoria.",
       "handoff": "service/docs/handoffs/OBI-070.md",
       "revision_1": {
         "dispatch_pr": 11,
@@ -424,7 +424,7 @@
         "runbook": "service/docs/retail-pilot.md",
         "probe_blob": "c10e925ae4c8213e5125ab941a81363f3f5c577d",
         "authorization": "OWNER, 2026-12-31. Autorizado el piloto temporal retail-memory-v1 en cPanel compartido para este SHA. Publicación HTTPS condicionada a PHP web, aislamiento verificado, preflight y retirada. Sin gastos ni cambios en demo, CRM o producción.",
-        "operational_access": "PENDING"
+        "operational_access": "CPANEL_TERMINAL_OBSERVED"
       },
       "cpanel_cli": {
         "source": "OWNER, salida facilitada en el chat",
@@ -440,6 +440,34 @@
           "deployment": "NOT_RUN",
           "cli_ready": true
         }
+      },
+      "hosting_preflight": {
+        "source": "Terminal cPanel, sesión autenticada del operador",
+        "release_tree": "fdc31e0af62c2a1416879bdb0754de70638dd130",
+        "cli_ready": true,
+        "php_cli": "8.3.38",
+        "composer": "2.8.10",
+        "platform_lock_no_dev_passed": 17,
+        "demo_https_health": 200,
+        "demo_anonymous_mcp": 401,
+        "private_cgi": {
+          "via": "shell",
+          "php": "8.3.38",
+          "php64": true,
+          "sqlite_authorizer": true,
+          "pdo_sqlite": true,
+          "open_basedir": false,
+          "same_uid_as_temporary_file": true
+        },
+        "web": {
+          "tested_sites_same_cpanel_owner": true,
+          "domain_basedir_flag": 1,
+          "multiphp_available": false,
+          "effective_identity": "UNVERIFIED",
+          "bidirectional_canaries": "NOT_RUN"
+        },
+        "deployed": false,
+        "direct_client_test": "PENDING"
       }
     }
   },
