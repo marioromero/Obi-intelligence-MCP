@@ -4,10 +4,10 @@
   "repository": "marioromero/Obi-intelligence-MCP",
   "default_branch": "main",
   "phase": "INTEGRATION",
-  "status": "ACTIVE",
-  "next_actor": "OC",
-  "next_action": "Implementar revisión 3 de identidad OAuth existente limitada a Bruma.",
-  "active_task": "OBI-070",
+  "status": "BLOCKED",
+  "next_actor": "OWNER",
+  "next_action": "Actualizar el catálogo de herramientas del complemento OBI Intelligence existente en ChatGPT mediante Refresh. Conservar la cuenta vinculada.",
+  "active_task": null,
   "completed": [
     "OBI-000",
     "OBI-010",
@@ -367,148 +367,222 @@
           "operational_access": "SUPERSEDED_FOR_CPANEL"
         }
       },
-      "dispatch_pr": 15,
-      "dispatch": "61f2956c81fc2573257fe73a236b99e368ff4ba0",
-      "pr": 16,
-      "candidate": "115bd6c1972903d12589f3937ad75d8c7e2ce718",
-      "merge": "c443d81b1b40348b82b041f5ba51b4d57cb72aec",
+      "decision": "D18. Reutilizar el sujeto original verificado sin inferir identidad a partir de etiquetas. Solo Bruma con membresía explícita de lectura. Sin cuentas nuevas ni reconexión rutinaria.",
+      "operations_pr": 22,
+      "operations_merge": "e5e3e4c13ad65e8065376a3ddc56a8c30f24ebd8",
+      "revision_2": {
+        "dispatch_pr": 15,
+        "dispatch": "61f2956c81fc2573257fe73a236b99e368ff4ba0",
+        "pr": 16,
+        "candidate": "115bd6c1972903d12589f3937ad75d8c7e2ce718",
+        "merge": "c443d81b1b40348b82b041f5ba51b4d57cb72aec",
+        "tree_verified": true,
+        "checks": [
+          [
+            "verify",
+            "success",
+            53020487845,
+            164172212823
+          ],
+          [
+            "MariaDB 11.8 synthetic integration",
+            "success",
+            53020487790,
+            164172212753
+          ],
+          [
+            "service",
+            "success",
+            53020487790,
+            164172213223
+          ]
+        ],
+        "main_checks": [
+          [
+            "MariaDB 11.8 synthetic integration",
+            "success",
+            53020602084,
+            164172598716
+          ],
+          [
+            "service",
+            "success",
+            53020602084,
+            164172599218
+          ],
+          [
+            "verify",
+            "success",
+            53020602031,
+            164172598920
+          ]
+        ],
+        "local": "PHP 8.4.27, 59 pruebas, 2610 aserciones. Scope y verify PASS en HEAD. Lint, Pint, Composer validate --strict, plataforma y audit --locked PASS. Procedimiento de diagnóstico ensayado solo en workspace.",
+        "review": "ARCH mismo ejecutor. 15 archivos en service/. Verificados diff, ascendencia, igualdad de árbol, límites, guard, aislamiento lógico por solicitud, paridad de escenarios MCP y REST y regresión MariaDB en CI. CLI local no acredita cPanel. Sin acceso SSH ni cliente real.",
+        "tracking": "6 min 18 s de despacho a integración del código según Git. Un candidato de producto publicado para esta revisión. Tiempo OWNER sin medir.",
+        "release": {
+          "sha": "c443d81b1b40348b82b041f5ba51b4d57cb72aec",
+          "environment": "cPanel compartido, staging sintético retail-memory-v1",
+          "authorized": true,
+          "deployed": true,
+          "runbook": "service/docs/retail-pilot.md",
+          "probe_blob": "c10e925ae4c8213e5125ab941a81363f3f5c577d",
+          "authorization": "D17, OWNER 2026-12-31. Actualizar OBI sintético en obi-mcp.trarocrm.cl con respaldo y reversión. Sin DNS, gastos ni CRM. Revisiones compatibles sujetas a gates.",
+          "operational_access": "CPANEL_TERMINAL_OBSERVED",
+          "previous_authorization": "OWNER, 2026-12-31. Autorizado el piloto temporal retail-memory-v1 en cPanel compartido para este SHA. Publicación HTTPS condicionada a PHP web, aislamiento verificado, preflight y retirada. Sin gastos ni cambios en demo, CRM o producción."
+        },
+        "cpanel_cli": {
+          "source": "OWNER, salida facilitada en el chat",
+          "result": {
+            "probe": "OBI-070-cpanel-v1",
+            "php_cli": "8.3.38",
+            "php64": true,
+            "missing": [],
+            "sqlite_read_only": true,
+            "private_lock": true,
+            "cpanel_mysql_version": null,
+            "web_isolation": "UNVERIFIED",
+            "deployment": "NOT_RUN",
+            "cli_ready": true
+          }
+        },
+        "hosting_preflight": {
+          "source": "Terminal cPanel, sesión autenticada del operador",
+          "release_tree": "fdc31e0af62c2a1416879bdb0754de70638dd130",
+          "cli_ready": true,
+          "php_cli": "8.3.38",
+          "composer": "2.8.10",
+          "platform_lock_no_dev_passed": 17,
+          "demo_https_health": 200,
+          "demo_anonymous_mcp": 401,
+          "private_cgi": {
+            "via": "shell",
+            "php": "8.3.38",
+            "php64": true,
+            "sqlite_authorizer": true,
+            "pdo_sqlite": true,
+            "open_basedir": false,
+            "same_uid_as_temporary_file": true
+          },
+          "web": {
+            "tested_sites_same_cpanel_owner": true,
+            "domain_basedir_flag": 1,
+            "multiphp_available": false,
+            "effective_identity": "UNVERIFIED",
+            "bidirectional_canaries": "NOT_RUN",
+            "health": 200,
+            "http_redirect": 308,
+            "anonymous_mcp": 401,
+            "anonymous_context": 401,
+            "anonymous_query": 401,
+            "issuer_match": true,
+            "pkce": [
+              "S256"
+            ],
+            "private_probes": [
+              403,
+              403,
+              404,
+              404
+            ]
+          },
+          "deployed": true,
+          "direct_client_test": "PENDING",
+          "private_install": {
+            "release": "c443d81b1b40348b82b041f5ba51b4d57cb72aec",
+            "outside_current_web_roots": true,
+            "composer_no_dev": true,
+            "control_migrated": true,
+            "keys_generated": true,
+            "anonymous_mcp_cgi": 401,
+            "public_origin": "https://obi-mcp.trarocrm.cl",
+            "users": "VERIFIED",
+            "retail_init": "Retail pilot verified.",
+            "active_synthetic_sources": 2,
+            "anonymous_context_cgi": 401,
+            "anonymous_query_cgi": 401,
+            "demo_https_recheck": [
+              200,
+              401
+            ],
+            "local_retail_tests": 3,
+            "local_retail_assertions": 335
+          },
+          "rollback": "SQLite integrity_check OK, ensayo aditivo correcto, destino anterior verificado. Sin conmutación inversa en vivo."
+        }
+      },
+      "dispatch_pr": 23,
+      "dispatch": "a522a5b0c795ad36a6bb45cb6de3dc00652a5fb3",
+      "pr": 24,
+      "candidate": "1ee90adb590ade64794971c8dce9c39d29ba4545",
+      "merge": "2c342ba104acf95ec93971c11d17a94dd1b9b4a1",
       "tree_verified": true,
       "checks": [
         [
           "verify",
           "success",
-          53020487845,
-          164172212823
+          53033497200
         ],
         [
           "MariaDB 11.8 synthetic integration",
           "success",
-          53020487790,
-          164172212753
+          53033497199
         ],
         [
           "service",
           "success",
-          53020487790,
-          164172213223
+          53033497199
         ]
       ],
       "main_checks": [
         [
-          "MariaDB 11.8 synthetic integration",
+          "verify",
           "success",
-          53020602084,
-          164172598716
+          53033640314
         ],
         [
           "service",
           "success",
-          53020602084,
-          164172599218
+          53033640185
         ],
         [
-          "verify",
+          "MariaDB 11.8 synthetic integration",
           "success",
-          53020602031,
-          164172598920
+          53033640185
         ]
       ],
-      "local": "PHP 8.4.27, 59 pruebas, 2610 aserciones. Scope y verify PASS en HEAD. Lint, Pint, Composer validate --strict, plataforma y audit --locked PASS. Procedimiento de diagnóstico ensayado solo en workspace.",
-      "review": "ARCH mismo ejecutor. 15 archivos en service/. Verificados diff, ascendencia, igualdad de árbol, límites, guard, aislamiento lógico por solicitud, paridad de escenarios MCP y REST y regresión MariaDB en CI. CLI local no acredita cPanel. Sin acceso SSH ni cliente real.",
-      "tracking": "6 min 18 s de despacho a integración del código según Git. Un candidato de producto publicado para esta revisión. Tiempo OWNER sin medir.",
+      "local": "Scope y verify PASS en candidato exacto. Prueba OAuth específica con 93 aserciones. Lint, Pint, Composer validate, plataforma y audit --locked correctos.",
+      "review": "ARCH y OC mismo ejecutor. Verificados seis archivos de service, ascendencia, árbol y tres controles del candidato y main. D18 solo en memoria, pin privado y membresía de lectura. Sin acceso empresarial.",
+      "tracking": "Un candidato de producto. Tiempo activo del propietario sin medir.",
       "release": {
-        "sha": "c443d81b1b40348b82b041f5ba51b4d57cb72aec",
-        "environment": "cPanel compartido, staging sintético retail-memory-v1",
+        "sha": "2c342ba104acf95ec93971c11d17a94dd1b9b4a1",
+        "environment": "obi-mcp.trarocrm.cl, staging retail-memory-v1",
         "authorized": true,
         "deployed": true,
+        "authorization": "D17 y D18. ARCH aprobó el SHA integrado tras CI, mismo origen, usuario original y exclusivamente Bruma.",
         "runbook": "service/docs/retail-pilot.md",
-        "probe_blob": "c10e925ae4c8213e5125ab941a81363f3f5c577d",
-        "authorization": "D17, OWNER 2026-12-31. Actualizar OBI sintético en obi-mcp.trarocrm.cl con respaldo y reversión. Sin DNS, gastos ni CRM. Revisiones compatibles sujetas a gates.",
-        "operational_access": "CPANEL_TERMINAL_OBSERVED",
-        "previous_authorization": "OWNER, 2026-12-31. Autorizado el piloto temporal retail-memory-v1 en cPanel compartido para este SHA. Publicación HTTPS condicionada a PHP web, aislamiento verificado, preflight y retirada. Sin gastos ni cambios en demo, CRM o producción."
-      },
-      "cpanel_cli": {
-        "source": "OWNER, salida facilitada en el chat",
-        "result": {
-          "probe": "OBI-070-cpanel-v1",
-          "php_cli": "8.3.38",
-          "php64": true,
-          "missing": [],
-          "sqlite_read_only": true,
-          "private_lock": true,
-          "cpanel_mysql_version": null,
-          "web_isolation": "UNVERIFIED",
-          "deployment": "NOT_RUN",
-          "cli_ready": true
-        }
-      },
-      "hosting_preflight": {
-        "source": "Terminal cPanel, sesión autenticada del operador",
-        "release_tree": "fdc31e0af62c2a1416879bdb0754de70638dd130",
-        "cli_ready": true,
-        "php_cli": "8.3.38",
-        "composer": "2.8.10",
-        "platform_lock_no_dev_passed": 17,
-        "demo_https_health": 200,
-        "demo_anonymous_mcp": 401,
-        "private_cgi": {
-          "via": "shell",
-          "php": "8.3.38",
-          "php64": true,
-          "sqlite_authorizer": true,
-          "pdo_sqlite": true,
-          "open_basedir": false,
-          "same_uid_as_temporary_file": true
-        },
-        "web": {
-          "tested_sites_same_cpanel_owner": true,
-          "domain_basedir_flag": 1,
-          "multiphp_available": false,
-          "effective_identity": "UNVERIFIED",
-          "bidirectional_canaries": "NOT_RUN",
+        "prior_sha": "c443d81b1b40348b82b041f5ba51b4d57cb72aec",
+        "private_backup_verified": true,
+        "rollback_target_verified": true,
+        "live_reversal": false,
+        "original_reader": "BRUMA_ONLY",
+        "server_stdio": [
+          "get_business_context",
+          "execute_query"
+        ],
+        "https": {
           "health": 200,
-          "http_redirect": 308,
-          "anonymous_mcp": 401,
-          "anonymous_context": 401,
-          "anonymous_query": 401,
-          "issuer_match": true,
-          "pkce": [
-            "S256"
-          ],
-          "private_probes": [
-            403,
-            403,
-            404,
-            404
-          ]
+          "mcp": 401,
+          "context": 401,
+          "query": 401,
+          "discovery": 200,
+          "env": 403
         },
-        "deployed": true,
-        "direct_client_test": "PENDING",
-        "private_install": {
-          "release": "c443d81b1b40348b82b041f5ba51b4d57cb72aec",
-          "outside_current_web_roots": true,
-          "composer_no_dev": true,
-          "control_migrated": true,
-          "keys_generated": true,
-          "anonymous_mcp_cgi": 401,
-          "public_origin": "https://obi-mcp.trarocrm.cl",
-          "users": "VERIFIED",
-          "retail_init": "Retail pilot verified.",
-          "active_synthetic_sources": 2,
-          "anonymous_context_cgi": 401,
-          "anonymous_query_cgi": 401,
-          "demo_https_recheck": [
-            200,
-            401
-          ],
-          "local_retail_tests": 3,
-          "local_retail_assertions": 335
-        },
-        "rollback": "SQLite integrity_check OK, ensayo aditivo correcto, destino anterior verificado. Sin conmutación inversa en vivo."
-      },
-      "decision": "D18. Reutilizar el sujeto original verificado sin inferir identidad a partir de etiquetas. Solo Bruma con membresía explícita de lectura. Sin cuentas nuevas ni reconexión rutinaria.",
-      "operations_pr": 22,
-      "operations_merge": "e5e3e4c13ad65e8065376a3ddc56a8c30f24ebd8"
+        "chatgpt_catalog": [
+          "demo_snapshot"
+        ],
+        "direct_client_test": "PENDING"
+      }
     }
   },
   "infrastructure_policy": {
