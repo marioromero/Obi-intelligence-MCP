@@ -5,20 +5,20 @@
   "currency": "CLP",
   "timezone": "America/Santiago",
   "tables": [
-    {"name":"jobs","kind":"view","label":"Órdenes de taller","definition":"Una orden por reparación","key":"id",
+    {"name":"jobs","kind":"view","label":"Órdenes de taller","definition":"Una orden por reparación","key":["id"],
      "columns":[
        {"name":"id","type":"integer","nullable":false,"label":"Identificador"},
        {"name":"state","type":"string","nullable":false,"label":"Estado de la orden"},
        {"name":"closed_on","type":"date","nullable":true,"label":"Fecha de cierre"}
      ]},
-    {"name":"parts","kind":"table","label":"Repuestos","definition":"Una línea por repuesto utilizado","key":"id",
+    {"name":"parts","kind":"table","label":"Repuestos","definition":"Una línea por repuesto utilizado","key":["id"],
      "columns":[
        {"name":"id","type":"integer","nullable":false,"label":"Identificador de línea"},
        {"name":"job_id","type":"integer","nullable":false,"label":"Orden asociada"},
        {"name":"cost","type":"decimal","nullable":false,"label":"Costo de línea"}
      ]}
   ],
-  "relationships":[{"from":"parts.job_id","to":"jobs.id","cardinality":"many-to-one"}],
+  "relationships":[{"from":["parts.job_id"],"to":["jobs.id"],"cardinality":"many-to-one"}],
   "metrics":[{"name":"parts_cost","definition":"Costo de repuestos","formula":"Suma de costos de líneas de órdenes cerradas","columns":["parts.cost","jobs.state"]}],
   "states":[{"column":"jobs.state","code":"closed","definition":"Reparación finalizada"}],
   "dates":[{"column":"jobs.closed_on","definition":"Día local de cierre"}],

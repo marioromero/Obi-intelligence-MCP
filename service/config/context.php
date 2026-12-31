@@ -1,6 +1,8 @@
 <?php
 
+$roots = env('OBI_CONTEXT_WEB_ROOTS', '');
+
 return [
     'directory' => env('OBI_CONTEXT_DIRECTORY'),
-    'web_roots' => array_filter(explode(PATH_SEPARATOR, (string) env('OBI_CONTEXT_WEB_ROOTS', ''))),
+    'web_roots' => is_string($roots) && $roots !== '' ? explode(PATH_SEPARATOR, $roots) : [],
 ];

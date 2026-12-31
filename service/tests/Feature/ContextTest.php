@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Context\BusinessContext;
+use App\Context\Metadata;
 use App\Context\Section;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Connection;
@@ -28,7 +29,7 @@ final class ContextTest extends OAuthTestCase
         $this->enableOAuth();
         $this->dir = $this->makeTempDir('obi-private');
         $this->json = file_get_contents(base_path('tests/Fixtures/workshop.json'));
-        config(['context.directory' => $this->dir, 'registry.endpoints' => ['fixture' => ['mode' => 'loopback', 'host' => '127.0.0.1', 'port' => 3306]]]);
+        config(['context.web_roots' => [$this->makeTempDir('custom-web')], 'context.directory' => $this->dir, 'registry.endpoints' => ['fixture' => ['mode' => 'loopback', 'host' => '127.0.0.1', 'port' => 3306]]]);
         $this->db = DB::connection('obi_control');
         $this->context = app(BusinessContext::class);
     }
@@ -202,13 +203,13 @@ final class ContextTest extends OAuthTestCase
         $base = json_decode($this->json, true);
         $bad = ['{', '[]', str_pad($this->json, 131073), str_replace('"schema":', '"schema":1,"schema":', $this->json)];
         foreach ([
-            ['tables.0.name', 'hidden'], ['tables.0.key', 'unknown'], ['tables.0.columns.0.name', '*'],
+            ['tables.0.name', 'hidden'], ['tables.0.key', ['unknown']], ['tables.0.columns.0.name', '*'],
             ['tables.0.columns.1.name', 'id'], ['tables.1.name', 'jobs'], ['tables.0.columns.0.nullable', true],
             ['tables.0.columns.1.type', 'unknown'], ['tables.0.columns.0.sample', 'private_marker'],
             ['tables.0.columns.0.name', 'password'], ['metrics.0.columns', ['parts.hidden']],
             ['metrics.0.formula', 'SELECT cost FROM parts'], ['metrics.0.formula', 'mysql:host=private_marker'],
-            ['metrics.0.formula', 'db.example.test'], ['relationships.0.from', 'hidden.id'],
-            ['relationships.0.to', 'jobs.state'], ['relationships.0.cardinality', 'many-to-many'],
+            ['metrics.0.formula', 'db.example.test'], ['relationships.0.from', ['hidden.id']],
+            ['relationships.0.to', ['jobs.state']], ['relationships.0.cardinality', 'many-to-many'],
             ['states.0.column', 'jobs.hidden'], ['dates.0.column', 'parts.cost'], ['currency', 'clp'],
             ['dialect', 'sqlite'], ['timezone', 'Imaginary/City'], ['language', 'es_MX'],
             ['records', [['private_marker']]], ['credentials', 'private_marker'], ['host', 'private_marker'],
@@ -241,7 +242,7 @@ final class ContextTest extends OAuthTestCase
         $this->action('import', $a, false);
         config(['context.directory' => $this->dir, 'context.web_roots' => [$alias.'/linked']]);
         $this->action('import', $a, false);
-        config(['context.web_roots' => []]);
+        config(['context.web_roots' => [$alias]]);
         chmod($this->dir.'/input.json', 0644);
         $this->action('import', $a, false);
         chmod($this->dir.'/input.json', 0600);
@@ -272,5 +273,107 @@ final class ContextTest extends OAuthTestCase
         $this->assertSame($a, $this->db->table('obi_sources')->sole()->id);
         $migration->up();
         $this->assertSame(0, $this->db->table('obi_contexts')->count());
+    }
+
+    public function test_staging_requires_explicit_disjoint_web_roots(): void
+    {
+        $this->assertTrue(app()->environment('staging'));
+        $id = $this->company()['source'];
+        $this->write($this->json);
+        $web = $this->makeTempDir('custom.example.test');
+        $alias = $this->makeTempDir('alias');
+        symlink($this->dir, $alias.'/linked');
+        mkdir($this->dir.'/nested', 0700);
+        foreach ([null, [], $web, ['bad' => $web], [$web, ''], [$web, false], ['relative'],
+            [$web.'/missing'], [$this->dir.'/input.json'], [$this->dir], [$this->dir.'/nested'],
+            [$alias.'/linked'], [$this->dir.'/nested/..']] as $roots) {
+            config(['context.web_roots' => $roots]);
+            $this->action('import', $id, false);
+        }
+        $private = $this->dir;
+        $this->dir = $web.'/private';
+        mkdir($this->dir, 0700);
+        $this->write($this->json);
+        config(['context.directory' => $this->dir, 'context.web_roots' => [$web]]);
+        $this->action('import', $id, false);
+        $this->dir = $private;
+        config(['context.directory' => $private]);
+        $this->action('import', $id);
+        $this->assertSame(1, $this->db->table('obi_contexts')->count());
+    }
+
+    public function test_mixed_case_composite_keys_typed_domains_and_natural_text(): void
+    {
+        $a = $this->company()['source'];
+        $query = $this->db->table('obi_sources')->where('id', $a);
+        $policy = json_decode($query->value('policy'), true);
+        $policy['allowlist'] = ['_Lotes', 'StockDiario'];
+        $query->update(['policy' => json_encode($policy)]);
+        $json = file_get_contents(base_path('tests/Fixtures/nursery.json'));
+        $doc = json_decode($json, true);
+        $req = $this->requestFor($this->createStaticClient());
+        $v = $this->publish($a, $json);
+        $data = $this->context->read($req, $a, version: $v);
+        $this->assertNull($data['tables'][1]->key);
+        $this->assertSame(['Sede', 'LoteID'], $data['tables'][0]->key);
+        $this->assertSame([0, 1, false, true, 'En proceso', 'PENDIENTE'], array_column($data['states'], 'code'));
+        $this->assertSame($doc['metrics'][0]['formula'], $data['metrics'][0]->formula);
+        $this->assertSame($doc['metrics'][0]['definition'], $data['metrics'][0]->definition);
+        $unknown = $doc;
+        $unknown['tables'][0]['key'] = null;
+        $unknown['relationships'][0]['cardinality'] = 'unknown';
+        $this->publish($a, json_encode($unknown));
+        $this->assertSame('unknown', $this->context->read($req, $a)['relationships'][0]->cardinality);
+        foreach ([
+            ['tables.0.name', '_lotes'], ['tables.0.name', '_Lot*'], ['tables.0.key', ['Sede', 'Sede']],
+            ['tables.0.key', []], ['tables.0.key', ['Sede', 'missing']], ['tables.0.key', null],
+            ['tables.0.columns.1.nullable', true], ['tables.0.columns.2.name', 'PASSWORD'],
+            ['relationships.0.from', ['StockDiario.Site']], ['relationships.0.from', ['StockDiario.Site', 'StockDiario.Site']],
+            ['relationships.0.from', ['StockDiario.Site', '_Lotes.Fase']],
+            ['relationships.0.to', ['_Lotes.LoteID', '_Lotes.Sede']],
+            ['relationships.0.to', ['_Lotes.Sede', '_Lotes.Hidden']], ['relationships.0.cardinality', 'one-to-one'],
+            ['relationships.1', $doc['relationships'][0]], ['tables.1.columns.0.type', 'decimal'],
+            ['states.0.code', '0'], ['states.0.code', false], ['states.0.code', 1.5], ['states.1.code', 0],
+            ['states.2.code', 0], ['states.3.code', 'true'], ['states.4.code', 1], ['states.4.code', str_repeat('a', 65)],
+            ['states.4.code', 'DROP TABLE orders'], ['states.4.column', 'StockDiario.Hidden'],
+            ['metrics.0.formula', 'https://example.test/'], ['metrics.0.formula', 'password=private_marker'],
+            ['metrics.0.formula', 'DROP TABLE orders'], ['metrics.0.formula', "ordinary\ntext"],
+            ['metrics.0.formula', 'UPDATE orders SET cost=5'], ['metrics.0.formula', 'SELECT 1'],
+            ['metrics.0.formula', 'SELECT NOW()'], ['metrics.0.formula', 'USE warehouse;'],
+        ] as [$path,$value]) {
+            $bad = $doc;
+            data_set($bad, $path, $value);
+            $this->write(json_encode($bad));
+            $this->action('import', $a, false);
+        }
+        $this->assertSame(2, $this->db->table('obi_contexts')->count());
+    }
+
+    public function test_table_count_and_exact_allowlist(): void
+    {
+        $doc = json_decode($this->json, true);
+        $view = $doc['tables'][0];
+        $view['key'] = null;
+        $doc['tables'] = $doc['relationships'] = $doc['states'] = $doc['dates'] = $doc['metrics'] = [];
+        for ($i = 0; $i < 100; $i++) {
+            $view['name'] = '_View'.$i;
+            $doc['tables'][] = $view;
+        }
+        $allowed = array_column($doc['tables'], 'name');
+        $this->assertCount(100, Metadata::parse(json_encode($doc), $allowed)->tables);
+        foreach (['_view0', '_View0.*', '_View0 ', '_View0.abc', '"view"', str_repeat('x', 65)] as $name) {
+            $bad = $doc;
+            $bad['tables'][0]['name'] = $name;
+            try {
+                Metadata::parse(json_encode($bad), $allowed);
+                $this->fail('Unexpected name');
+            } catch (\InvalidArgumentException $e) {
+                $this->assertSame('INVALID_CONTEXT', $e->getMessage());
+            }
+        }
+        $view['name'] = '_Last';
+        $doc['tables'][] = $view;
+        $this->expectException(\InvalidArgumentException::class);
+        Metadata::parse(json_encode($doc), [...$allowed, '_Last']);
     }
 }

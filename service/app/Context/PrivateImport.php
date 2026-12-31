@@ -16,10 +16,20 @@ final class PrivateImport
             || preg_match('~/(public_html|www|htdocs|public)(/|$)~i', $dir)) {
             throw new RuntimeException;
         }
-        foreach ([dirname(base_path()), public_path(), ...config('context.web_roots')] as $root) {
-            $real = realpath($root);
-            if (! $real || $dir === $real || str_starts_with($dir, rtrim($real, '/').'/')) {
+        $roots = config('context.web_roots');
+        if (! is_array($roots) || ! array_is_list($roots) || (! app()->environment('testing') && $roots === [])) {
+            throw new RuntimeException;
+        }
+        foreach ([dirname(base_path()), public_path(), ...$roots] as $root) {
+            if (! is_string($root) || trim($root) !== $root || ! str_starts_with($root, '/')
+                || preg_match('/[[:cntrl:]]/', $root) || ! is_dir($root)) {
                 throw new RuntimeException;
+            }
+            foreach ([PrivatePath::normalize($root), realpath($root)] as $path) {
+                if (! $path || str_starts_with($dir.'/', rtrim($path, '/').'/')
+                    || str_starts_with($path.'/', $dir.'/')) {
+                    throw new RuntimeException;
+                }
             }
         }
         $path = $dir.'/'.$name;

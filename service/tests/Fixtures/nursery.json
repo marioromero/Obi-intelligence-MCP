@@ -1,0 +1,34 @@
+{
+  "schema": 1, "language": "es-CL", "dialect": "mariadb",
+  "currency": "CLP", "timezone": "America/Santiago",
+  "tables": [
+    {"name":"_Lotes","kind":"table","label":"Lotes de vivero","definition":"Lote por sede (cód. interno).","key":["Sede","LoteID"],
+     "columns":[
+       {"name":"Sede","type":"integer","nullable":false,"label":"Sede"},
+       {"name":"LoteID","type":"integer","nullable":false,"label":"Lote"},
+       {"name":"Fase","type":"integer","nullable":false,"label":"Fase de cultivo"},
+       {"name":"_Activo","type":"boolean","nullable":false,"label":"En cultivo"}
+     ]},
+    {"name":"StockDiario","kind":"view","label":"Inventario diario","definition":"Stock por día, sede y lote. Sin unicidad verificada.","key":null,
+     "columns":[
+       {"name":"Site","type":"integer","nullable":false,"label":"Sede"},
+       {"name":"Lot","type":"integer","nullable":false,"label":"Lote"},
+       {"name":"Estado","type":"string","nullable":true,"label":"Estado de revisión"},
+       {"name":"Dia","type":"date","nullable":false,"label":"Fecha de control"},
+       {"name":"Total","type":"decimal","nullable":true,"label":"Importe neto"}
+     ]}
+  ],
+  "relationships":[{"from":["StockDiario.Site","StockDiario.Lot"],"to":["_Lotes.Sede","_Lotes.LoteID"],"cardinality":"many-to-one"}],
+  "metrics":[{"name":"Neto","definition":"Monto neto (CLP) al 31-12-2026; p. ej., si supera 12,50.","formula":"Use values with a 2.5% discount set before 2026-12-31 (e.g., net amount).","columns":["StockDiario.Total","StockDiario.Dia"]}],
+  "states":[
+    {"column":"_Lotes.Fase","code":0,"definition":"Inicio"},
+    {"column":"_Lotes.Fase","code":1,"definition":"Desarrollo"},
+    {"column":"_Lotes._Activo","code":false,"definition":"Inactivo"},
+    {"column":"_Lotes._Activo","code":true,"definition":"Activo"},
+    {"column":"StockDiario.Estado","code":"En proceso","definition":"Verificación pendiente."},
+    {"column":"StockDiario.Estado","code":"PENDIENTE","definition":"Sin revisar"}
+  ],
+  "dates":[{"column":"StockDiario.Dia","definition":"Día local (00:00 a 23:59)."}],
+  "include":["Desde el 01/01/2026."],"exclude":["Lotes inactivos."],
+  "limitations":["La vista puede repetir lotes."],"unverified":["Duplicados en cierres parciales."]
+}
