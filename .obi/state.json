@@ -6,7 +6,7 @@
   "phase": "INTEGRATION",
   "status": "ACTIVE",
   "next_actor": "OC",
-  "next_action": "Contrastar metadatos de la fuente con el catálogo privado preliminar y confirmar el evento de reconocimiento antes de diseñar la salida restringida. Sin activar fuentes ni leer filas.",
+  "next_action": "Contrastar el catálogo privado con el esquema instalado y los permisos del lector. Conciliar los agregados de OBI con una referencia independiente antes del cierre. Sin activación ni despliegue.",
   "active_task": "OBI-080",
   "completed": [
     "OBI-000",
@@ -831,24 +831,27 @@
       "tracking": "813 segundos entre commit de control #26 y merge #28 según Git. Sin reintentos de CI de producto. Minutos activos del propietario no medidos."
     },
     "OBI-080": {
-      "status": "METADATA_ONLY",
+      "status": "READ_ONLY_REVIEW_IN_PROGRESS",
       "handoff": "service/docs/handoffs/OBI-080.md",
-      "real_access": false,
+      "real_access": true,
       "deployment": false,
-      "authorization": "OWNER autoriza conectividad, permisos y estructura comercial en lectura. Sin filas, activación, despliegue ni cambios al CRM.",
-      "phase_review": "STATIC_ONLY",
+      "authorization": "El propietario permite consultar producción sin modificar información. Derivar el contexto del funcionamiento observado y del código. Sin publicar datos privados ni desplegar.",
+      "phase_review": "SOURCE_AND_LIVE_UI",
       "live_metadata": "NOT_VERIFIED",
-      "draft": "PRIVATE_V0.1_OFFLINE",
+      "draft": "PRIVATE_V0.2_OFFLINE",
       "product_changed": false,
       "previous_candidate": {
         "pr": 31,
-        "sha": "44e9601233bf6270cf3f7711f516fe7c3a912661",
+        "sha": "f745a525171f97916306c94df55d843c2381fc88",
         "checks": [
-          53045597490,
-          53045597494
+          53047678755,
+          53047678775
         ]
       },
-      "evidence": "Dos ramas indicadas por el propietario revisadas en lectura. Referencias y reglas privadas fuera de Git. Validación local de formato, filtros y 31 pruebas con 2026 aserciones. Falta validar canal privado y permisos efectivos. Ninguna fuente real conectada."
+      "evidence": "Se contrastaron las vistas de producción con dos revisiones de código. Los agregados anuales y mensuales se cotejaron con el listado mediante filtros temporales. Se constató un solapamiento al acumular períodos. Formato validado localmente. Pendientes la verificación de la fuente y la comparación independiente por OBI.",
+      "access_channel": "AUTHORIZED_CRM_UI_READ_ONLY",
+      "obi_real_source_active": false,
+      "direct_database_access": false
     }
   },
   "infrastructure_policy": {

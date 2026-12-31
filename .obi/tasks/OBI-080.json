@@ -12,9 +12,9 @@
     "product"
   ],
   "acceptance": [
-    "Fase de estructura. Inspeccionar solo metadatos y lógica comercial pertinente por canal privado autorizado. Validar procedencia, transporte y permisos. Sin lectura de registros, credenciales al chat, mutaciones del CRM ni despliegue.",
-    "Preparar catálogo privado versionado y revisión de semántica, granularidad, relaciones, fechas, estados, moneda e importes. Declarar incertidumbres. En Git solo documentación sanitizada y fixtures ficticios.",
-    "Probar de forma aislada las adaptaciones indispensables y los controles de seguridad aplicables. Mantener dos herramientas, sin fuente real activa.",
-    "Preparar cotejo mensual de importes y documentos únicos con cierre independiente. Para activar y consultar agregados se necesita autorización posterior específica. Mantener OBI-080 incompleto hasta cotejo autorizado."
+    "Derivar el contexto de la interfaz autorizada, las fuentes y el código del CRM. El propietario permite consultar producción en lectura. Sin inferir reglas a partir del piloto, modificar registros o activar una conexión en OBI.",
+    "Mantener fuera de Git el catálogo privado versionado, la estructura, los datos y los resultados. Distinguir unidades de análisis, eventos, fechas, estados y procedencia de cada regla.",
+    "Verificar el formato y preparar el contraste del esquema, permisos y transporte. Conservar las dos herramientas y el aislamiento. Separar comprobaciones técnicas de evidencia operativa.",
+    "Cotejar indicadores de períodos cerrados con una referencia independiente de OBI. Aclarar límites de fecha, filtros y duplicaciones. No cerrar hasta conciliar resultados autorizados por la fuente real. Ningún despliegue en este despacho."
   ]
 }
