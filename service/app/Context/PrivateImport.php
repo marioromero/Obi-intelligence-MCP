@@ -7,12 +7,12 @@ use RuntimeException;
 
 final class PrivateImport
 {
-    public static function read(string $name): string
+    public static function directory(): string
     {
         clearstatcache(true);
         $dir = config('context.directory');
         if (! is_string($dir) || $dir === '/' || ! str_starts_with($dir, '/') || $dir !== PrivatePath::privateDirectory($dir)
-            || (fileperms($dir) & 0077) !== 0 || ! preg_match('/\A[a-zA-Z0-9_-]{1,80}\.json\z/', $name)
+            || (fileperms($dir) & 0077) !== 0
             || preg_match('~/(public_html|www|htdocs|public)(/|$)~i', $dir)) {
             throw new RuntimeException;
         }
@@ -32,6 +32,16 @@ final class PrivateImport
                 }
             }
         }
+
+        return $dir;
+    }
+
+    public static function read(string $name): string
+    {
+        if (! preg_match('/\A[a-zA-Z0-9_-]{1,80}\.json\z/', $name)) {
+            throw new RuntimeException;
+        }
+        $dir = self::directory();
         $path = $dir.'/'.$name;
         $stat = @lstat($path);
         if (! $stat || ($stat['mode'] & 0170077) !== 0100000 || $stat['nlink'] !== 1

@@ -29,3 +29,38 @@ jobs:
         run: composer audit --working-dir=service --locked --no-interaction
       - name: Run product tests
         run: composer --working-dir=service test
+  mariadb:
+    name: MariaDB 11.8 synthetic integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, xml, curl, openssl, json, ctype, fileinfo, pdo_mysql, pdo_sqlite, sqlite3, sodium
+          coverage: none
+          tools: composer:v2
+      - run: composer install --working-dir=service --no-interaction --prefer-dist --no-progress
+      - name: Start isolated socket-only fixture and run mandatory integration
+        working-directory: service
+        run: |
+          set -euo pipefail
+          dir=$(mktemp -d /tmp/obi-ci-XXXXXXXX)
+          export OBI_TEST_SOCKET="$dir/db.sock"
+          name="obi-db-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
+          docker run --detach --name "$name" --network none --user "$(id -u):$(id -g)" \
+            --mount "type=bind,src=$dir,dst=/fixture" --entrypoint sh mariadb:11.8 -ec '
+              umask 077
+              mariadb-install-db --no-defaults --datadir=/tmp/obi --skip-test-db --auth-root-authentication-method=normal >/dev/null
+              exec mariadbd --no-defaults --datadir=/tmp/obi --socket=/fixture/db.sock --pid-file=/fixture/db.pid --skip-networking --local-infile=0
+            '
+          for i in {1..60}; do
+            if docker exec "$name" mariadb-admin --no-defaults -uroot --socket=/fixture/db.sock ping >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          docker exec "$name" mariadb-admin --no-defaults -uroot --socket=/fixture/db.sock ping
+          vendor/bin/phpunit --fail-on-skipped --fail-on-empty-test-suite tests/Integration
