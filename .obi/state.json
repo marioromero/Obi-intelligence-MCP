@@ -4,10 +4,10 @@
   "repository": "marioromero/Obi-intelligence-MCP",
   "default_branch": "main",
   "phase": "INTEGRATION",
-  "status": "ACTIVE",
-  "next_actor": "OC",
-  "next_action": "Adaptar el piloto sintético a cPanel sin servidor de datos adicional. No desplegar.",
-  "active_task": "OBI-070",
+  "status": "BLOCKED",
+  "next_actor": "OWNER",
+  "next_action": "Ejecutar el diagnóstico único de service/docs/retail-pilot.md en la terminal cPanel y devolver solo el JSON. Sin despliegue.",
+  "active_task": null,
   "completed": [
     "OBI-000",
     "OBI-010",
@@ -194,7 +194,7 @@
     }
   },
   "execution": {
-    "actor": "OC",
+    "actor": "ARCH",
     "preferred_executor": "GPT Pro in authorized development account/workspace; OpenCode optional",
     "handoff_path": "service/docs/handoffs/<ID>.md",
     "handoff_chat": "single line ENTREGADO or BLOQUEADO",
@@ -303,67 +303,126 @@
       "handoff": "service/docs/handoffs/OBI-060.md"
     },
     "OBI-070": {
-      "status": "CPANEL_ADAPTATION",
-      "dispatch_pr": 11,
-      "dispatch": "e728523dcc4140b09998bd59234b15ecd1a927d2",
-      "pr": 12,
-      "candidate": "6efe4fb37301a02dd0a288681e400a495dbacd7f",
-      "merge": "f0acc2c9ca0e06aaad5b5407d6825f4849ccb3fc",
+      "status": "CPANEL_PREFLIGHT_PENDING",
+      "pending": "Diagnóstico cPanel, aislamiento web efectivo, autorización nueva por entorno y SHA, preflight y validación directa ChatGPT Pro. Servidor MariaDB sin verificar, sin dependencia para memoria. OBI-075 sigue pendiente y bloquea onboarding.",
+      "handoff": "service/docs/handoffs/OBI-070.md",
+      "revision_1": {
+        "dispatch_pr": 11,
+        "dispatch": "e728523dcc4140b09998bd59234b15ecd1a927d2",
+        "pr": 12,
+        "candidate": "6efe4fb37301a02dd0a288681e400a495dbacd7f",
+        "merge": "f0acc2c9ca0e06aaad5b5407d6825f4849ccb3fc",
+        "tree_verified": true,
+        "checks": [
+          [
+            "verify",
+            "success",
+            53015021633,
+            164153961734
+          ],
+          [
+            "MariaDB 11.8 synthetic integration",
+            "success",
+            53015021587,
+            164153961493
+          ],
+          [
+            "service",
+            "success",
+            53015021587,
+            164153961862
+          ]
+        ],
+        "main_checks": [
+          [
+            "verify",
+            "success",
+            53015174920,
+            164154467032
+          ],
+          [
+            "MariaDB 11.8 synthetic integration",
+            "success",
+            53015174926,
+            164154467282
+          ],
+          [
+            "service",
+            "success",
+            53015174926,
+            164154467783
+          ]
+        ],
+        "local": "PHP 8.4.27, scope y verify PASS antes de publicación en HEAD exacto. 58 pruebas con 2297 aserciones. Lint, Pint, Composer validate --strict, plataforma y audit --locked PASS.",
+        "review": "ARCH, mismo ejecutor en fase separada. Diff de 20 archivos bajo service/, sin cambios de CI. Fuente vinculada a identidad, perfil y catálogo fijos, validación de datos en snapshot repetible, denegaciones y auditoría. Árbol y ascendencia verificados. PHP 8.3.38, 5 pruebas harness, 58 de producto y 2 de integración con 495 aserciones en MariaDB 11.8. Sin correcciones de CI.",
+        "tracking": "Despacho a merge de producto 6 min 24 s por commits Git. Tiempo activo OWNER sin medir.",
+        "release": {
+          "sha": "f0acc2c9ca0e06aaad5b5407d6825f4849ccb3fc",
+          "environment": "staging aislado y efímero retail-v1",
+          "authorized": true,
+          "deployed": false,
+          "runbook": "service/docs/retail-pilot.md",
+          "authorization": "OWNER delegó y ARCH autorizó el 2026-12-31 solo este SHA para publicación HTTPS temporal en staging sintético retail-v1, con preflight y retirada obligatorios. Sin cambios del demo, CRM, producción ni gasto autorizado.",
+          "operational_access": "SUPERSEDED_FOR_CPANEL"
+        }
+      },
+      "dispatch_pr": 15,
+      "dispatch": "61f2956c81fc2573257fe73a236b99e368ff4ba0",
+      "pr": 16,
+      "candidate": "115bd6c1972903d12589f3937ad75d8c7e2ce718",
+      "merge": "c443d81b1b40348b82b041f5ba51b4d57cb72aec",
       "tree_verified": true,
       "checks": [
         [
           "verify",
           "success",
-          53015021633,
-          164153961734
+          53020487845,
+          164172212823
         ],
         [
           "MariaDB 11.8 synthetic integration",
           "success",
-          53015021587,
-          164153961493
+          53020487790,
+          164172212753
         ],
         [
           "service",
           "success",
-          53015021587,
-          164153961862
+          53020487790,
+          164172213223
         ]
       ],
       "main_checks": [
         [
-          "verify",
-          "success",
-          53015174920,
-          164154467032
-        ],
-        [
           "MariaDB 11.8 synthetic integration",
           "success",
-          53015174926,
-          164154467282
+          53020602084,
+          164172598716
         ],
         [
           "service",
           "success",
-          53015174926,
-          164154467783
+          53020602084,
+          164172599218
+        ],
+        [
+          "verify",
+          "success",
+          53020602031,
+          164172598920
         ]
       ],
-      "local": "PHP 8.4.27, scope y verify PASS antes de publicación en HEAD exacto. 58 pruebas con 2297 aserciones. Lint, Pint, Composer validate --strict, plataforma y audit --locked PASS.",
-      "review": "ARCH, mismo ejecutor en fase separada. Diff de 20 archivos bajo service/, sin cambios de CI. Fuente vinculada a identidad, perfil y catálogo fijos, validación de datos en snapshot repetible, denegaciones y auditoría. Árbol y ascendencia verificados. PHP 8.3.38, 5 pruebas harness, 58 de producto y 2 de integración con 495 aserciones en MariaDB 11.8. Sin correcciones de CI.",
-      "tracking": "Despacho a merge de producto 6 min 24 s por commits Git. Tiempo activo OWNER sin medir.",
+      "local": "PHP 8.4.27, 59 pruebas, 2610 aserciones. Scope y verify PASS en HEAD. Lint, Pint, Composer validate --strict, plataforma y audit --locked PASS. Procedimiento de diagnóstico ensayado solo en workspace.",
+      "review": "ARCH mismo ejecutor. 15 archivos en service/. Verificados diff, ascendencia, igualdad de árbol, límites, guard, aislamiento lógico por solicitud, paridad de escenarios MCP y REST y regresión MariaDB en CI. CLI local no acredita cPanel. Sin acceso SSH ni cliente real.",
+      "tracking": "6 min 18 s de despacho a integración del código según Git. Un candidato de producto publicado para esta revisión. Tiempo OWNER sin medir.",
       "release": {
-        "sha": "f0acc2c9ca0e06aaad5b5407d6825f4849ccb3fc",
-        "environment": "staging aislado y efímero retail-v1",
-        "authorized": true,
+        "sha": "c443d81b1b40348b82b041f5ba51b4d57cb72aec",
+        "environment": "cPanel compartido, staging sintético retail-memory-v1",
+        "authorized": false,
         "deployed": false,
         "runbook": "service/docs/retail-pilot.md",
-        "authorization": "OWNER delegó y ARCH autorizó el 2026-12-31 solo este SHA para publicación HTTPS temporal en staging sintético retail-v1, con preflight y retirada obligatorios. Sin cambios del demo, CRM, producción ni gasto autorizado.",
-        "operational_access": "SUPERSEDED_FOR_CPANEL"
-      },
-      "pending": "Preflight operativo, validación directa de consultas libres, gráfico, supuestos y respuestas ante errores. Claude y Gemini diferidos. OBI-075 requiere OBI-070 completo y sigue bloqueando onboarding.",
-      "handoff": "service/docs/handoffs/OBI-070.md"
+        "probe_blob": "c10e925ae4c8213e5125ab941a81363f3f5c577d"
+      }
     }
   },
   "infrastructure_policy": {
