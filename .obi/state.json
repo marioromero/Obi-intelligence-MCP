@@ -4,16 +4,17 @@
   "repository": "marioromero/Obi-intelligence-MCP",
   "default_branch": "main",
   "phase": "BACKEND",
-  "status": "ACTIVE",
-  "next_actor": "OC",
-  "next_action": "Implementar OBI-040: catálogo privado versionado e importación de metadatos/semántica; fixtures, sin acceso real ni deploy. Entregar PR y service/docs/handoffs/OBI-040.md.",
-  "active_task": "OBI-040",
+  "status": "READY",
+  "next_actor": "ARCH",
+  "next_action": "Despachar OBI-050: adaptador MariaDB y guard SQL de solo lectura.",
+  "active_task": null,
   "completed": [
     "OBI-000",
     "OBI-010",
     "OBI-015",
     "OBI-020",
-    "OBI-030"
+    "OBI-030",
+    "OBI-040"
   ],
   "runtime": {
     "php": "8.3.38 (CLI, evidencia OWNER)",
@@ -93,6 +94,18 @@
       },
       "local": "GPT Pro executor reports scope/verify PASS, 42 tests/1110 assertions, Composer checks and Pint PASS, isolated checkout; OWNER-reported old cPanel checkout clean.",
       "arch": "Reviewed exact 8-file diff, ancestry and same tree after merge. Independently checked GitHub CI logs PHP 8.3.38, 42 tests/1110 assertions, 5 harness tests, no locked dependency audit advisories. Verified synthetic OAuth principal and source isolation, explicit selection, revocation and private CLI configuration. No deployment or business DB. Registry is references/shape only, real creds/grants/network/TLS and OAuth issuer/audience/refresh checks still pending; future catalog and SQL guards must reauthorize current source/policy."
+    },
+    "OBI-040": {
+      "candidate": "049186e3bd4590012f4ac8d8caef06c7fb5bd888",
+      "pr": 5,
+      "merged": "9c9ef05579036175aa607bc79327f547d6d38158",
+      "tree_verified": true,
+      "ci": {
+        "harness": 53005613218,
+        "product": 53005613090
+      },
+      "local": "OC reporta scope, verify, Composer y Pint PASS.",
+      "arch": "Revisado candidato corregido y CI exacto: PHP 8.3.38, 50 tests/1952 assertions, 5 harness tests, auditoría sin advisories. Catálogo privado versionado con importación protegida, PK/FK compuestas, estados tipados y semántica flexible. Inventario explícito de webroots y revisión humana de semántica requerida; reversiones exactas de política pueden restaurar contexto no revocado/no expirado. Sin conexión real, despliegue o consultas SQL."
     }
   },
   "staging": {
