@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Business\Audit;
 use App\Context\BusinessContext;
 use App\Context\Metadata;
 use App\Context\Section;
 use App\Query\MariaReader;
+use App\Query\ReadAdapter;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Connection;
 use Illuminate\Database\QueryException;
@@ -398,6 +400,83 @@ final class ContextTest extends OAuthTestCase
         config(["readers.profiles.$a.digest" => hash('sha256', random_bytes(32))]);
         $this->reject(fn () => $reader->query($req, $a, $v, $sql));
         $this->action('revoke', $v);
-        $this->reject(fn () => $reader->query($req,$a,$v,$sql));
+        $this->reject(fn () => $reader->query($req, $a, $v, $sql));
+    }
+
+    public function test_business_gate_closed_inputs_and_shared_quota(): void
+    {
+        $a = $this->company()['source'];
+        $token = $this->requestFor($this->createStaticClient())->bearerToken();
+        $v = $this->publish($a);
+        $headers = ['Authorization' => 'Bearer '.$token];
+        $url = '/v1/context?source_id='.$a;
+        config(['obi.business_enabled' => true]);
+        $this->get($url, $headers)->assertNotFound();
+        $this->mcp($this->listPayload(), $token)->assertDontSee('execute_query');
+        $this->app['env'] = 'testing';
+        config(['obi.business_enabled' => false]);
+        $this->get($url, $headers)->assertNotFound();
+        config(['obi.business_enabled' => true]);
+        $this->get($url)->assertUnauthorized()->assertJsonPath('error.code', 'AUTH_REQUIRED');
+        $list = collect($this->mcp($this->listPayload(), $token)->assertOk()->json('result.tools'))->keyBy('name');
+        foreach (['get_business_context', 'execute_query'] as $name) {
+            $this->assertTrue($list[$name]['annotations']['readOnlyHint']);
+            $this->assertFalse($list[$name]['inputSchema']['additionalProperties']);
+        }
+        $this->get($url.'&section=structure', $headers)->assertOk()->assertJsonPath('context_version', $v)->assertJsonMissingPath('metrics');
+        $this->get($url.'&tenant_id=bad', $headers)->assertStatus(422);
+        $args = ['source_id' => $a, 'sql' => "SELECT j.state FROM jobs AS j WHERE j.state = 'sensitive_marker'", 'context_version' => $v];
+        $this->postJson('/v1/query', $args + ['limit' => 400], $headers)->assertStatus(422);
+        $this->postJson('/v1/query', array_replace($args, ['context_version' => (string) Str::uuid()]), $headers)->assertStatus(409);
+        $call = $this->callPayload();
+        $call['params'] = ['name' => 'execute_query', 'arguments' => $args + ['credential_ref' => 'private_marker']];
+        $this->mcp($call, $token)->assertOk()->assertJsonPath('result.isError', true)->assertJsonPath('result.structuredContent.error.code', 'INVALID_INPUT');
+        $audit = $this->db->table('obi_business_audit');
+        $this->assertSame(5, $audit->count());
+        $this->assertStringNotContainsString('marker', json_encode($audit->get()));
+        $this->freezeTime();
+        $this->travel(61)->seconds();
+        for ($i = 0; $i < 30; $i++) {
+            $this->get('/v1/context', $headers)->assertOk();
+        }
+        $call['params'] = ['name' => 'get_business_context', 'arguments' => ['source_id' => $a]];
+        $this->mcp($call, $token)->assertJsonPath('result.structuredContent.error.code', 'RATE_LIMIT');
+        $this->assertSame(1, $audit->where('status', 'RATE_LIMIT')->count());
+        $this->travel(61)->seconds();
+        $this->db->getSchemaBuilder()->drop('obi_business_audit');
+        $this->get($url, $headers)->assertStatus(500)->assertJsonPath('error.code', 'INTERNAL_ERROR')->assertDontSee('obi_business_audit');
+    }
+
+    public function test_source_quota_spans_principals(): void
+    {
+        $this->freezeTime();
+        $audit = new Audit;
+        $source = (string) Str::uuid();
+        $scope = ['tenant_id' => (string) Str::uuid()];
+        for ($i = 0; $i <= 60; $i++) {
+            $scope['principal_id'] = (string) Str::uuid();
+            $this->assertSame($i < 60, $audit->reserve((string) Str::uuid(), $scope, $source, 'execute_query'));
+        }
+        $this->assertTrue($audit->reserve((string) Str::uuid(), $scope, (string) Str::uuid(), 'execute_query'));
+    }
+
+    public function test_query_envelope_and_failed_audit_completion(): void
+    {
+        $a = $this->company()['source'];
+        $token = $this->requestFor($this->createStaticClient())->bearerToken();
+        $v = $this->publish($a);
+        $this->app['env'] = 'testing';
+        config(['obi.business_enabled' => true]);
+        $this->mock(ReadAdapter::class)->shouldReceive('query')->twice()->andReturn([
+            'duration_ms' => 1, 'columns' => [['name' => 'state', 'type' => 'VAR_STRING']],
+            'rows' => [['private_marker'], [str_repeat('x', 790)]], 'truncated' => false,
+        ]);
+        $args = ['source_id' => $a, 'context_version' => $v, 'sql' => "SELECT j.state FROM jobs AS j WHERE j.state = 'private_marker'"];
+        $call = $this->callPayload();
+        $call['params'] = ['name' => 'execute_query', 'arguments' => $args];
+        $this->mcp($call, $token)->assertJsonPath('result.structuredContent.rows', [['private_marker']])->assertJsonPath('result.structuredContent.truncated', true);
+        $this->assertStringNotContainsString('private_marker', json_encode($this->db->table('obi_business_audit')->get()));
+        $this->db->statement("CREATE TRIGGER reject_finish BEFORE UPDATE ON obi_business_audit BEGIN SELECT RAISE(ABORT,'internal_marker'); END");
+        $this->postJson('/v1/query', $args, ['Authorization' => 'Bearer '.$token])->assertStatus(500)->assertJsonPath('error.code', 'INTERNAL_ERROR')->assertDontSee('marker');
     }
 }

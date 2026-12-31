@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Query\MariaReader;
+use App\Query\ReadAdapter;
 use App\Support\OAuthMode;
 use DateInterval;
 use Illuminate\Http\Request;
@@ -18,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // OAuth routes are declared explicitly so only the pilot endpoints
         // exist (no device, JSON API or refresh-cookie routes).
+        $this->app->bind(ReadAdapter::class, MariaReader::class);
         Passport::ignoreRoutes();
         Passport::$deviceCodeGrantEnabled = false;
     }

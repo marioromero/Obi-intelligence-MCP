@@ -82,6 +82,60 @@ final class MariaReaderTest extends OAuthTestCase
         }
     }
 
+    private function transports(Request $identity, string $own, string $other, string $expected, string $sql): void
+    {
+        $token = $identity->bearerToken();
+        $headers = ['Authorization' => 'Bearer '.$token];
+        $tool = function (string $name, array $args = []) use ($token) {
+            $call = $this->callPayload();
+            $call['params'] = ['name' => $name, 'arguments' => (object) $args];
+
+            return $this->mcp($call, $token)->assertOk()->json('result.structuredContent');
+        };
+        $audit = DB::connection('obi_control')->table('obi_business_audit');
+        $catalog = $this->get('/v1/context', $headers)->assertOk()->json('sources');
+        $this->assertSame([$own], array_column($catalog, 'id'));
+        $this->assertSame($catalog, $tool('get_business_context')['sources']);
+        $context = $this->get('/v1/context?source_id='.$own, $headers)->assertOk()->json();
+        $mcp = $tool('get_business_context', ['source_id' => $own]);
+        unset($context['request_id'],$mcp['request_id']);
+        $this->assertEquals($context, $mcp);
+        $args = ['source_id' => $own, 'context_version' => $context['context_version'], 'sql' => $sql];
+        $rest = $this->postJson('/v1/query', $args, $headers)->assertOk()->json();
+        $result = $tool('execute_query', $args);
+        $this->assertSame([[$expected, null]], $rest['rows']);
+        foreach (['source_id', 'context_version', 'rows', 'columns', 'row_count', 'truncated', 'warnings'] as $key) {
+            $this->assertSame($rest[$key], $result[$key]);
+        }
+        foreach ([$rest, $result] as $out) {
+            $this->assertLessThanOrEqual(650, strlen(json_encode($out)));
+            $event = (clone $audit)->where('request_id', $out['request_id'])->sole();
+            $this->assertSame('OK', $event->status);
+            $this->assertSame($own, $event->source_id);
+            $this->assertSame(1, $event->rows);
+            $this->assertSame(64, strlen($event->query_fingerprint));
+        }
+        $partial = $tool('execute_query', ['sql' => 'SELECT j.id FROM jobs AS j ORDER BY j.id DESC'] + $args);
+        $this->assertTrue($partial['truncated']);
+        $this->assertContains('PARTIAL_RESULT_REFINE_QUERY', $partial['warnings']);
+        foreach ([['source_id' => $other], ['context_version' => (string) Str::uuid()], ['sql' => 'SELECT jobs.hidden FROM jobs'], ['sql' => 'DELETE FROM jobs']] as $index => $change) {
+            $error = ['FORBIDDEN', 'CONTEXT_STALE', 'SQL_DENIED', 'SQL_DENIED'][$index];
+            $this->postJson('/v1/query', $change + $args, $headers)->assertStatus([403, 409, 422, 422][$index])->assertJsonPath('error.code', $error);
+            $this->assertSame($error, $tool('execute_query', $change + $args)['error']['code']);
+        }
+        $this->assertStringNotContainsString($expected, json_encode($audit->get()));
+        $this->assertStringNotContainsString('SELECT', json_encode($audit->get()));
+        $this->assertSame(0, (clone $audit)->where('status', 'PENDING')->count());
+        $this->freezeTime();
+        $this->travel(61)->seconds();
+        for ($n = 0; $n < 30; $n++) {
+            $this->get('/v1/context', $headers)->assertOk();
+        }
+        $this->assertSame('RATE_LIMIT', $tool('execute_query', $args)['error']['code']);
+        $this->postJson('/v1/query', $args, $headers)->assertStatus(429);
+        $this->travelBack();
+    }
+
     public function test_disposable_mariadb_only(): void
     {
         $socket = getenv('OBI_TEST_SOCKET');
@@ -111,6 +165,9 @@ final class MariaReaderTest extends OAuthTestCase
         $this->denied(fn () => $this->reader->query($first, $a, $v, 'SELECT jobs.hidden FROM jobs'), 'SQL_DENIED');
         $joined = $this->reader->query($first, $a, $v, "SELECT j.state, SUM(p.cost) AS gross FROM jobs AS j JOIN parts AS p ON j.id = p.job_id WHERE j.state = 'alpha' GROUP BY j.state HAVING SUM(p.cost) > 1 ORDER BY j.state DESC");
         $this->assertSame([['alpha', '12345678901234567891.1234']], $joined['rows']);
+        config(['obi.business_enabled' => true]);
+        $this->transports($first, $a, $b, 'alpha', $q);
+        $this->transports($second, $b, $a, 'beta', $q);
         $limited = $this->reader->query($first, $a, $v, 'SELECT j.id FROM jobs AS j ORDER BY j.id DESC');
         $this->assertSame('18446744073709551614', $limited['rows'][0][0]);
         $this->assertTrue($limited['truncated']);
