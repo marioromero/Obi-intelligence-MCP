@@ -121,7 +121,7 @@
       "title": "Preflight de instalación propia con una empresa y una fuente. Probar compatibilidad efectiva MariaDB local y remota, grants mínimos, TLS con identidad remota, límites, OAuth y auditoría. Verificar separación lógica al añadir ámbitos.",
       "stage": "INTEGRATION",
       "depends_on": [
-        "OBI-070"
+        "OBI-060"
       ],
       "requirements": [
         "R04",

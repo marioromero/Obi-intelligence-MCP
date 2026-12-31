@@ -4,9 +4,9 @@
   "repository": "marioromero/Obi-intelligence-MCP",
   "default_branch": "main",
   "phase": "INTEGRATION",
-  "status": "BLOCKED",
-  "next_actor": "OWNER",
-  "next_action": "Actualizar el catálogo de herramientas del complemento OBI Intelligence existente en ChatGPT mediante Refresh. Conservar la cuenta vinculada.",
+  "status": "READY",
+  "next_actor": "ARCH",
+  "next_action": "Despachar OBI-075 independiente según D19. Conservar la validación directa de OBI-070 pendiente.",
   "active_task": null,
   "completed": [
     "OBI-000",
@@ -305,7 +305,7 @@
     },
     "OBI-070": {
       "status": "DEPLOYED_CLIENT_PENDING",
-      "pending": "Verificación directa con una cuenta existente. Separación Bruma y Junco mediante pruebas automatizadas.",
+      "pending": "ChatGPT Pro solo anunció demo_snapshot incluso tras actualizar. Verificar transporte HTTPS autenticado y distinguir del cliente real.",
       "handoff": "service/docs/handoffs/OBI-070.md",
       "revision_1": {
         "dispatch_pr": 11,
@@ -582,7 +582,8 @@
           "demo_snapshot"
         ],
         "direct_client_test": "PENDING"
-      }
+      },
+      "primary_demo": "Primary recibió dos registros sintéticos con demo habilitada temporalmente. Se restauró la configuración, salud 200 y anónimo 401. Sin prueba de negocio."
     }
   },
   "infrastructure_policy": {
