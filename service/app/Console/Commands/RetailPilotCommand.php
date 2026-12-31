@@ -28,7 +28,7 @@ final class RetailPilotCommand extends Command
     public function handle(Catalog $catalog, MariaSession $session): int
     {
         try {
-            if (! PilotMode::enabled() || PilotUser::count() !== 2 || PrivateImport::read('retail.json') !== Retail::document()) {
+            if (! PilotMode::enabled() || PilotUser::count() !== 2 || (! PilotMode::memory() && PrivateImport::read('retail.json') !== Retail::document())) {
                 throw new RuntimeException;
             }
             $db = DB::connection(ControlDatabase::CONNECTION);
@@ -43,14 +43,19 @@ final class RetailPilotCommand extends Command
                     $db->table('obi_tenants')->insert(['id' => $tenant, 'active' => true]);
                     $db->table('obi_principals')->insert(['id' => $principal, 'subject' => $user->getKey(), 'issuer' => OAuthMode::issuer(), 'active' => true]);
                     $db->table('obi_memberships')->insert(['id' => (string) Str::uuid(), 'principal_id' => $principal, 'tenant_id' => $tenant, 'role' => 'reader', 'active' => true]);
-                    $db->table('obi_sources')->insert(['id' => $source, 'tenant_id' => $tenant, 'code' => $shop, 'driver' => 'mariadb', 'dialect' => 'mariadb',
-                        'endpoint_ref' => 'retail', 'credential_ref' => 'obi_lab_'.$shop, 'policy' => json_encode(Retail::POLICY, JSON_THROW_ON_ERROR), 'active' => true]);
-                    $profile = ReaderProfile::resolve($source);
-                    $session->run($profile, function (PDO $pdo) use ($profile) {
-                        Structure::inspect($pdo, $profile);
-                        Retail::verify($pdo, $profile->schema);
-                    });
-                    $v = $catalog->manage('import', $source, 'retail.json');
+                    if (PilotMode::memory()) {
+                        $db->table('obi_sources')->insert(['id' => $source, 'tenant_id' => $tenant, 'code' => $shop, 'driver' => 'retail_memory', 'dialect' => 'sqlite',
+                            'endpoint_ref' => 'memory', 'credential_ref' => 'none', 'policy' => json_encode(Retail::POLICY, JSON_THROW_ON_ERROR), 'active' => true]);
+                    } else {
+                        $db->table('obi_sources')->insert(['id' => $source, 'tenant_id' => $tenant, 'code' => $shop, 'driver' => 'mariadb', 'dialect' => 'mariadb',
+                            'endpoint_ref' => 'retail', 'credential_ref' => 'obi_lab_'.$shop, 'policy' => json_encode(Retail::POLICY, JSON_THROW_ON_ERROR), 'active' => true]);
+                        $profile = ReaderProfile::resolve($source);
+                        $session->run($profile, function (PDO $pdo) use ($profile) {
+                            Structure::inspect($pdo, $profile);
+                            Retail::verify($pdo, $profile->schema);
+                        });
+                    }
+                    $v = $catalog->manage('import', $source, PilotMode::memory() ? null : 'retail.json');
                     $catalog->manage('approve', $v);
                     $catalog->manage('activate', $v);
                 }

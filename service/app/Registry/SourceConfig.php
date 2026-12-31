@@ -2,6 +2,8 @@
 
 namespace App\Registry;
 
+use App\Pilot\PilotMode;
+use App\Pilot\Retail;
 use InvalidArgumentException;
 
 final class SourceConfig
@@ -10,6 +12,15 @@ final class SourceConfig
     {
         foreach (['code', 'endpoint_ref', 'credential_ref'] as $field) {
             self::requireValid(is_string($source[$field] ?? null) && preg_match('/\A[a-z][a-z0-9_-]{0,62}\z/', $source[$field]));
+        }
+        if (($source['driver'] ?? null) === 'retail_memory') {
+            $shop = $source['code'];
+            self::requireValid(PilotMode::memory()
+                && (Retail::SHOPS[$shop] ?? null) === $source['id']
+                && $source['dialect'] === 'sqlite' && $source['endpoint_ref'] === 'memory'
+                && $source['credential_ref'] === 'none' && $source['policy'] === Retail::POLICY);
+
+            return;
         }
         self::requireValid($source['driver'] === 'mariadb' && $source['dialect'] === 'mariadb');
         $endpoints = config('registry.endpoints');

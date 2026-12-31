@@ -52,7 +52,7 @@ final class BusinessContext
                     throw new RuntimeException;
                 }
                 if (app()->environment('staging') && PilotMode::enabled()
-                    && ($row->document !== Retail::document() || $source->policy !== Retail::POLICY)) {
+                    && ($row->document !== (PilotMode::memory() ? Retail::memoryDocument() : Retail::document()) || $source->policy !== Retail::POLICY)) {
                     throw new RuntimeException;
                 }
                 $doc = Metadata::parse($row->document, $source->policy['allowlist']);

@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Pilot\MemoryReader;
+use App\Pilot\PilotMode;
 use App\Query\MariaReader;
 use App\Query\ReadAdapter;
 use App\Support\OAuthMode;
@@ -20,7 +22,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // OAuth routes are declared explicitly so only the pilot endpoints
         // exist (no device, JSON API or refresh-cookie routes).
-        $this->app->bind(ReadAdapter::class, MariaReader::class);
+        $this->app->bind(ReadAdapter::class, fn ($app) => $app->make(
+            PilotMode::memory() ? MemoryReader::class : MariaReader::class
+        ));
         Passport::ignoreRoutes();
         Passport::$deviceCodeGrantEnabled = false;
     }

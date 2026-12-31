@@ -2,6 +2,8 @@
 
 namespace App\Context;
 
+use App\Pilot\PilotMode;
+use App\Pilot\Retail;
 use App\Registry\SourceConfig;
 use App\Support\ControlDatabase;
 use Illuminate\Database\Connection;
@@ -24,6 +26,9 @@ final class Catalog
 
     public static function binding(stdClass $source): string
     {
+        if ($source->driver === 'retail_memory') {
+            return hash('sha256', json_encode([$source, 'retail-memory-v1', Retail::rows($source->code)], JSON_THROW_ON_ERROR));
+        }
         $binding = [$source, config('registry.endpoints')[$source->endpoint_ref]];
         $profile = config('readers.profiles')[$source->id] ?? null;
         if ($profile !== null) {
@@ -38,7 +43,8 @@ final class Catalog
         if (! Str::isUuid($id)) {
             throw new RuntimeException;
         }
-        $json = $action === 'import' ? PrivateImport::read($file) : null;
+        $json = $action === 'import' ? (PilotMode::memory() && $file === null
+            ? Retail::memoryDocument() : PrivateImport::read($file)) : null;
         $db = DB::connection(ControlDatabase::CONNECTION);
 
         return $db->transaction(function () use ($action, $id, $json, $db) {
