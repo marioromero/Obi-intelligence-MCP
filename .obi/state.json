@@ -6,7 +6,7 @@
   "phase": "INTEGRATION",
   "status": "ACTIVE",
   "next_actor": "OC",
-  "next_action": "Inspeccionar metadatos de ventas por canal privado de lectura, preparar contexto y validación sin consultar filas.",
+  "next_action": "Contrastar metadatos de la fuente con el catálogo privado preliminar y confirmar el evento de reconocimiento antes de diseñar la salida restringida. Sin activar fuentes ni leer filas.",
   "active_task": "OBI-080",
   "completed": [
     "OBI-000",
@@ -835,7 +835,20 @@
       "handoff": "service/docs/handoffs/OBI-080.md",
       "real_access": false,
       "deployment": false,
-      "authorization": "OWNER autoriza conectividad, permisos y estructura comercial en lectura. Sin filas, activación, despliegue ni cambios al CRM."
+      "authorization": "OWNER autoriza conectividad, permisos y estructura comercial en lectura. Sin filas, activación, despliegue ni cambios al CRM.",
+      "phase_review": "STATIC_ONLY",
+      "live_metadata": "NOT_VERIFIED",
+      "draft": "PRIVATE_V0.1_OFFLINE",
+      "product_changed": false,
+      "previous_candidate": {
+        "pr": 31,
+        "sha": "44e9601233bf6270cf3f7711f516fe7c3a912661",
+        "checks": [
+          53045597490,
+          53045597494
+        ]
+      },
+      "evidence": "Dos ramas indicadas por el propietario revisadas en lectura. Referencias y reglas privadas fuera de Git. Validación local de formato, filtros y 31 pruebas con 2026 aserciones. Falta validar canal privado y permisos efectivos. Ninguna fuente real conectada."
     }
   },
   "infrastructure_policy": {
