@@ -4,10 +4,10 @@
   "repository": "marioromero/Obi-intelligence-MCP",
   "default_branch": "main",
   "phase": "INTEGRATION",
-  "status": "BLOCKED",
-  "next_actor": "OWNER",
-  "next_action": "OBI-080 · Falta autorización específica del propietario para inspeccionar en modo de solo lectura la estructura de ventas de Asesorías Traro en TraroCRM. Sin filas ni despliegue.",
-  "active_task": null,
+  "status": "ACTIVE",
+  "next_actor": "OC",
+  "next_action": "Inspeccionar metadatos de ventas por canal privado de lectura, preparar contexto y validación sin consultar filas.",
+  "active_task": "OBI-080",
   "completed": [
     "OBI-000",
     "OBI-010",
@@ -689,6 +689,19 @@
             53043909486
           ]
         }
+      },
+      "closure": {
+        "pr": 30,
+        "candidate": "09e1fb44a3bc14964742600b5359199d2f3e919e",
+        "merge": "caa059a678ae1092f4e6387eb077700d5b0d6643",
+        "runs": [
+          53044437592,
+          53044437561
+        ],
+        "main_runs": [
+          53044572302,
+          53044572381
+        ]
       }
     },
     "OBI-075": {
@@ -818,10 +831,11 @@
       "tracking": "813 segundos entre commit de control #26 y merge #28 según Git. Sin reintentos de CI de producto. Minutos activos del propietario no medidos."
     },
     "OBI-080": {
-      "status": "PREPARED_NOT_DISPATCHED",
+      "status": "METADATA_ONLY",
       "handoff": "service/docs/handoffs/OBI-080.md",
       "real_access": false,
-      "deployment": false
+      "deployment": false,
+      "authorization": "OWNER autoriza conectividad, permisos y estructura comercial en lectura. Sin filas, activación, despliegue ni cambios al CRM."
     }
   },
   "infrastructure_policy": {
