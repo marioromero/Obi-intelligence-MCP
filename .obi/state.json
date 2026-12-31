@@ -4,10 +4,10 @@
   "repository": "marioromero/Obi-intelligence-MCP",
   "default_branch": "main",
   "phase": "INTEGRATION",
-  "status": "ACTIVE",
-  "next_actor": "OC",
-  "next_action": "Implementar preflight y alta de una instalación MariaDB sintética independiente. OBI-070 sigue pendiente de ChatGPT.",
-  "active_task": "OBI-075",
+  "status": "BLOCKED",
+  "next_actor": "OWNER",
+  "next_action": "OBI-070 · Compartir una captura de la lista de herramientas de OBI Intelligence en ChatGPT Primary, ocultando identificadores, para distinguir disponibilidad y habilitación.",
+  "active_task": null,
   "completed": [
     "OBI-000",
     "OBI-010",
@@ -16,7 +16,8 @@
     "OBI-030",
     "OBI-040",
     "OBI-050",
-    "OBI-060"
+    "OBI-060",
+    "OBI-075"
   ],
   "runtime": {
     "php": "8.3.38 (CLI, evidencia OWNER)",
@@ -608,7 +609,146 @@
           "SQL_DENIED"
         ],
         "after_revocation": 401
+      },
+      "catalog_review": {
+        "primary_business": "PENDING",
+        "agent_tools": [
+          "demo_snapshot"
+        ],
+        "server_authenticated": [
+          "get_business_context",
+          "execute_query"
+        ],
+        "active_tree": "ef51009faedb6346df0f8d41b97930df61a74238",
+        "handoff_update_pr": 28,
+        "diagnosis": "Discrepancia entre catálogos. Cliente OAuth temporal revocado y demo desactivada. La causa en Primary sigue sin confirmar. Sin repetir refresh, crear usuarios ni modificar callback."
       }
+    },
+    "OBI-075": {
+      "status": "SYNTHETIC_PREFLIGHT_PASS",
+      "handoff": "service/docs/handoffs/OBI-075.md",
+      "decision": {
+        "pr": 26,
+        "candidate": "6d3aefb0c42e38d9f459c6d441a5e24d3662fc41",
+        "merge": "1e86849793969bcfdd1a7b81be3bea4bb4bbf9f8",
+        "checks": [
+          [
+            "service",
+            "success",
+            53036095319
+          ],
+          [
+            "MariaDB 11.8 synthetic integration",
+            "success",
+            53036095319
+          ],
+          [
+            "verify",
+            "success",
+            53036095317
+          ]
+        ],
+        "main_checks": [
+          [
+            "service",
+            "success",
+            53036492523
+          ],
+          [
+            "MariaDB 11.8 synthetic integration",
+            "success",
+            53036492523
+          ],
+          [
+            "verify",
+            "success",
+            53036492527
+          ]
+        ]
+      },
+      "dispatch": {
+        "pr": 27,
+        "candidate": "de330035da88235d3897be58d3511a503cadde01",
+        "merge": "d1bb991e3972b32caee6d6583740c4578492bae4",
+        "checks": [
+          [
+            "verify",
+            "success",
+            53036625557
+          ],
+          [
+            "service",
+            "success",
+            53036625554
+          ],
+          [
+            "MariaDB 11.8 synthetic integration",
+            "success",
+            53036625554
+          ]
+        ],
+        "main_checks": [
+          [
+            "verify",
+            "success",
+            53036731209
+          ],
+          [
+            "MariaDB 11.8 synthetic integration",
+            "success",
+            53036731303
+          ],
+          [
+            "service",
+            "success",
+            53036731303
+          ]
+        ]
+      },
+      "pr": 28,
+      "candidate": "de28e02eda8dbed995209fb1f9b8abcbaf4f07e8",
+      "merge": "03f5aa10bb6588020856f3a169fb1ba4c59581df",
+      "checks": [
+        [
+          "verify",
+          "success",
+          53037660350
+        ],
+        [
+          "service",
+          "success",
+          53037660465
+        ],
+        [
+          "MariaDB 11.8 synthetic integration",
+          "success",
+          53037660465
+        ]
+      ],
+      "main_checks": [
+        [
+          "verify",
+          "success",
+          53037798735
+        ],
+        [
+          "service",
+          "success",
+          53037798754
+        ],
+        [
+          "MariaDB 11.8 synthetic integration",
+          "success",
+          53037798754
+        ]
+      ],
+      "tree_verified": true,
+      "tree": "9d44f8787a915788b5641d239bb49b5ea6f720dc",
+      "local": "PHP 8.4.27, validate y 5 pruebas de harness, scope y verify en candidato exacto. Lint, Pint, Composer validate --strict, plataforma y audit --locked PASS. Sockets locales restringidos, integración en GitHub.",
+      "review": "ARCH y OC en fases separadas del mismo ejecutor. Diff de 15 archivos bajo service/, sin cambios de gates. Validación de identidad y permisos por conexión, límites, rollback, exportación sin filas y activación separada. Árbol integrado idéntico y ascendencia verificada. Aceptado exclusivamente para el alcance sintético.",
+      "ci_results": "PR #28 y main, 61 pruebas de producto con 2715 aserciones y 6 de integración MariaDB 11.8 con 915 aserciones. Socket, TCP loopback y TLS local con CA e identidad IP verificadas, rechazo de CA y SAN incorrectos, PUBLIC, lectura auditada OAuth MCP y REST, límites y aislamiento.",
+      "limitations": "Sin despliegue de OBI-075, sin DNS o red de un proveedor remoto, sin otras versiones acreditadas, sin CRM ni certificación OAuth para producción. OBI-080 sin despacho.",
+      "tracking": "813 segundos entre commit de control #26 y merge #28 según Git. Sin reintentos de CI de producto. Minutos activos del propietario no medidos."
     }
   },
   "infrastructure_policy": {
