@@ -1,0 +1,23 @@
+{
+  "id": "OBI-030",
+  "status": "APPROVED",
+  "base": "8aa858b4bcb79d2afc4370fe80c9d48ea401b491",
+  "branch": "obi/OBI-030",
+  "issue": null,
+  "allowed_paths": [
+    "service/"
+  ],
+  "gates": [
+    "harness",
+    "product"
+  ],
+  "acceptance": [
+    "Implementar únicamente el núcleo de identidad y registro privado de tenants, membresías, fuentes y configuración, aprovechando la conexión SQLite de control existente obi_control y migraciones aditivas/reversibles. Mantener portable y separado de cualquier BD de negocio; no introducir un nuevo framework, frontend ni dependencias sin necesidad demostrada. No hardcodear Traro, cPanel, el dominio ni el proveedor IA.",
+    "Identidad derivada exclusivamente del usuario autenticado por OAuth verificado (issuer de servidor configurado + subject estable del piloto, no correo ni inputs del chat), con principal opaco, estado activo y membresías/roles autorizados. Resolver tenant en servidor antes de autorizar fuentes; si una identidad tiene varias membresías, exigir vínculo explícito de tenant activo establecido por operador privado, nunca tenant arbitrario de petición. Denegar identidades/membresías/tenants inexistentes, inactivos o revocados sin enumerarlos. Bearer sintético anterior, JWT no validado, headers y parámetros del cliente no conceden identidad empresarial. No exponer nuevas herramientas ni rutas empresariales aún; demostrar el resolver con tokens/identidad reales en fixtures y tests, sin romper demo ni OAuth.",
+    "Registro de fuentes por tenant, identificadores opacos, estado, driver/dialecto, endpoint/credential references privados y política (allowlist/límites versionables). Permitir varias fuentes de un tenant y códigos/labels locales repetidos entre tenants; consultar/listar únicamente las fuentes autorizadas del tenant activo. Definir contrato de configuración agnóstico y validar formas MariaDB local socket/loopback y remota TCP/TLS o red privada autorizada; host/puerto/socket nunca provienen de una solicitud IA; no resolver DNS ni abrir conexiones empresariales en esta tarea. Métodos de consulta, AST, introspección y catálogo se reservan para tareas posteriores.",
+    "Provisionamiento privado por CLI/config (sin panel, API administrativa ni datos reales), con validación fail-closed, registro/activación/revocación de tenant, principal/membresía y fuente, sin dumps, secretos en argumentos, stdout, logs, commits o fixtures. Mantener referencias de credenciales en control plane; si se implementa almacenamiento de credenciales, cifrado autenticado usando clave privada separada de la base de control, inputs ocultos y redacción; ninguna credencial empresarial se solicita, lee o usa en esta tarea. Documentar procedimiento reproducible, estado/revocación y límites. Ningún tenant/fuente se crea por defecto en hosting real.",
+    "Tests sintéticos de dos organizaciones con fuentes y códigos repetidos, una identidad por empresa y caso de múltiples membresías; intento de acceso cruzado por source_id conocido, tenant inactivo, membership/principal revocados, fuente inactiva, tenant no seleccionado, scope inválido y token de otro modo. Negativa en cada solicitud (sin caché que salte revocación), mensajes opacos; pruebas de migraciones privadas, validación de configuración local/remota y no fugas de secretos. Mantener bloqueos de producción, equivalencia demo MCP/REST y regresión OAuth PKCE. No presentar autenticación piloto como seguridad final de datos; validar issuer/audience incl. RFC8707 y refresh/revocación antes de datos reales.",
+    "Ejecutar gates harness/product, composer validate/check-platform-reqs/audit y formatter/lint aplicable, y entregar PR, SHA exacto, CI, resultados y limitaciones. No deploy, no migrar control.sqlite de staging, no conectar ninguna BD empresarial, no cambios del harness; ARCH revisa candidato."
+  ],
+  "notes": "OBI-020 cerrado por evidencia sanitizada OWNER: Pro 100 autenticación e invocación demo_snapshot exacta; no acceso real ni traza independiente. Claude diferido a cuando exista acceso a cuenta, no probado. Primera tarea BACKEND. Mantener OBI agnóstico a proveedor y hosting; dos herramientas de negocio se añaden en OBI-060. Control plane no es esquema del CRM. Evitar duplicar mecanismo Passport o construir panel. No tocar staging activo. Si una elección material de persistencia/seguridad no puede resolverse con contratos y tests, reportar a ARCH; preservar trabajo y no habilitar acceso real."
+}
