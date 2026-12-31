@@ -10,6 +10,7 @@ $tokenHashes = array_values(array_filter(
 
 return [
     'retail_pilot' => env('OBI_RETAIL_PILOT'),
+    'retail_bruma_principal' => env('OBI_RETAIL_BRUMA_PRINCIPAL'),
     'retail_socket' => env('OBI_RETAIL_SOCKET'),
     /*
     |--------------------------------------------------------------------------
