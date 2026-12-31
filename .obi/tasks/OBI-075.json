@@ -1,0 +1,20 @@
+{
+  "id": "OBI-075",
+  "status": "APPROVED",
+  "base": "1e86849793969bcfdd1a7b81be3bea4bb4bbf9f8",
+  "branch": "obi/OBI-075",
+  "issue": null,
+  "allowed_paths": [
+    "service/"
+  ],
+  "gates": [
+    "harness",
+    "product"
+  ],
+  "acceptance": [
+    "Perfil sintético self-hosted con una empresa, una fuente y usuario OAuth existente. Alta privada y exportación de estructura sin filas. Revisión y activación separadas. No habilitar producción ni acceder al CRM.",
+    "Conexión local por socket o loopback y remota con TLS que valide CA e identidad. Sin destinos aportados por el modelo. Validar capacidades, no fijar versión. Grants mínimos, cuenta efectiva, roles, controles sobre PUBLIC, límites y rollback.",
+    "Probar solo con fixtures SQL de lectura, denegaciones, TLS, credenciales privadas, OAuth MCP y REST, auditoría y separación. Conservar laboratorio MariaDB y gates. Documentar límites de la evidencia, plantilla sin secretos y guía cPanel.",
+    "Mantener OBI-070 pendiente. Registrar la evidencia HTTPS y distinguir sesión Primary del cliente temporal. Sin despliegue de OBI-075."
+  ]
+}
