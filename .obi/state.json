@@ -6,7 +6,7 @@
   "phase": "INTEGRATION",
   "status": "BLOCKED",
   "next_actor": "OWNER",
-  "next_action": "Ejecutar el diagnóstico único de service/docs/retail-pilot.md en la terminal cPanel y devolver solo el JSON. Sin despliegue.",
+  "next_action": "Autorizar el piloto temporal retail-memory-v1 en cPanel compartido para c443d81b1b40348b82b041f5ba51b4d57cb72aec. Primero validar PHP web y aislamiento en privado. Publicar por HTTPS solo si pasan todos los controles. Sin gastos ni cambios al demo o CRM.",
   "active_task": null,
   "completed": [
     "OBI-000",
@@ -303,8 +303,8 @@
       "handoff": "service/docs/handoffs/OBI-060.md"
     },
     "OBI-070": {
-      "status": "CPANEL_PREFLIGHT_PENDING",
-      "pending": "Diagnóstico cPanel, aislamiento web efectivo, autorización nueva por entorno y SHA, preflight y validación directa ChatGPT Pro. Servidor MariaDB sin verificar, sin dependencia para memoria. OBI-075 sigue pendiente y bloquea onboarding.",
+      "status": "CLI_READY_WEB_PREFLIGHT_PENDING",
+      "pending": "Autorización para el nuevo SHA y entorno, aislamiento efectivo y PHP web, preflight operativo y validación directa en ChatGPT Pro. MariaDB del host sin verificar. No es requisito de retail-memory-v1. OBI-075 pendiente antes de onboarding.",
       "handoff": "service/docs/handoffs/OBI-070.md",
       "revision_1": {
         "dispatch_pr": 11,
@@ -422,6 +422,21 @@
         "deployed": false,
         "runbook": "service/docs/retail-pilot.md",
         "probe_blob": "c10e925ae4c8213e5125ab941a81363f3f5c577d"
+      },
+      "cpanel_cli": {
+        "source": "OWNER, salida facilitada en el chat",
+        "result": {
+          "probe": "OBI-070-cpanel-v1",
+          "php_cli": "8.3.38",
+          "php64": true,
+          "missing": [],
+          "sqlite_read_only": true,
+          "private_lock": true,
+          "cpanel_mysql_version": null,
+          "web_isolation": "UNVERIFIED",
+          "deployment": "NOT_RUN",
+          "cli_ready": true
+        }
       }
     }
   },

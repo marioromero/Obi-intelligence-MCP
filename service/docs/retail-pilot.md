@@ -1,8 +1,8 @@
 # OBI-070 · Diagnóstico de cPanel
 
-## Único paso del propietario ahora
+## Diagnóstico CLI completado · conservar para reproducibilidad
 
-En la terminal de cPanel, dentro del repositorio habitual, pegar este bloque una sola vez. Compartir únicamente la línea JSON resultante. Si falla, indicar la etapa sin enviar rutas, credenciales, archivos de configuración ni mensajes completos. No hace checkout, instala paquetes, inicia servicios ni publica nada. Solo actualiza referencias Git, verifica y ejecuta el diagnóstico fijado por identificador de objeto.
+El propietario ya entregó el resultado. No repetir para esta revisión. El bloque se ejecutó desde la terminal de cPanel según el reporte recibido. Compartir únicamente la línea JSON resultante. Si falla, indicar la etapa sin enviar rutas, credenciales, archivos de configuración ni mensajes completos. No hace checkout, instala paquetes, inicia servicios ni publica nada. Solo actualiza referencias Git, verifica y ejecuta el diagnóstico fijado por identificador de objeto.
 
 ```bash
 (
