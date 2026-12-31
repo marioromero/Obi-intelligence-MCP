@@ -4,17 +4,18 @@
   "repository": "marioromero/Obi-intelligence-MCP",
   "default_branch": "main",
   "phase": "BACKEND",
-  "status": "ACTIVE",
-  "next_actor": "OC",
-  "next_action": "Implementar OBI-050: adaptador MariaDB y guard SQL de solo lectura, pruebas reales en MariaDB efímera sintética. Entregar PR y service/docs/handoffs/OBI-050.md; no deploy.",
-  "active_task": "OBI-050",
+  "status": "READY",
+  "next_actor": "ARCH",
+  "next_action": "Despachar OBI-060 en laboratorio sintético con auditoría y cuotas.",
+  "active_task": null,
   "completed": [
     "OBI-000",
     "OBI-010",
     "OBI-015",
     "OBI-020",
     "OBI-030",
-    "OBI-040"
+    "OBI-040",
+    "OBI-050"
   ],
   "runtime": {
     "php": "8.3.38 (CLI, evidencia OWNER)",
@@ -192,10 +193,39 @@
     }
   },
   "execution": {
-    "actor": "OC",
+    "actor": "ARCH",
     "preferred_executor": "GPT Pro in authorized development account/workspace; OpenCode optional",
     "handoff_path": "service/docs/handoffs/<ID>.md",
     "handoff_chat": "single line ENTREGADO or BLOQUEADO",
-    "deploy": "Explicit OWNER authorization and ARCH approved exact SHA plus rollback only; no deploy by routine OK."
+    "deploy": "Explicit OWNER authorization and ARCH approved exact SHA plus rollback only; no deploy by routine OK.",
+    "governance": "GPT Pro ARCH + OC, fases diferenciadas sin autoaprobación ficticia. Mandato OWNER para merge tras CI exacta. Producción excluida."
+  },
+  "integration_reviews": {
+    "OBI-050": {
+      "pr": 6,
+      "candidate": "42607cd96f22e1f6f7ac848203a848a3c75b39d0",
+      "merge": "b9db52d206222db0a30bb027981dafc8ead5f9ef",
+      "checks": [
+        [
+          "verify",
+          "success",
+          53008578612,
+          164132424186
+        ],
+        [
+          "service",
+          "success",
+          53008578650,
+          164132423635
+        ],
+        [
+          "MariaDB 11.8 synthetic integration",
+          "success",
+          53008578650,
+          164132424063
+        ]
+      ],
+      "review": "ARCH mismo ejecutor. Gates repetidos, árbol idéntico y ascendencia verificados. AST recompilado, revalidación OAuth, grants por columna y socket testing. Aceptado para laboratorio. No hay soporte TCP/TLS verificado, vistas ni validación general de permisos heredados. OBI-075 bloquea onboarding."
+    }
   }
 }

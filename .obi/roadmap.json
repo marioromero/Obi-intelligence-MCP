@@ -117,11 +117,26 @@
       ]
     },
     {
+      "id": "OBI-075",
+      "title": "Preflight empresarial obligatorio: MariaDB local y remota en laboratorios independientes, TLS con identidad y CA, DNS y destinos aprobados, aislamiento, grants efectivos, límites, OAuth issuer/audience/refresh/revocación y auditoría",
+      "stage": "INTEGRATION",
+      "depends_on": [
+        "OBI-070"
+      ],
+      "requirements": [
+        "R04",
+        "R06",
+        "R07",
+        "R09"
+      ]
+    },
+    {
       "id": "OBI-080",
       "title": "Onboarding del CRM piloto y comparación con cifras de referencia",
       "stage": "INTEGRATION",
       "depends_on": [
-        "OBI-070"
+        "OBI-070",
+        "OBI-075"
       ],
       "requirements": [
         "R05",
