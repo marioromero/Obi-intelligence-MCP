@@ -1,6 +1,9 @@
 # Producto OBI Intelligence MCP
 Status: baseline de alcance; detalles técnicos pendientes de preflight/validación.
 
+## Distribución
+Cada cliente instala el servicio en su servidor o alojamiento. El cliente controla su origen HTTPS, identidades, llaves, catálogo y auditoría. No hay operador SaaS global. El flujo básico requiere una sola empresa y una fuente. Las empresas adicionales son ámbitos privados de esa misma organización.
+
 ## Objetivo
 El empresario usa su asistente habitual para consultar su información empresarial vigente y pedir gráficos, informes, proyecciones y estrategias. OBI no genera SQL ni respuestas: ChatGPT/Claude entiende contexto, crea SQL, solicita resultados, interpreta y presenta. No se modifica el CRM ni se consume obligatoriamente una API de IA desde OBI. El piloto es un CRM del propietario en Laravel + Vue con MariaDB remota. No se subirán esquemas ni datos específicos del cliente a este repo público.
 
@@ -9,8 +12,8 @@ El empresario usa su asistente habitual para consultar su información empresari
 |---|---|---|
 | R01 | Servicio headless autónomo, sin frontend, portable a cPanel compartido | Preflight y despliegue aislado verifican un endpoint de prueba, configuración y runtime reales. |
 | R02 | Dos herramientas genéricas, transportes MCP y REST, mismo núcleo | Un asistente obtiene contexto y ejecuta SQL de prueba por ambos transportes, resultados equivalentes. |
-| R03 | Multiempresa, identidad y membresías | Dos tenants con mismos identificadores de fuente no pueden leer datos del otro; revocar bloquea nuevas consultas. |
-| R04 | Fuentes remotas extensibles, primera implementación MariaDB | Configurar dos conexiones/tenant sin duplicar núcleo; cada SQL opera sobre una fuente autorizada en su dialecto. |
+| R03 | Identidad y membresía local. Multiempresa opcional | Dos tenants con mismos identificadores de fuente no pueden leer datos del otro; revocar bloquea nuevas consultas. |
+| R04 | Fuentes remotas extensibles, primera implementación MariaDB | Configurar una conexión y poder añadir otra sin duplicar núcleo; cada SQL opera sobre una fuente autorizada en su dialecto. |
 | R05 | Contexto semántico versionado | Catálogo autorizado devuelve significado, relaciones, métricas, unidades, fechas y advertencias, con versión. Importación de estructura asistida; aprobación humana de reglas críticas. |
 | R06 | Ejecución SQL dinámica de solo lectura | Consultas de negocio variadas, joins/CTE/agregaciones admitidas dentro de política; prohibiciones, cuotas y límites probados. |
 | R07 | Seguridad, privacidad y auditoría | Secretos separados y cifrados, autorización antes de conexión, logs sanitizados, límites y rechazos verificables. |
@@ -19,7 +22,7 @@ El empresario usa su asistente habitual para consultar su información empresari
 
 ## Usuario y operación
 OWNER del servicio registra empresas, usuarios y fuentes autorizadas por CLI/config privada inicial (sin panel). Gerente se autentica desde su asistente, pide análisis, recibe resultados con origen, fecha de corte y límites; puede hacer preguntas sucesivas. Cada petición valida identidad, permisos y fuente. Si falta contexto retorna explicación; sin filas, informar vacío; si error/consulta inválida, código no sensible para reformular; nunca inventar datos.
-MVP: varias empresas/fuentes aisladas, MariaDB; no joins federados entre fuentes, no escritura sobre CRM, no copiar tablas completas, no panel, no informes preprogramados, no motor estadístico propio, no fine-tuning/RAG/LLM propio. Amplía drivers y proveedores solo con demanda real.
+MVP: una empresa con una fuente MariaDB y ampliación opcional a varios ámbitos aislados; no joins federados entre fuentes, no escritura sobre CRM, no copiar tablas completas, no panel, no informes preprogramados, no motor estadístico propio, no fine-tuning/RAG/LLM propio. Amplía drivers y proveedores solo con demanda real.
 La interpretación estadística/estratégica y gráficos pertenecen al asistente; debe distinguir hechos, hipótesis y proyecciones. No pedir un reporte fijo por cada pregunta. La exactitud requiere contexto y validación de cifras piloto.
 
 ## Topologías soportadas (D12)

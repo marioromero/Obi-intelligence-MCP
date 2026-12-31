@@ -19,3 +19,5 @@
 
 - D14 — OWNER delega ARCH y OC en el mismo ejecutor, con separación lógica, revisión trazable y merge condicionado a gates y CI. Validación funcional en el otro chat. No hay revisor independiente implícito.
 - D15 — OBI-050 se integra como base de laboratorio exclusivamente. Diferir topologías empresariales a OBI-075, obligatoria antes de OBI-080. OBI-060 y OBI-070 no habilitan instalaciones reales. No se presume que un socket de CI demuestre identidad TLS, seguridad de redes privadas o grants heredados.
+
+- D16 — Mandato permanente del propietario. OBI se distribuye para instalación autónoma por organización. Una empresa y una base bastan. La separación entre procesos y cuentas compete al administrador del alojamiento. La política anterior que exigía certificación de UID y pruebas cruzadas de otros sitios queda sustituida por verificaciones acotadas a OBI. Se preservan las observaciones históricas y la autorización exacta de retail-memory-v1. El cambio documental no autoriza otras publicaciones, costos ni uso de datos reales.
