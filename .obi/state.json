@@ -3,11 +3,11 @@
   "harness_version": "1.0.0",
   "repository": "marioromero/Obi-intelligence-MCP",
   "default_branch": "main",
-  "phase": "BACKEND",
-  "status": "ACTIVE",
-  "next_actor": "OC",
-  "next_action": "Implementar las dos operaciones sintéticas MCP y REST, cuotas y auditoría sin datos. Validar extremo a extremo en CI. Sin deploy.",
-  "active_task": "OBI-060",
+  "phase": "INTEGRATION",
+  "status": "READY",
+  "next_actor": "ARCH",
+  "next_action": "OBI-070 preparado para validación funcional de escenarios multiempresa desde clientes de IA con datos sintéticos. Sin despacho ni despliegue. OBI-075 obligatorio antes de OBI-080.",
+  "active_task": null,
   "completed": [
     "OBI-000",
     "OBI-010",
@@ -15,7 +15,8 @@
     "OBI-020",
     "OBI-030",
     "OBI-040",
-    "OBI-050"
+    "OBI-050",
+    "OBI-060"
   ],
   "runtime": {
     "php": "8.3.38 (CLI, evidencia OWNER)",
@@ -193,7 +194,7 @@
     }
   },
   "execution": {
-    "actor": "OC",
+    "actor": "ARCH",
     "preferred_executor": "GPT Pro in authorized development account/workspace; OpenCode optional",
     "handoff_path": "service/docs/handoffs/<ID>.md",
     "handoff_chat": "single line ENTREGADO or BLOQUEADO",
@@ -248,6 +249,58 @@
           164138821839
         ]
       ]
+    },
+    "OBI-060": {
+      "dispatch_pr": 8,
+      "dispatch": "29533eaaa032f6d91a697a97b8f7934d43801875",
+      "pr": 9,
+      "candidate": "d421d886b7f04fd57d3b27a371fb1d912a1d0b65",
+      "merge": "4c3a71c175c9f4a19baf720496aeea1af9a1641b",
+      "tree_verified": true,
+      "checks": [
+        [
+          "verify",
+          "success",
+          53011739695,
+          164143002615
+        ],
+        [
+          "service",
+          "success",
+          53011739743,
+          164143002515
+        ],
+        [
+          "MariaDB 11.8 synthetic integration",
+          "success",
+          53011739743,
+          164143002803
+        ]
+      ],
+      "main_checks": [
+        [
+          "verify",
+          "success",
+          53011879018,
+          164143472962
+        ],
+        [
+          "service",
+          "success",
+          53011879102,
+          164143473320
+        ],
+        [
+          "MariaDB 11.8 synthetic integration",
+          "success",
+          53011879102,
+          164143473866
+        ]
+      ],
+      "local": "PHP 8.4.27, scope y verify en HEAD, 56 pruebas con 2276 aserciones. Lint, Pint, Composer validate --strict, plataforma y audit --locked PASS. MariaDB solo en CI.",
+      "review": "ARCH, mismo ejecutor en revisión separada. Diff de 14 archivos bajo service/, sin cambios de CI. Autorización y límites revalidados, entradas cerradas, auditoría previa y descarte si falla el cierre. Árbol y ascendencia comprobados. CI PHP 8.3.38 y MariaDB 11.8 con dos empresas sintéticas. Aceptado para laboratorio. Sin cliente IA externo, datos reales ni despliegue.",
+      "tracking": "Despacho a integración de producto 5 min 13 s según commits Git. Un candidato de producto publicado. Tiempo activo OWNER sin medir.",
+      "handoff": "service/docs/handoffs/OBI-060.md"
     }
   }
 }
