@@ -4,9 +4,9 @@
   "repository": "marioromero/Obi-intelligence-MCP",
   "default_branch": "main",
   "phase": "INTEGRATION",
-  "status": "BLOCKED",
-  "next_actor": "OWNER",
-  "next_action": "Obtener del proveedor la modalidad disponible sin costo para aislar el proceso PHP del piloto de los otros sitios de la cuenta, verificable en ambos sentidos. No repetir autenticación ni diagnóstico si la sesión sigue disponible.",
+  "status": "READY",
+  "next_actor": "ARCH",
+  "next_action": "Continuar el preflight web y piloto autorizado retail-memory-v1 en el alojamiento actual según D16. Verificar después con ChatGPT Pro. Sin CRM ni cambio del demo.",
   "active_task": null,
   "completed": [
     "OBI-000",
@@ -304,8 +304,8 @@
       "handoff": "service/docs/handoffs/OBI-060.md"
     },
     "OBI-070": {
-      "status": "WEB_ISOLATION_UNVERIFIED",
-      "pending": "Acreditar separación web por identidad o confinamiento del proveedor. Probar señuelos bidireccionales en privado antes de publicar. ChatGPT Pro pendiente. Versión del servidor MariaDB desconocida, fuera del perfil en memoria.",
+      "status": "AUTHORIZED_WEB_PREFLIGHT_PENDING",
+      "pending": "Preflight de la instalación, HTTPS y prueba directa del cliente. Aislamiento de procesos no acreditado ni exigido. OBI-075 sigue bloqueando datos reales.",
       "handoff": "service/docs/handoffs/OBI-070.md",
       "revision_1": {
         "dispatch_pr": 11,
@@ -473,7 +473,8 @@
   },
   "infrastructure_policy": {
     "priority": "cPanel compartido existente. Infraestructura mínima, sin costos ni contratación sin autorización expresa. No añadir contenedores, VPS, servicios externos ni procesos residentes salvo necesidad demostrada y autorizada. CI previa no impone requisitos al hosting.",
-    "isolation": "Verificar aislamiento efectivo y permisos mínimos. Un subdominio no basta. No tocar demo, CRM ni datos reales. Mantener soporte conceptual para fuentes locales y remotas. Verificar versión efectiva antes de certificar MariaDB, nunca deducirla del cliente.",
-    "release": "Autorización operativa por SHA y entorno. Cambios de entorno o versión requieren autorización nueva."
+    "isolation": "Hosting administrado por el cliente y su proveedor. Cuenta compartida con riesgo residual explícito. Verificar perímetro HTTP, configuración privada y permisos de OBI. No exigir UID por dominio ni explorar sitios ajenos. Mantener separación lógica de ámbitos, autenticación, límites y auditoría. Detener ante exposición concreta.",
+    "release": "Autorización operativa por SHA y entorno. Cambios de entorno o versión requieren autorización nueva.",
+    "distribution": "D16. Instalación autónoma por cliente. Sin plano global, telemetría empresarial o dependencia central. Una empresa y una fuente por defecto. Ámbitos adicionales opcionales."
   }
 }

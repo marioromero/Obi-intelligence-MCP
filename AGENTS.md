@@ -12,3 +12,6 @@ Proyecto headless independiente del CRM. No UI, chatbot, analítica propia ni de
 
 ## Mandato permanente del OWNER · OBI-060
 GPT Pro asume ARCH y OC como fases separadas del mismo ejecutor. La dirección funcional valida objetivos. ARCH puede despachar, corregir y fusionar PR verificados sin otro OK, bajo docs/harness/WORKFLOW.md. No simular aprobación externa. El cambio de control va siempre separado del producto. El OWNER conserva decisiones de negocio, datos reales y autorización de despliegue por entorno y SHA.
+
+## Instalación propia por cliente · D16
+Cada organización opera OBI en su alojamiento, preferentemente cPanel. Una fuente basta. No centralizar identidades, configuración, contextos, auditoría ni resultados. Ámbitos internos adicionales opcionales con controles obligatorios. No convertir la topología de CI en requisito del cliente. Aplicar docs/specs/SECURITY.md y el procedimiento vigente. Un usuario Linux por dominio no es un gate del producto.

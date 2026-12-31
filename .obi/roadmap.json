@@ -118,7 +118,7 @@
     },
     {
       "id": "OBI-075",
-      "title": "Preflight empresarial obligatorio: MariaDB local y remota en laboratorios independientes, TLS con identidad y CA, DNS y destinos aprobados, aislamiento, grants efectivos, límites, OAuth issuer/audience/refresh/revocación y auditoría",
+      "title": "Preflight de instalación propia con una empresa y una fuente. Probar compatibilidad efectiva MariaDB local y remota, grants mínimos, TLS con identidad remota, límites, OAuth y auditoría. Verificar separación lógica al añadir ámbitos.",
       "stage": "INTEGRATION",
       "depends_on": [
         "OBI-070"
