@@ -27,6 +27,17 @@ final class AuthenticateMcp
             return app(AuthenticateStaging::class)->handle($request, $next);
         }
 
+        $user = $this->verifyOAuth($request);
+        if ($user instanceof Response) {
+            return $user;
+        }
+        $request->setUserResolver(static fn () => $user);
+
+        return $next($request);
+    }
+
+    public function verifyOAuth(Request $request): PilotUser|Response
+    {
         if (! OAuthMode::enabled()) {
             return $this->unauthorized();
         }
@@ -71,9 +82,8 @@ final class AuthenticateMcp
         }
 
         $user->withAccessToken(AccessToken::fromPsrRequest($psrRequest));
-        $request->setUserResolver(static fn () => $user);
 
-        return $next($request);
+        return $user;
     }
 
     private function unauthorized(): Response
