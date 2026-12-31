@@ -1,0 +1,20 @@
+{
+  "id": "OBI-070",
+  "status": "APPROVED",
+  "base": "cdd8dbfdf2041864a5ca16a23e2d4f6a9a066304",
+  "branch": "obi/OBI-070",
+  "issue": null,
+  "allowed_paths": [
+    "service/"
+  ],
+  "gates": [
+    "harness",
+    "product"
+  ],
+  "acceptance": [
+    "Dos empresas ficticias, ventas por período, categoría, estados, nulos, importes exactos y referencia independiente. Comparar MCP y REST con OAuth y MariaDB 11.8 sintética.",
+    "Piloto staging dedicado, apagado por defecto. Solo fixture identificado, sin testing público ni fuentes empresariales. Conservar demo, controles, límites, auditoría y aislamiento. Negativos cruzados, escritura, contexto, indisponibilidad y parcial.",
+    "Entregar matriz funcional, prompts libres sin SQL, protocolo, preflight, aislamiento y rollback en service/docs/handoffs/OBI-070.md. Diferenciar CI y prueba real. Sin despliegue ni nuevas exposiciones.",
+    "Scope, verify, lint, Pint, Composer y CI de harness, servicio e integración en SHA exacto. Integrar código verificado, documentar release y dejar etapa pendiente hasta validar directamente ChatGPT Pro. OBI-075 previo a onboarding real."
+  ]
+}

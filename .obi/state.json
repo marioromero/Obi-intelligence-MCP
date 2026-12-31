@@ -4,10 +4,10 @@
   "repository": "marioromero/Obi-intelligence-MCP",
   "default_branch": "main",
   "phase": "INTEGRATION",
-  "status": "READY",
-  "next_actor": "ARCH",
-  "next_action": "OBI-070 preparado para validación funcional de escenarios multiempresa desde clientes de IA con datos sintéticos. Sin despacho ni despliegue. OBI-075 obligatorio antes de OBI-080.",
-  "active_task": null,
+  "status": "ACTIVE",
+  "next_actor": "OC",
+  "next_action": "Demostrar ventas sintéticas MCP y REST, aislar piloto OAuth y preparar validación directa ChatGPT Pro sin deploy.",
+  "active_task": "OBI-070",
   "completed": [
     "OBI-000",
     "OBI-010",
@@ -194,7 +194,7 @@
     }
   },
   "execution": {
-    "actor": "ARCH",
+    "actor": "OC",
     "preferred_executor": "GPT Pro in authorized development account/workspace; OpenCode optional",
     "handoff_path": "service/docs/handoffs/<ID>.md",
     "handoff_chat": "single line ENTREGADO or BLOQUEADO",
