@@ -1,0 +1,21 @@
+{
+  "id": "OBI-060",
+  "status": "APPROVED",
+  "base": "d87149079a373a2d18b92bd0de7955d1378a68db",
+  "branch": "obi/OBI-060",
+  "issue": null,
+  "allowed_paths": [
+    "service/"
+  ],
+  "gates": [
+    "harness",
+    "product"
+  ],
+  "acceptance": [
+    "Dos capacidades get_business_context y execute_query en MCP y GET /v1/context y POST /v1/query equivalentes. Esquemas cerrados, readOnly, resultado estructurado. API común sin IA ni reportes fijos.",
+    "Solo entorno testing con opt-in explícito y OAuth verificado. Preservar piloto, sin nuevas operaciones accesibles en staging o producción. Reutilizar identidad, tenant, fuente, versión, guard y límites. No aceptar overrides.",
+    "Auditoría privada sin literales, texto SQL, usuarios personales, secretos ni resultados. Identificadores opacos, cuota compartida por principal y fuente, rechazo ante fallo de control. Errores tipados sin detalles internos. Límites y advertencias explícitos.",
+    "Pruebas unitarias y funcionales con cliente OAuth PKCE, negativos y regresiones. E2E en MariaDB CI aislada con dos tenants y datos sintéticos desde cada transporte, comparación de resultados y rechazos, verificación de auditoría y cuotas.",
+    "Relevo service/docs/handoffs/OBI-060.md, scope y verify en HEAD exacto, PHP lint, Pint y Composer. CI harness, producto e integración en PR y main. Revisión lógica ARCH, sin despliegue. Preparar OBI-070 funcional y conservar bloqueo OBI-075."
+  ]
+}
