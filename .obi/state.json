@@ -6,7 +6,7 @@
   "phase": "INTEGRATION",
   "status": "BLOCKED",
   "next_actor": "OWNER",
-  "next_action": "OBI-070 · Compartir una captura de la lista de herramientas de OBI Intelligence en ChatGPT Primary, ocultando identificadores, para distinguir disponibilidad y habilitación.",
+  "next_action": "OBI-070 · Iniciar sesión con la cuenta ChatGPT Pro existente en el navegador de trabajo para revisar la publicación de la aplicación y probar Primary.",
   "active_task": null,
   "completed": [
     "OBI-000",
@@ -306,7 +306,7 @@
     },
     "OBI-070": {
       "status": "DEPLOYED_CLIENT_PENDING",
-      "pending": "ChatGPT Primary anuncia solo demo_snapshot. Prueba directa de negocio pendiente. No inferir caché ni caducidad.",
+      "pending": "La ficha de ChatGPT y el agente ofrecen únicamente demo_snapshot. Falta acceso a la configuración de publicación y la prueba directa de ambas herramientas con Primary.",
       "handoff": "service/docs/handoffs/OBI-070.md",
       "revision_1": {
         "dispatch_pr": 11,
@@ -621,7 +621,20 @@
         ],
         "active_tree": "ef51009faedb6346df0f8d41b97930df61a74238",
         "handoff_update_pr": 28,
-        "diagnosis": "Discrepancia entre catálogos. Cliente OAuth temporal revocado y demo desactivada. La causa en Primary sigue sin confirmar. Sin repetir refresh, crear usuarios ni modificar callback."
+        "diagnosis": "Discrepancia entre catálogos. Cliente OAuth temporal revocado y demo desactivada. La causa en Primary sigue sin confirmar. Sin repetir refresh, crear usuarios ni modificar callback.",
+        "owner_observation": {
+          "capture_sha256": "3f6fff2d2e33846816909570ffbf8dae2403615fbe537c40bc5fb49e06c4561a",
+          "read_count": 1,
+          "tools": [
+            "demo_snapshot"
+          ],
+          "connection": "Primary",
+          "scope_recorded": "mcp:use",
+          "publication_state": "UNKNOWN",
+          "prior_update_reported": true,
+          "browser": "SIGN_IN_REQUIRED",
+          "result": "PENDING"
+        }
       }
     },
     "OBI-075": {
