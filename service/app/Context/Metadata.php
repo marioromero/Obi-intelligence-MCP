@@ -2,6 +2,8 @@
 
 namespace App\Context;
 
+use App\Pilot\PilotMode;
+use App\Pilot\Retail;
 use DateTimeZone;
 use InvalidArgumentException;
 use stdClass;
@@ -74,7 +76,8 @@ final class Metadata
         $members = static fn (string $s) => substr_count(preg_replace('/"(?:[^"\\\\]++|\\\\.)*+"/s', '', $s), ':');
         self::check($members($json) === $members(json_encode($doc, JSON_THROW_ON_ERROR)));
         self::fields($doc, 'schema language dialect currency timezone tables relationships metrics states dates include exclude limitations unverified');
-        self::check($doc->schema === 1 && $doc->dialect === 'mariadb'
+        self::check($doc->schema === 1 && ($doc->dialect === 'mariadb'
+            || ($doc->dialect === 'sqlite' && PilotMode::memory() && $json === Retail::memoryDocument()))
             && preg_match('/\A[a-z]{2}(?:-[A-Z]{2})?\z/', $doc->language)
             && preg_match('/\A[A-Z]{3}\z/', $doc->currency)
             && in_array($doc->timezone, DateTimeZone::listIdentifiers(), true));

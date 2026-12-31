@@ -24,6 +24,16 @@ final class Retail
         return file_get_contents(__DIR__.'/../../resources/pilot/retail.json');
     }
 
+    public static function memoryDocument(): string
+    {
+        $doc = json_decode(self::document(), true, 16, JSON_THROW_ON_ERROR);
+        $doc['dialect'] = 'sqlite';
+        $doc['tables'][1]['columns'][3]['type'] = 'integer';
+        $doc['limitations'][] = 'SQLite en memoria. Solo un JOIN, SUM y COUNT con columnas calificadas. No usar funciones de fecha, cálculos ni HAVING. Usar period_code para agrupar por mes.';
+
+        return json_encode($doc, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+    }
+
     public static function rows(string $shop): array
     {
         $months = match ($shop) {
