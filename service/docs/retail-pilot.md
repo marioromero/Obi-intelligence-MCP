@@ -24,7 +24,7 @@ Dos bases MariaDB con dos lectores independientes son una alternativa para el fu
 
 ## Controles del operador antes de publicar
 
-La autorización histórica no cubre este SHA ni este entorno. No desplegar sin autorización exacta. No utilizar APP_ENV=testing en web.
+El propietario autorizó el piloto temporal retail-memory-v1 en cPanel compartido para c443d81b1b40348b82b041f5ba51b4d57cb72aec. Mantener cerrado el ingreso externo hasta completar los controles privados. La aprobación no acredita acceso operativo ni aislamiento. No utilizar APP_ENV=testing en web.
 
 1. Confirmar PHP web compatible, extensiones, 64 bits y SQLite3 con setAuthorizer. Ejecutar validación de plataforma sobre el lock y copia privada sin dependencias de desarrollo. Comprobar estado de salud y rechazo anónimo del demo antes y después. No alterar su raíz, configuración, identidad, DNS ni cliente OAuth.
 2. Exigir evidencia del aislamiento del proceso web en el alojamiento. Usar un usuario de ejecución separado o confinamiento equivalente impuesto por el proveedor. Verificar con archivos señuelo inocuos fuera de las raíces públicas que el proceso del piloto no puede leer ni escribir en los espacios protegidos y viceversa. Verificar que no hereda secretos, sesiones, conexiones ni permisos de otros sitios. No inspeccionar contenidos empresariales. Un subdominio, un directorio 0700 bajo el mismo usuario o la ejecución CLI no demuestran esta separación. Detener ante duda y evaluar opciones existentes sin costo.
