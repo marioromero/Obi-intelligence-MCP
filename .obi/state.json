@@ -4,9 +4,9 @@
   "repository": "marioromero/Obi-intelligence-MCP",
   "default_branch": "main",
   "phase": "INTEGRATION",
-  "status": "WAITING_OWNER",
+  "status": "BLOCKED",
   "next_actor": "OWNER",
-  "next_action": "Autorizar la publicación HTTPS temporal del piloto sintético f0acc2c9ca0e06aaad5b5407d6825f4849ccb3fc en staging aislado según service/docs/retail-pilot.md para validar ChatGPT Pro. No usar infraestructura empresarial.",
+  "next_action": "Conectar un entorno de ejecución con acceso operativo al staging sintético aislado. Autorización ya registrada para el SHA de OBI-070. ARCH verificará preflight antes de publicar.",
   "active_task": null,
   "completed": [
     "OBI-000",
@@ -303,7 +303,7 @@
       "handoff": "service/docs/handoffs/OBI-060.md"
     },
     "OBI-070": {
-      "status": "CODE_INTEGRATED_CLIENT_VALIDATION_PENDING",
+      "status": "AUTHORIZED_PENDING_STAGING_ACCESS",
       "dispatch_pr": 11,
       "dispatch": "e728523dcc4140b09998bd59234b15ecd1a927d2",
       "pr": 12,
@@ -356,9 +356,11 @@
       "release": {
         "sha": "f0acc2c9ca0e06aaad5b5407d6825f4849ccb3fc",
         "environment": "staging aislado y efímero retail-v1",
-        "authorized": false,
+        "authorized": true,
         "deployed": false,
-        "runbook": "service/docs/retail-pilot.md"
+        "runbook": "service/docs/retail-pilot.md",
+        "authorization": "OWNER delegó y ARCH autorizó el 2026-12-31 solo este SHA para publicación HTTPS temporal en staging sintético retail-v1, con preflight y retirada obligatorios. Sin cambios del demo, CRM, producción ni gasto autorizado.",
+        "operational_access": "PENDING"
       },
       "pending": "Preflight operativo, validación directa de consultas libres, gráfico, supuestos y respuestas ante errores. Claude y Gemini diferidos. OBI-075 requiere OBI-070 completo y sigue bloqueando onboarding.",
       "handoff": "service/docs/handoffs/OBI-070.md"
