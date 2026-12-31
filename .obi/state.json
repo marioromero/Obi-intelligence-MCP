@@ -3,15 +3,16 @@
   "harness_version": "1.0.0",
   "repository": "marioromero/Obi-intelligence-MCP",
   "default_branch": "main",
-  "phase": "SETUP",
-  "status": "WAITING_OWNER",
-  "next_actor": "OWNER",
-  "next_action": "OWNER: re-detect OAuth in the exact ChatGPT Pro 100 form; verify unchanged callback, static client ID, no secret, auth none, scope mcp:use, PKCE S256, metadata endpoints. Create plugin and authenticate with synthetic user privately, invoke demo_snapshot. No real data. ARCH verifies sanitized results; OBI-020 pending.",
+  "phase": "BACKEND",
+  "status": "READY",
+  "next_actor": "ARCH",
+  "next_action": "Dispatch OBI-030: private multi-tenant identity/source registry, authorization and safe configuration; synthetic only.",
   "active_task": null,
   "completed": [
     "OBI-000",
     "OBI-010",
-    "OBI-015"
+    "OBI-015",
+    "OBI-020"
   ],
   "runtime": {
     "php": "8.3.38 (CLI, evidencia OWNER)",
@@ -25,10 +26,10 @@
   },
   "development_root": "~/projects/obi-intelligence-mcp",
   "compatibility": {
-    "chatgpt_pro_100_direct": "OWNER_CONFIRMED_STATIC_PUBLIC_CLIENT_NONE_PKCE_UI_NOT_CONNECTED",
+    "chatgpt_pro_100_direct": "OWNER_REPORTED_OAUTH_AUTHENTICATION_AND_REAL_DEMO_TOOL_INVOCATION_PASS",
     "chatgpt_pro_100_sites_bridge": "DOCUMENTED_ANY_PLAN_NOT_TESTED",
     "chatgpt_business": "DOCUMENTED_NOT_TESTED",
-    "claude_free_pro": "DOCUMENTED_NOT_TESTED",
+    "claude_free_pro": "DOCUMENTED_NOT_TESTED_DEFERRED_UNTIL_ACCOUNT_AVAILABLE",
     "gemini_chile": "DEFERRED"
   },
   "evidence": {
@@ -54,7 +55,8 @@
         "product": 52666203918
       },
       "local": "OC: 16 tests/115 assertions, gates, composer validate/platform/audit PASS.",
-      "arch": "Reviewed PR initial and correction 80d55a5; render guard fixed, front-controller regression uses synthetic stub (not actual PHP web), token removed from argv, staging preflight and preserving cPanel. No real deployment, OAuth or client proof."
+      "arch": "Reviewed PR initial and correction 80d55a5; render guard fixed, front-controller regression uses synthetic stub (not actual PHP web), token removed from argv, staging preflight and preserving cPanel. No real deployment, OAuth or client proof.",
+      "client_acceptance": "ARCH checked OWNER-provided JSON and report against approved fixture, OAuth discovery 200 and protected MCP 401 reported; synthetic direct Pro 100 path demonstrated by OWNER, not independently traced. Claude test deferred until an account is available under ACCEPTANCE #3; bridge fallback not needed for this account. No production authorization. Refresh/account compatibility and RFC issuer/audience full conformance remain release checks; no real data."
     },
     "OBI-015-review1": {
       "candidate": "5cc70a4391fc25b450d20b693484f4d7559c3eae",
@@ -84,10 +86,10 @@
     "hostname": "obi-mcp.trarocrm.cl",
     "document_root": "~/obi-mcp.trarocrm.cl",
     "tls": "OWNER_VERIFIED_CURL_0",
-    "status": "OAUTH_SYNTHETIC_PUBLIC_DISCOVERY_VERIFIED_OWNER",
+    "status": "OAUTH_SYNTHETIC_CHATGPT_PRO_100_OWNER_REPORTED_PASS",
     "private_app_root": "~/apps/obi-mcp",
     "http_probe": 200,
-    "note": "curl HTTPS sin -k: HTTP 200, TLS 0; no acredita PHP web, routing, auth, OAuth ni endpoint MCP publicado.",
+    "note": "OWNER reported successful HTTPS health and discovery, MCP unauthenticated 401, and authenticated synthetic tool invocation through the target Pro 100 account. PHP web version and refresh lifecycle not independently checked.",
     "external_probe": {
       "health": "{\"status\":\"ok\"}",
       "unauth_demo": "AUTH_REQUIRED",
@@ -139,6 +141,28 @@
       },
       "unauth_mcp_get": 401,
       "provisioning": "OWNER reports private control migrations, static client, synthetic user and configuration cache succeeded; staging active. Callback/client ID not recorded in Git."
+    },
+    "chatgpt_oauth_client_test": {
+      "date": "2026-12-31",
+      "source": "OWNER confirms exact target Pro 100 account authenticated and pasted assistant-reported tool output; not independently observed server invocation trace.",
+      "tool": "demo_snapshot",
+      "result": {
+        "demo": true,
+        "message": "OBI synthetic demo fixture",
+        "items": [
+          {
+            "id": 1,
+            "name": "alpha"
+          },
+          {
+            "id": 2,
+            "name": "beta"
+          }
+        ],
+        "item_count": 2
+      },
+      "matches_approved_fixture": true,
+      "limitations": "No business DB access; no live refresh/revocation evidence, account-specific not a platform-wide guarantee, Claude not tested (acceptance when account available)."
     }
   }
 }
