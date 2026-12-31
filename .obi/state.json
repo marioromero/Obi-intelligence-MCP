@@ -6,7 +6,7 @@
   "phase": "INTEGRATION",
   "status": "BLOCKED",
   "next_actor": "OWNER",
-  "next_action": "OBI-070 · Iniciar sesión con la cuenta ChatGPT Pro existente en el navegador de trabajo para revisar la publicación de la aplicación y probar Primary.",
+  "next_action": "OBI-070 · Ejecutar la pregunta de ventas sintéticas desde Pruébalo en el chat en la sesión Pro existente y compartir la respuesta.",
   "active_task": null,
   "completed": [
     "OBI-000",
@@ -306,7 +306,7 @@
     },
     "OBI-070": {
       "status": "DEPLOYED_CLIENT_PENDING",
-      "pending": "La ficha de ChatGPT y el agente ofrecen únicamente demo_snapshot. Falta acceso a la configuración de publicación y la prueba directa de ambas herramientas con Primary.",
+      "pending": "Actualización de herramientas comunicada por OWNER. Esta conversación sigue mostrando sólo demo_snapshot. Falta verificar el catálogo y la ejecución en el chat que abre la ficha.",
       "handoff": "service/docs/handoffs/OBI-070.md",
       "revision_1": {
         "dispatch_pr": 11,
@@ -634,6 +634,18 @@
           "prior_update_reported": true,
           "browser": "SIGN_IN_REQUIRED",
           "result": "PENDING"
+        },
+        "after_owner_refresh": {
+          "evidence_pr": 30,
+          "plugin_version": "1.0.0",
+          "manifest_matches_connected_app": true,
+          "endpoint_matches": true,
+          "connection": "Primary",
+          "refresh": "OWNER_REPORTED",
+          "current_thread_tools": [
+            "demo_snapshot"
+          ],
+          "fresh_pro_chat": "PENDING"
         }
       }
     },
