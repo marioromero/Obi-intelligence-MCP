@@ -1,0 +1,131 @@
+<?php
+
+namespace App\Query;
+
+use App\Context\BusinessContext;
+use App\Support\ControlDatabase;
+use App\Support\OAuthMode;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use PDO;
+use PDOException;
+use PDOStatement;
+use RuntimeException;
+use Throwable;
+
+final class MariaReader implements ReadAdapter
+{
+    public function __construct(private BusinessContext $context, private MariaSession $session) {}
+
+    public function query(Request $request, string $sourceId, string $version, #[\SensitiveParameter] string $sql): array
+    {
+        $error = 'SOURCE_UNAVAILABLE';
+        try {
+            [$profile,$tables] = $this->authorize($request, $sourceId, $version);
+            [$text,$args] = SelectGuard::compile($sql, $tables);
+
+            return $this->session->run($profile, function (PDO $pdo) use ($profile, $tables, $text, $args, $request, $sourceId, $version) {
+                $live = Structure::inspect($pdo, $profile);
+                foreach ($tables as $i => $table) {
+                    if ($table->kind !== 'table' || $live[$i]['name'] !== $table->name) {
+                        throw new RuntimeException('CONTEXT_STALE');
+                    }
+                    foreach ($table->columns as $j => $column) {
+                        $field = $live[$i]['columns'][$j];
+                        if ($column->type !== $field['type'] || $column->nullable !== $field['nullable']) {
+                            throw new RuntimeException('CONTEXT_STALE');
+                        }
+                    }
+                }
+                $stmt = $pdo->prepare($text.' LIMIT '.($profile->limits['rows'] + 1));
+                [$current] = $this->authorize($request, $sourceId, $version);
+                if ($current->binding !== $profile->binding) {
+                    throw new RuntimeException('CONTEXT_STALE');
+                }
+                $current->verifyCredential();
+                $start = hrtime(true);
+                try {
+                    $stmt->execute($args);
+
+                    return $this->result($stmt, $profile->limits, $start);
+                } finally {
+                    $stmt->closeCursor();
+                }
+            });
+        } catch (AuthorizationException) {
+            $error = 'FORBIDDEN';
+        } catch (PDOException $e) {
+            if (in_array($e->errorInfo[1] ?? 0, [1969, 2013], true)) {
+                $error = 'TIMEOUT';
+            }
+        } catch (Throwable $e) {
+            if (in_array($e->getMessage(), ['SQL_DENIED', 'CONTEXT_STALE', 'RESULT_LIMIT', 'TIMEOUT', 'FORBIDDEN'], true)) {
+                $error = $e->getMessage();
+            }
+        }
+        throw new RuntimeException($error);
+    }
+
+    private function authorize(Request $request, string $id, string $version): array
+    {
+        if (! OAuthMode::enabled()) {
+            throw new AuthorizationException;
+        }
+
+        return DB::connection(ControlDatabase::CONNECTION)->transaction(function () use ($request, $id, $version) {
+            $context = $this->context->read($request, $id, version: $version);
+            $profile = ReaderProfile::resolve($id);
+            $columns = [];
+            foreach ($context['tables'] as $table) {
+                $columns[$table->name] = array_column($table->columns, 'name');
+            }
+            if ($profile->columns !== $columns) {
+                throw new RuntimeException('CONTEXT_STALE');
+            }
+
+            return [$profile, $context['tables']];
+        });
+    }
+
+    private function result(PDOStatement $stmt, array $limits, int $start): array
+    {
+        $columns = [];
+        for ($i = 0; $i < $stmt->columnCount(); $i++) {
+            $meta = $stmt->getColumnMeta($i);
+            $columns[] = ['name' => $meta['name'], 'type' => $meta['native_type']];
+        }
+        $result = ['columns' => $columns, 'rows' => [], 'row_count' => 0, 'truncated' => false, 'duration_ms' => 0, 'bytes' => 0];
+        $size = 0;
+        while (($row = $stmt->fetch(PDO::FETCH_NUM)) !== false) {
+            if (hrtime(true) - $start > $limits['seconds'] * 1e9) {
+                throw new RuntimeException('TIMEOUT');
+            }
+            $size += strlen(json_encode($row, JSON_THROW_ON_ERROR)) + 1;
+            if ($size > $limits['bytes'] || count($result['rows']) >= $limits['rows']) {
+                $result['truncated'] = true;
+                break;
+            }
+            $result['rows'][] = $row;
+        }
+        $result['duration_ms'] = (int) ((hrtime(true) - $start) / 1000000);
+        do {
+            $result['row_count'] = count($result['rows']);
+            do {
+                $before = $result['bytes'];
+                $result['bytes'] = strlen(json_encode($result, JSON_THROW_ON_ERROR));
+            } while ($before !== $result['bytes']);
+            if (hrtime(true) - $start > $limits['seconds'] * 1e9) {
+                throw new RuntimeException('TIMEOUT');
+            }
+            if ($result['bytes'] <= $limits['bytes']) {
+                return $result;
+            }
+            if (! $result['rows']) {
+                throw new RuntimeException('RESULT_LIMIT');
+            }
+            array_pop($result['rows']);
+            $result['truncated'] = true;
+        } while (true);
+    }
+}

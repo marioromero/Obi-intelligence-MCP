@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Context\BusinessContext;
 use App\Context\Metadata;
 use App\Context\Section;
+use App\Query\MariaReader;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Connection;
 use Illuminate\Database\QueryException;
@@ -375,5 +376,28 @@ final class ContextTest extends OAuthTestCase
         $doc['tables'][] = $view;
         $this->expectException(\InvalidArgumentException::class);
         Metadata::parse(json_encode($doc), [...$allowed, '_Last']);
+    }
+
+    public function test_reader_rejects_before_network_and_binds_private_profile(): void
+    {
+        $a = $this->company()['source'];
+        $b = $this->company('other@example.test')['source'];
+        $req = $this->requestFor($this->createStaticClient());
+        $reader = app(MariaReader::class);
+        $sql = 'SELECT jobs.id FROM jobs';
+        $version = $this->publish($a);
+        $this->reject(fn () => $reader->query($req, $b, $version, $sql), 'FORBIDDEN');
+        $this->reject(fn () => $reader->query($req, $a, $version, $sql), 'SOURCE_UNAVAILABLE');
+        config(['registry.endpoints.fixture' => ['mode' => 'socket', 'path' => '/fake/reader.sock'],
+            "readers.profiles.$a" => ['schema' => 'obi_one', 'user' => 'obi_reader', 'credential_ref' => 'private_marker',
+                'digest' => hash('sha256', random_bytes(32)), 'columns' => ['jobs' => ['id', 'state', 'closed_on'], 'parts' => ['id', 'job_id', 'cost']]]]);
+        $this->reject(fn () => $reader->query($req, $a, $version, $sql));
+        $v = $this->publish($a);
+        $this->reject(fn () => $reader->query($req, $a, $v, 'SELECT jobs.hidden FROM jobs'), 'SQL_DENIED');
+        $this->reject(fn () => $reader->query($req, $a, $v, $sql), 'SOURCE_UNAVAILABLE');
+        config(["readers.profiles.$a.digest" => hash('sha256', random_bytes(32))]);
+        $this->reject(fn () => $reader->query($req, $a, $v, $sql));
+        $this->action('revoke', $v);
+        $this->reject(fn () => $reader->query($req,$a,$v,$sql));
     }
 }

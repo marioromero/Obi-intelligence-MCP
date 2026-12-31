@@ -24,7 +24,13 @@ final class Catalog
 
     public static function binding(stdClass $source): string
     {
-        return hash('sha256', json_encode([$source, config('registry.endpoints')[$source->endpoint_ref]], JSON_THROW_ON_ERROR));
+        $binding = [$source, config('registry.endpoints')[$source->endpoint_ref]];
+        $profile = config('readers.profiles')[$source->id] ?? null;
+        if ($profile !== null) {
+            $binding[] = $profile;
+        }
+
+        return hash('sha256', json_encode($binding, JSON_THROW_ON_ERROR));
     }
 
     public function manage(string $action, string $id, ?string $file = null): string
