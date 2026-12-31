@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BusinessController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\HealthController;
 use App\Http\Middleware\AuthenticateStaging;
@@ -14,3 +15,6 @@ Route::get('/v1/demo', DemoController::class)->middleware(AuthenticateStaging::c
 Route::post('/oauth/token', [AccessTokenController::class, 'issueToken'])
     ->middleware([EnsureOAuthEnabled::class, ValidateOAuthResource::class, 'throttle:30,1'])
     ->name('passport.token');
+
+Route::get('/v1/context', BusinessController::class);
+Route::post('/v1/query', BusinessController::class);

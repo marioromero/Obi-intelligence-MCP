@@ -18,6 +18,11 @@ final class SourceAccess
     /** @return list<array{id:string,code:string,dialect:string}> */
     public function visible(Request $request, ?string $sourceId = null): array
     {
+        return $this->scope($request, $sourceId)['sources'];
+    }
+
+    public function scope(Request $request, ?string $sourceId = null): array
+    {
         try {
             $user = $this->auth->verifyOAuth($request);
             if ($user instanceof PilotUser) {
@@ -61,7 +66,7 @@ final class SourceAccess
                 throw new AuthorizationException;
             }
 
-            return $visible;
+            return ['principal_id' => $principal->id, 'tenant_id' => $link->tenant_id, 'sources' => $visible];
         });
     }
 }
