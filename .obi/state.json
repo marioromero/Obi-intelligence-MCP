@@ -4,10 +4,10 @@
   "repository": "marioromero/Obi-intelligence-MCP",
   "default_branch": "main",
   "phase": "INTEGRATION",
-  "status": "ACTIVE",
-  "next_actor": "OC",
-  "next_action": "Demostrar ventas sintéticas MCP y REST, aislar piloto OAuth y preparar validación directa ChatGPT Pro sin deploy.",
-  "active_task": "OBI-070",
+  "status": "WAITING_OWNER",
+  "next_actor": "OWNER",
+  "next_action": "Autorizar la publicación HTTPS temporal del piloto sintético f0acc2c9ca0e06aaad5b5407d6825f4849ccb3fc en staging aislado según service/docs/retail-pilot.md para validar ChatGPT Pro. No usar infraestructura empresarial.",
+  "active_task": null,
   "completed": [
     "OBI-000",
     "OBI-010",
@@ -194,7 +194,7 @@
     }
   },
   "execution": {
-    "actor": "OC",
+    "actor": "ARCH",
     "preferred_executor": "GPT Pro in authorized development account/workspace; OpenCode optional",
     "handoff_path": "service/docs/handoffs/<ID>.md",
     "handoff_chat": "single line ENTREGADO or BLOQUEADO",
@@ -301,6 +301,67 @@
       "review": "ARCH, mismo ejecutor en revisión separada. Diff de 14 archivos bajo service/, sin cambios de CI. Autorización y límites revalidados, entradas cerradas, auditoría previa y descarte si falla el cierre. Árbol y ascendencia comprobados. CI PHP 8.3.38 y MariaDB 11.8 con dos empresas sintéticas. Aceptado para laboratorio. Sin cliente IA externo, datos reales ni despliegue.",
       "tracking": "Despacho a integración de producto 5 min 13 s según commits Git. Un candidato de producto publicado. Tiempo activo OWNER sin medir.",
       "handoff": "service/docs/handoffs/OBI-060.md"
+    },
+    "OBI-070": {
+      "status": "CODE_INTEGRATED_CLIENT_VALIDATION_PENDING",
+      "dispatch_pr": 11,
+      "dispatch": "e728523dcc4140b09998bd59234b15ecd1a927d2",
+      "pr": 12,
+      "candidate": "6efe4fb37301a02dd0a288681e400a495dbacd7f",
+      "merge": "f0acc2c9ca0e06aaad5b5407d6825f4849ccb3fc",
+      "tree_verified": true,
+      "checks": [
+        [
+          "verify",
+          "success",
+          53015021633,
+          164153961734
+        ],
+        [
+          "MariaDB 11.8 synthetic integration",
+          "success",
+          53015021587,
+          164153961493
+        ],
+        [
+          "service",
+          "success",
+          53015021587,
+          164153961862
+        ]
+      ],
+      "main_checks": [
+        [
+          "verify",
+          "success",
+          53015174920,
+          164154467032
+        ],
+        [
+          "MariaDB 11.8 synthetic integration",
+          "success",
+          53015174926,
+          164154467282
+        ],
+        [
+          "service",
+          "success",
+          53015174926,
+          164154467783
+        ]
+      ],
+      "local": "PHP 8.4.27, scope y verify PASS antes de publicación en HEAD exacto. 58 pruebas con 2297 aserciones. Lint, Pint, Composer validate --strict, plataforma y audit --locked PASS.",
+      "review": "ARCH, mismo ejecutor en fase separada. Diff de 20 archivos bajo service/, sin cambios de CI. Fuente vinculada a identidad, perfil y catálogo fijos, validación de datos en snapshot repetible, denegaciones y auditoría. Árbol y ascendencia verificados. PHP 8.3.38, 5 pruebas harness, 58 de producto y 2 de integración con 495 aserciones en MariaDB 11.8. Sin correcciones de CI.",
+      "tracking": "Despacho a merge de producto 6 min 24 s por commits Git. Tiempo activo OWNER sin medir.",
+      "release": {
+        "sha": "f0acc2c9ca0e06aaad5b5407d6825f4849ccb3fc",
+        "environment": "staging aislado y efímero retail-v1",
+        "authorized": false,
+        "deployed": false,
+        "runbook": "service/docs/retail-pilot.md"
+      },
+      "pending": "Preflight operativo, validación directa de consultas libres, gráfico, supuestos y respuestas ante errores. Claude y Gemini diferidos. OBI-075 requiere OBI-070 completo y sigue bloqueando onboarding.",
+      "handoff": "service/docs/handoffs/OBI-070.md"
     }
   }
 }
