@@ -4,15 +4,16 @@
   "repository": "marioromero/Obi-intelligence-MCP",
   "default_branch": "main",
   "phase": "BACKEND",
-  "status": "ACTIVE",
-  "next_actor": "OC",
-  "next_action": "Implementar OBI-030 desde despacho exacto en rama obi/OBI-030; preservar OAuth staging sintético, no deploy ni BD empresarial. Entregar PR y SHA con gates/CI.",
-  "active_task": "OBI-030",
+  "status": "READY",
+  "next_actor": "ARCH",
+  "next_action": "Dispatch OBI-040: private versioned business context and metadata import; fixtures only. GPT Pro or another authorized implementation agent acts as OC.",
+  "active_task": null,
   "completed": [
     "OBI-000",
     "OBI-010",
     "OBI-015",
-    "OBI-020"
+    "OBI-020",
+    "OBI-030"
   ],
   "runtime": {
     "php": "8.3.38 (CLI, evidencia OWNER)",
@@ -80,6 +81,18 @@
       },
       "local": "OC reports gates PASS, 40 tests/829 assertions, composer validate/platform/audit and pint PASS",
       "arch": "Reconciled dispatch, independently examined corrections: no bearer downgrade, control migration failure propagation, canonical paths, static client metadata/auth, verified exact CI. Synthetic pilot only; Passport JWT aud client ID and no issuer claim/full RFC8707, DCR/CIMD not available, actual client compatibility untested."
+    },
+    "OBI-030": {
+      "candidate": "3429d587640d0a5e6b1f91eb52596afd36df863f",
+      "pr": 4,
+      "merged": "44ae8335fad61698c31078c28d4360ab36699df3",
+      "tree_verified": true,
+      "ci": {
+        "harness": 53000454610,
+        "product": 53000454521
+      },
+      "local": "GPT Pro executor reports scope/verify PASS, 42 tests/1110 assertions, Composer checks and Pint PASS, isolated checkout; OWNER-reported old cPanel checkout clean.",
+      "arch": "Reviewed exact 8-file diff, ancestry and same tree after merge. Independently checked GitHub CI logs PHP 8.3.38, 42 tests/1110 assertions, 5 harness tests, no locked dependency audit advisories. Verified synthetic OAuth principal and source isolation, explicit selection, revocation and private CLI configuration. No deployment or business DB. Registry is references/shape only, real creds/grants/network/TLS and OAuth issuer/audience/refresh checks still pending; future catalog and SQL guards must reauthorize current source/policy."
     }
   },
   "staging": {
@@ -164,5 +177,12 @@
       "matches_approved_fixture": true,
       "limitations": "No business DB access; no live refresh/revocation evidence, account-specific not a platform-wide guarantee, Claude not tested (acceptance when account available)."
     }
+  },
+  "execution": {
+    "actor": "OC",
+    "preferred_executor": "GPT Pro in authorized development account/workspace; OpenCode optional",
+    "handoff_path": "service/docs/handoffs/<ID>.md",
+    "handoff_chat": "single line ENTREGADO or BLOQUEADO",
+    "deploy": "Explicit OWNER authorization and ARCH approved exact SHA plus rollback only; no deploy by routine OK."
   }
 }
