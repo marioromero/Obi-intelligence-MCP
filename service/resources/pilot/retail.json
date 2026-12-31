@@ -1,0 +1,23 @@
+{
+ "schema":1,"language":"es","dialect":"mariadb","currency":"CLP","timezone":"America/Santiago",
+ "tables":[
+  {"name":"receipts","kind":"table","label":"Documentos ficticios de librería","definition":"Un documento por venta. Enero a marzo de 2026 completos.","key":["id"],"columns":[
+   {"name":"id","type":"integer","nullable":false,"label":"Número del documento"},
+   {"name":"period_code","type":"string","nullable":false,"label":"Mes de emisión en formato AAAA-MM"},
+   {"name":"state","type":"string","nullable":false,"label":"Estado del documento"},
+   {"name":"paid_on","type":"date","nullable":true,"label":"Día del pago registrado"}]},
+  {"name":"items","kind":"table","label":"Detalle","definition":"Una línea por artículo vendido. Un documento puede contener varias líneas.","key":["id"],"columns":[
+   {"name":"id","type":"integer","nullable":false,"label":"Número de línea único"},
+   {"name":"receipt_id","type":"integer","nullable":false,"label":"Documento asociado"},
+   {"name":"category","type":"string","nullable":false,"label":"Familia comercial"},
+   {"name":"net_clp","type":"decimal","nullable":false,"label":"Importe neto de la línea en pesos enteros sin IVA"}]}
+ ],
+ "relationships":[{"from":["items.receipt_id"],"to":["receipts.id"],"cardinality":"many-to-one"}],
+ "metrics":[{"name":"ventas_netas","definition":"Ventas netas emitidas en CLP","formula":"Sumar net_clp solo para documentos con estado emitido por mes de emisión. El pago no determina la venta.","columns":["items.net_clp","receipts.state","receipts.period_code"]}],
+ "states":[{"column":"receipts.state","code":"emitido","definition":"Venta válida"},{"column":"receipts.state","code":"anulado","definition":"Documento anulado"},{"column":"receipts.state","code":"borrador","definition":"Documento sin emitir"}],
+ "dates":[{"column":"receipts.paid_on","definition":"Fecha local. Nulo significa que no consta fecha de pago, sin inferir morosidad."}],
+ "include":["Solo emitido para ventas netas"],
+ "exclude":["Anulados y borradores de las ventas netas"],
+ "limitations":["No se registran costos ni márgenes. Contar documentos sin unir líneas para evitar duplicados.","Solo datos ficticios observados hasta marzo de 2026. Separar supuestos de proyecciones."],
+ "unverified":["Utilidad","Ventas futuras"]
+}

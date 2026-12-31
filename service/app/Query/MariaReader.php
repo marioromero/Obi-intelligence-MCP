@@ -3,6 +3,7 @@
 namespace App\Query;
 
 use App\Context\BusinessContext;
+use App\Pilot\Retail;
 use App\Support\ControlDatabase;
 use App\Support\OAuthMode;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -37,6 +38,9 @@ final class MariaReader implements ReadAdapter
                             throw new RuntimeException('CONTEXT_STALE');
                         }
                     }
+                }
+                if (app()->environment('staging')) {
+                    Retail::verify($pdo, $profile->schema);
                 }
                 $stmt = $pdo->prepare($text.' LIMIT '.($profile->limits['rows'] + 1));
                 [$current] = $this->authorize($request, $sourceId, $version);

@@ -7,6 +7,7 @@ use App\Context\Metadata;
 use App\Context\Section;
 use App\Http\Middleware\AuthenticateMcp;
 use App\Models\PilotUser;
+use App\Pilot\PilotMode;
 use App\Query\ReadAdapter;
 use App\Query\SelectGuard;
 use App\Registry\SourceAccess;
@@ -29,7 +30,8 @@ final class BusinessService
 
     public static function enabled(): bool
     {
-        return app()->environment('testing') && config('obi.business_enabled') === true && OAuthMode::enabled();
+        return PilotMode::enabled()
+            || (app()->environment('testing') && config('obi.business_enabled') === true && OAuthMode::enabled());
     }
 
     /** @return array{int,array} */

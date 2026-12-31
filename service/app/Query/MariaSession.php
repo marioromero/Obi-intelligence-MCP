@@ -22,6 +22,7 @@ final class MariaSession
             $seconds = (int) $profile->limits['seconds'];
             $pdo->exec("SET SESSION sql_mode='".self::MODE."', time_zone='+00:00', max_statement_time=$seconds, sql_quote_show_create=1");
             $this->verify($pdo, $profile);
+            $pdo->exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
             $pdo->exec('START TRANSACTION READ ONLY');
             try {
                 return $operation($pdo);

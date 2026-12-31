@@ -4,6 +4,7 @@ namespace App\Query;
 
 use App\Context\Catalog;
 use App\Context\PrivateImport;
+use App\Pilot\PilotMode;
 use App\Support\ControlDatabase;
 use Illuminate\Support\Facades\DB;
 use PDO;
@@ -11,7 +12,7 @@ use RuntimeException;
 
 final readonly class ReaderProfile
 {
-    private function __construct(public string $schema, public string $user, public array $columns, public string $socket, private string $reference, private string $digest, public string $binding, public array $limits) {}
+    private function __construct(private string $sourceId, public string $schema, public string $user, public array $columns, public string $socket, private string $reference, private string $digest, public string $binding, public array $limits) {}
 
     public static function resolve(string $id): self
     {
@@ -48,7 +49,7 @@ final readonly class ReaderProfile
             }
         }
 
-        return new self($profile['schema'], $profile['user'], $profile['columns'], $endpoint['path'], $source->credential_ref, $profile['digest'], Catalog::binding($source), $source->policy);
+        return new self($id, $profile['schema'], $profile['user'], $profile['columns'], $endpoint['path'], $source->credential_ref, $profile['digest'], Catalog::binding($source), $source->policy);
     }
 
     public function verifyCredential(): void
@@ -73,9 +74,12 @@ final readonly class ReaderProfile
 
     public function connect(): PDO
     {
-        // Only the disposable, single-host test topology has a verified privilege baseline.
-        if (! app()->runningUnitTests() || getenv('OBI_TEST_SOCKET') !== $this->socket
-            || realpath($this->socket) !== $this->socket || filetype($this->socket) !== 'socket'
+        if (app()->environment('staging')) {
+            PilotMode::assertReader($this->sourceId, $this->schema, $this->user, $this->reference, $this->columns, $this->limits, $this->socket);
+        } elseif (! app()->runningUnitTests() || getenv('OBI_TEST_SOCKET') !== $this->socket) {
+            throw new RuntimeException;
+        }
+        if (realpath($this->socket) !== $this->socket || filetype($this->socket) !== 'socket'
             || (fileperms(dirname($this->socket)) & 0077) !== 0) {
             throw new RuntimeException;
         }

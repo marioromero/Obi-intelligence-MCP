@@ -4,6 +4,8 @@ namespace App\Registry;
 
 use App\Http\Middleware\AuthenticateMcp;
 use App\Models\PilotUser;
+use App\Pilot\PilotMode;
+use App\Pilot\Retail;
 use App\Support\ControlDatabase;
 use App\Support\OAuthMode;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -64,6 +66,15 @@ final class SourceAccess
             }
             if ($sourceId !== null && ! $visible) {
                 throw new AuthorizationException;
+            }
+
+            if (PilotMode::enabled()) {
+                $shop = $visible[0]['code'] ?? '';
+                $expected = Retail::SHOPS[$shop] ?? null;
+                if (! $expected || count($visible) !== 1 || $visible[0]['id'] !== $expected
+                    || $user->email !== $shop.'@example.test') {
+                    throw new AuthorizationException;
+                }
             }
 
             return ['principal_id' => $principal->id, 'tenant_id' => $link->tenant_id, 'sources' => $visible];

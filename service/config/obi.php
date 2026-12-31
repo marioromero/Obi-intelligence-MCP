@@ -9,6 +9,8 @@ $tokenHashes = array_values(array_filter(
 ));
 
 return [
+    'retail_pilot' => env('OBI_RETAIL_PILOT'),
+    'retail_socket' => env('OBI_RETAIL_SOCKET'),
     /*
     |--------------------------------------------------------------------------
     | Demo fixtures

@@ -2,6 +2,8 @@
 
 namespace App\Context;
 
+use App\Pilot\PilotMode;
+use App\Pilot\Retail;
 use App\Registry\SourceAccess;
 use App\Support\ControlDatabase;
 use App\Support\OAuthMode;
@@ -47,6 +49,10 @@ final class BusinessContext
                     ->where('activated_at', '<=', $now)->where('expires_at', '>', $now)
                     ->where('binding', Catalog::binding($source))->sole();
                 if ($version !== null && $row->version !== $version) {
+                    throw new RuntimeException;
+                }
+                if (app()->environment('staging') && PilotMode::enabled()
+                    && ($row->document !== Retail::document() || $source->policy !== Retail::POLICY)) {
                     throw new RuntimeException;
                 }
                 $doc = Metadata::parse($row->document, $source->policy['allowlist']);
