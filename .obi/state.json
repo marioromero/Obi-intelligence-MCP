@@ -6,7 +6,7 @@
   "phase": "INTEGRATION",
   "status": "BLOCKED",
   "next_actor": "OWNER",
-  "next_action": "Definir y confirmar en la terminal privada las contraseñas de las dos identidades ficticias. No enviarlas por chat.",
+  "next_action": "Configurar el origen temporal HTTPS restringido del piloto y verificar PHP web antes de registrar el cliente OAuth de ChatGPT Pro.",
   "active_task": null,
   "completed": [
     "OBI-000",
@@ -476,7 +476,17 @@
           "keys_generated": true,
           "anonymous_mcp_cgi": 401,
           "public_origin": "PENDING",
-          "users": "PENDING"
+          "users": "VERIFIED",
+          "retail_init": "Retail pilot verified.",
+          "active_synthetic_sources": 2,
+          "anonymous_context_cgi": 401,
+          "anonymous_query_cgi": 401,
+          "demo_https_recheck": [
+            200,
+            401
+          ],
+          "local_retail_tests": 3,
+          "local_retail_assertions": 335
         }
       }
     }
