@@ -6,7 +6,7 @@
   "phase": "INTEGRATION",
   "status": "BLOCKED",
   "next_actor": "OWNER",
-  "next_action": "OBI-070 · Compartir una captura de la lista de herramientas de OBI Intelligence en ChatGPT Primary, ocultando identificadores, para distinguir disponibilidad y habilitación.",
+  "next_action": "OBI-080 · Falta autorización específica del propietario para inspeccionar en modo de solo lectura la estructura de ventas de Asesorías Traro en TraroCRM. Sin filas ni despliegue.",
   "active_task": null,
   "completed": [
     "OBI-000",
@@ -17,6 +17,7 @@
     "OBI-040",
     "OBI-050",
     "OBI-060",
+    "OBI-070",
     "OBI-075"
   ],
   "runtime": {
@@ -31,7 +32,7 @@
   },
   "development_root": "~/projects/obi-intelligence-mcp",
   "compatibility": {
-    "chatgpt_pro_100_direct": "OWNER_REPORTED_OAUTH_AUTHENTICATION_AND_REAL_DEMO_TOOL_INVOCATION_PASS",
+    "chatgpt_pro_100_direct": "PASS_PRIMARY_SYNTHETIC_CONTEXT_AND_QUERY",
     "chatgpt_pro_100_sites_bridge": "DOCUMENTED_ANY_PLAN_NOT_TESTED",
     "chatgpt_business": "DOCUMENTED_NOT_TESTED",
     "claude_free_pro": "DOCUMENTED_NOT_TESTED_DEFERRED_UNTIL_ACCOUNT_AVAILABLE",
@@ -305,8 +306,8 @@
       "handoff": "service/docs/handoffs/OBI-060.md"
     },
     "OBI-070": {
-      "status": "DEPLOYED_CLIENT_PENDING",
-      "pending": "ChatGPT Primary anuncia solo demo_snapshot. Prueba directa de negocio pendiente. No inferir caché ni caducidad.",
+      "status": "PASS_PRIMARY_SYNTHETIC",
+      "pending": null,
       "handoff": "service/docs/handoffs/OBI-070.md",
       "revision_1": {
         "dispatch_pr": 11,
@@ -580,9 +581,13 @@
           "env": 403
         },
         "chatgpt_catalog": [
-          "demo_snapshot"
+          "get_business_context",
+          "execute_query"
         ],
-        "direct_client_test": "PENDING"
+        "direct_client_test": "PASS_PRIMARY_SYNTHETIC",
+        "initial_chatgpt_catalog": [
+          "demo_snapshot"
+        ]
       },
       "primary_demo": "Primary recibió dos registros sintéticos con demo habilitada temporalmente. Se restauró la configuración, salud 200 y anónimo 401. Sin prueba de negocio.",
       "https_probe": {
@@ -611,17 +616,79 @@
         "after_revocation": 401
       },
       "catalog_review": {
-        "primary_business": "PENDING",
-        "agent_tools": [
-          "demo_snapshot"
-        ],
+        "primary_business": "PASS",
         "server_authenticated": [
           "get_business_context",
           "execute_query"
         ],
         "active_tree": "ef51009faedb6346df0f8d41b97930df61a74238",
         "handoff_update_pr": 28,
-        "diagnosis": "Discrepancia entre catálogos. Cliente OAuth temporal revocado y demo desactivada. La causa en Primary sigue sin confirmar. Sin repetir refresh, crear usuarios ni modificar callback."
+        "diagnosis": "Recuperado tras actualizar herramientas y probar en chat desde la ficha. Ambas llamadas comprobadas también en esta conversación. No se aisló la causa interna ni se reemplazó la conexión.",
+        "owner_observation": {
+          "capture_sha256": "3f6fff2d2e33846816909570ffbf8dae2403615fbe537c40bc5fb49e06c4561a",
+          "read_count": 1,
+          "tools": [
+            "demo_snapshot"
+          ],
+          "connection": "Primary",
+          "scope_recorded": "mcp:use",
+          "publication_state": "UNKNOWN",
+          "prior_update_reported": true,
+          "browser": "SIGN_IN_REQUIRED",
+          "result": "PENDING"
+        },
+        "after_owner_refresh": {
+          "evidence_pr": 30,
+          "plugin_version": "1.0.0",
+          "manifest_matches_connected_app": true,
+          "endpoint_matches": true,
+          "connection": "Primary",
+          "refresh": "OWNER_REPORTED",
+          "fresh_pro_chat": "OWNER_REPORTED_PASS",
+          "initial_thread_tools": [
+            "demo_snapshot"
+          ]
+        },
+        "initial_agent_tools": [
+          "demo_snapshot"
+        ],
+        "agent_tools": [
+          "get_business_context",
+          "execute_query"
+        ]
+      },
+      "direct_evidence": {
+        "pr": 30,
+        "sources": 1,
+        "dialect": "sqlite",
+        "context_version_received": true,
+        "monthly_net_clp": [
+          190010,
+          260010,
+          390010
+        ],
+        "monthly_documents": [
+          2,
+          2,
+          2
+        ],
+        "truncated": false,
+        "total_clp": 840030,
+        "categories_clp": [
+          510012,
+          330018
+        ],
+        "negative": "SQL_DENIED",
+        "partial_detail_detected": true,
+        "reference": "Retail::rows, cálculo independiente sin SQL",
+        "visualization": "Tabla y texto de gráfico compartidos por OWNER. Sin inspección visual del gráfico original.",
+        "checks_previous_head": {
+          "sha": "a73a963ad200b614760ca2c1ca632e6bdfedcf03",
+          "runs": [
+            53043909490,
+            53043909486
+          ]
+        }
       }
     },
     "OBI-075": {
@@ -749,6 +816,12 @@
       "ci_results": "PR #28 y main, 61 pruebas de producto con 2715 aserciones y 6 de integración MariaDB 11.8 con 915 aserciones. Socket, TCP loopback y TLS local con CA e identidad IP verificadas, rechazo de CA y SAN incorrectos, PUBLIC, lectura auditada OAuth MCP y REST, límites y aislamiento.",
       "limitations": "Sin despliegue de OBI-075, sin DNS o red de un proveedor remoto, sin otras versiones acreditadas, sin CRM ni certificación OAuth para producción. OBI-080 sin despacho.",
       "tracking": "813 segundos entre commit de control #26 y merge #28 según Git. Sin reintentos de CI de producto. Minutos activos del propietario no medidos."
+    },
+    "OBI-080": {
+      "status": "PREPARED_NOT_DISPATCHED",
+      "handoff": "service/docs/handoffs/OBI-080.md",
+      "real_access": false,
+      "deployment": false
     }
   },
   "infrastructure_policy": {
