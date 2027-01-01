@@ -6,7 +6,7 @@
   "phase": "INTEGRATION",
   "status": "BLOCKED",
   "next_actor": "OWNER",
-  "next_action": "OBI-080 · Habilitar en el entorno de ejecución el canal MCP de MariaDB para contrastar metadatos en lectura. El consentimiento para inspeccionar ya existe. No se solicitan credenciales. La identidad activa de OBI solo muestra el piloto.",
+  "next_action": "OBI-080 · Disponer de un lector MariaDB dedicado y verificar sus permisos efectivos de solo lectura por columna. La inspección desde el panel ya está hecha. No usar la cuenta de la aplicación ni enviar secretos por chat.",
   "active_task": null,
   "completed": [
     "OBI-000",
@@ -831,14 +831,14 @@
       "tracking": "813 segundos entre commit de control #26 y merge #28 según Git. Sin reintentos de CI de producto. Minutos activos del propietario no medidos."
     },
     "OBI-080": {
-      "status": "PRODUCT_INTEGRATED_PENDING_PHYSICAL_RECONCILIATION",
+      "status": "PHYSICAL_RECONCILED_PENDING_READER_AND_RELEASE",
       "handoff": "service/docs/handoffs/OBI-080.md",
       "real_access": true,
       "deployment": false,
       "authorization": "Consulta operativa autorizada en lectura. Detalle empresarial autorizado, sin secretos técnicos ni modificación de la aplicación. Una autorización de consulta no equivale a publicar la conexión.",
-      "phase_review": "PRODUCT_AND_PUBLIC_EVIDENCE",
-      "live_metadata": "OWNER_DICTIONARY_ONLY",
-      "draft": "PRIVATE_V0.3_VALIDATED_OFFLINE",
+      "phase_review": "SOURCE_INSPECTION_AND_OFFLINE_CATALOG",
+      "live_metadata": "DIRECT_READ_ONLY_AND_RECONCILED",
+      "draft": "PRIVATE_V0.4_VALIDATED_OFFLINE",
       "product_changed": true,
       "previous_candidate": {
         "pr": 31,
@@ -848,13 +848,13 @@
           53050306462
         ]
       },
-      "evidence": "Paquete privado OBI-080 revisión 0.3 en los archivos del propietario. Inventario de código, vistas y reglas, conciliador, matriz de aceptación. Recorrido completo de índices, entidades y temas del candidato, más 14 ejemplos en laboratorio sin filas. Referencias independientes de interfaz y diccionario aportado. No acreditan cobertura física de las tablas ni resultados empresariales por OBI.",
-      "access_channel": "AUTHORIZED_CRM_UI_READ_ONLY",
+      "evidence": "Contraste directo de los esquemas, vistas, columnas, dominios, índices y relaciones frente al código y al diccionario. Referencias agregadas del panel reproducidas en el origen, con evidencia privada de solapamiento de períodos y límites de atribución. Catálogo v2 revisado localmente mediante el validador del producto, incluyendo ejemplos, índice, entidades y temas paginados. Sin transferencia de estructuras empresariales, cifras o consultas privadas al repositorio.",
+      "access_channel": "CPANEL_PHPMYADMIN_READ_ONLY_QUERIES",
       "obi_real_source_active": false,
-      "direct_database_access": false,
+      "direct_database_access": true,
       "scope": "D20",
-      "inventory_location": "Paquete privado del propietario OBI-080, revisión 0.3. Inventario de código, vistas aportadas y temas, separado del núcleo. La copia operativa y el lector requieren conciliación local. Sin datos físicos de cliente en Git.",
-      "functional_acceptance": "PENDING_REAL_SOURCE_CLIENT_AND_REFERENCE",
+      "inventory_location": "Paquete privado OBI-080 revisión 0.4 en los archivos del propietario. La configuración operativa se mantiene fuera del repositorio. La copia privada no es una instalación.",
+      "functional_acceptance": "SOURCE_REFERENCE_MATCHED_PENDING_REAL_OBI_CLIENT",
       "control_pr": 31,
       "control_merge": "83ccd827b8cee2598ab142bf0b1e8faf1a0ac33e",
       "control_head": "4f9ea76ad3fd0dec42a341508ebe2e7b6cf5b08e",
@@ -995,6 +995,49 @@
           ],
           "tree_verified": true,
           "tree": "34c1a7aaacf219a76a82830a1166dd3c61b17ef7"
+        },
+        {
+          "pr": 34,
+          "stage": "PRODUCT_EVIDENCE",
+          "base": "f6a0833f9aa4ec0aa374843d3e71340dbbfd659a",
+          "head": "c8e898b7c6bfe871a4b7891a0c405db89b0026cc",
+          "merge": "3016b39658d359f2acf8b01e6f59ed203c7d6b3c",
+          "pr_runs": [
+            [
+              "verify",
+              "success",
+              53064114226
+            ],
+            [
+              "MariaDB 11.8 synthetic integration",
+              "success",
+              53064114224
+            ],
+            [
+              "service",
+              "success",
+              53064114224
+            ]
+          ],
+          "main_runs": [
+            [
+              "verify",
+              "success",
+              53064241174
+            ],
+            [
+              "MariaDB 11.8 synthetic integration",
+              "success",
+              53064241101
+            ],
+            [
+              "service",
+              "success",
+              53064241101
+            ]
+          ],
+          "tree_verified": true,
+          "tree": "35a2c511f58f7e6fa1dd1df35fbbc70c7b4c83e2"
         }
       ],
       "local": "PHP 8.4.27. validate, 5 pruebas de harness, scope y verify en el candidato exacto. Lint, Pint, composer validate --strict y plataforma correctos. Transporte con socket en CI. MariaDB 11.8.9 local sin red para pruebas de sintaxis sobre vistas vacías.",
@@ -1005,11 +1048,11 @@
         "result": "La prueba de tamaño del lector detectó que el indicador de orden se agregaba después de contar bytes. Corrección limitada al lector. Se conserva la prueba original. Ningún merge del candidato fallido."
       },
       "tracking": "Un ciclo de corrección de CI en producto. 1280 segundos entre el candidato D20 y la integración de producto según Git. Minutos activos del propietario no medidos.",
-      "limitations": "La fuente visible de OBI es sintética. Sin canal directo de metadatos en esta sesión. Conciliar estructura, zonas, permisos reales y definidores con lector dedicado. No usar cuenta de escritura. Páginas en transacciones separadas. No se ha desplegado ni validado el producto en el cliente real.",
+      "limitations": "Consultas de lectura desde el panel del propietario. Esta sesión no representa los permisos de un lector dedicado. La fuente de OBI sigue en el piloto. Se documentaron diferencias de tipos, enlaces, zona horaria, intercalaciones y coste de consultas. Los campos técnicos mixtos pendientes quedan fuera del candidato. No hubo escrituras en el CRM, cambios de privilegios, instalación ni aceptación en el cliente real.",
       "remaining": [
-        "Contrastar inventario de código y diccionario con la instalación y una identidad dedicada de lectura. No cambiar el CRM.",
+        "Verificar un lector dedicado de mínimos privilegios, acceso por columna y dependencias de las vistas. Comparar el resultado de obi:structure con la revisión privada y resolver cualquier diferencia antes de activarla.",
         "Publicación posterior con autorización por SHA y entorno, preflight, respaldos, restauración verificada, conservación de identidad y actualización de herramientas.",
-        "Aceptación empresarial con consultas naturales en el cliente, comparadas a igual corte. Para otra modificación de producto emitir despacho limpio."
+        "Validar preguntas naturales en el cliente contra referencias del mismo corte, incluyendo detalle paginado, relaciones y fechas. Mantener la etapa abierta hasta comprobarlo."
       ]
     }
   },
