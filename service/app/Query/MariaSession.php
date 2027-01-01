@@ -59,7 +59,7 @@ final class MariaSession
             try {
                 $public = $pdo->query('SHOW GRANTS FOR PUBLIC')->fetchAll(PDO::FETCH_COLUMN);
                 foreach ($public as $grant) {
-                    if (! preg_match('/\AGRANT USAGE ON \*\.\* TO \x60?PUBLIC\x60?\z/i', $grant)) {
+                    if (! preg_match('/\AGRANT USAGE ON \*\.\* TO (?:\x60PUBLIC\x60|PUBLIC)\z/i', $grant)) {
                         throw new RuntimeException;
                     }
                 }
@@ -76,6 +76,17 @@ final class MariaSession
             ColumnGrants::verify($profile, $grants);
         } finally {
             $grants->closeCursor();
+        }
+        if ($profile->grantMode === 'schema') {
+            // Database privileges can also match a less specific host entry for
+            // the same username. Check effective visibility independently.
+            $visible = $pdo->query('SHOW DATABASES')->fetchAll(PDO::FETCH_COLUMN);
+            $allowed = ['information_schema', ...$profile->schemas()];
+            sort($visible, SORT_STRING);
+            sort($allowed, SORT_STRING);
+            if ($visible !== $allowed) {
+                throw new RuntimeException;
+            }
         }
     }
 }

@@ -4,7 +4,7 @@ namespace App\Query;
 
 use RuntimeException;
 
-/** Compare the complete SHOW GRANTS result with the dedicated reader's physical columns. */
+/** Verify the complete SHOW GRANTS result against the configured privilege boundary. */
 final class ColumnGrants
 {
     private const IDENTIFIER = '(?:\x60[A-Za-z0-9_]+\x60|[A-Za-z0-9_]+)';
@@ -12,17 +12,39 @@ final class ColumnGrants
     public static function verify(ReaderProfile $profile, #[\SensitiveParameter] iterable $grants): void
     {
         $remaining = [];
-        foreach ($profile->columns as $key => $columns) {
-            $physical = implode('.', $profile->relation($key));
-            $remaining[$physical] = $columns;
+        if ($profile->grantMode === 'schema' && $profile->analytics) {
+            foreach ($profile->schemas() as $schema) {
+                // At database scope even quoted underscores are wildcards. Compare the
+                // exact escaped pattern instead of stripping arbitrary backslashes.
+                $remaining[str_replace('_', '\\_', $schema)] = true;
+            }
+        } elseif ($profile->grantMode === 'columns') {
+            foreach ($profile->columns as $key => $columns) {
+                $physical = implode('.', $profile->relation($key));
+                $remaining[$physical] = $columns;
+            }
+        } else {
+            throw new RuntimeException;
         }
         $usage = false;
         $account = self::accountPart($profile->user).'@'.self::accountPart($profile->accountHost);
         $require = $profile->tls() ? ' REQUIRE SSL' : '';
         $id = self::IDENTIFIER;
         foreach ($grants as $line) {
-            if (! $usage && preg_match("/\AGRANT USAGE ON \*\.\* TO {$account}(?: IDENTIFIED BY PASSWORD '[*A-F0-9]{41}')?{$require}\z/", $line)) {
+            if (! $usage && preg_match("/\AGRANT USAGE ON \*\.\* TO {$account}(?: IDENTIFIED BY PASSWORD '\*[A-F0-9]{40}')?{$require}\z/", $line)) {
                 $usage = true;
+
+                continue;
+            }
+            if ($profile->grantMode === 'schema') {
+                if (! preg_match("/\AGRANT SELECT ON (?:\x60([^\x60]+)\x60|([A-Za-z0-9]+))\.\* TO {$account}\z/", $line, $parts, PREG_UNMATCHED_AS_NULL)) {
+                    throw new RuntimeException;
+                }
+                $pattern = $parts[1] ?? $parts[2];
+                if (! isset($remaining[$pattern])) {
+                    throw new RuntimeException;
+                }
+                unset($remaining[$pattern]);
 
                 continue;
             }

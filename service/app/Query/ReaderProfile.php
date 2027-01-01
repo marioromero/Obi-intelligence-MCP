@@ -29,6 +29,7 @@ final readonly class ReaderProfile
         private ?string $caDigest,
         public bool $analytics,
         public array $jsonColumns,
+        public string $grantMode = 'columns',
     ) {}
 
     public static function resolve(string $id): self
@@ -39,9 +40,13 @@ final readonly class ReaderProfile
         $single = Installation::enabled();
         $analytics = Installation::analytics();
         $profile = Installation::profile($id) ?? [];
+        $mode = config('installation.grant_mode');
+        if ($mode !== 'columns' && ! ($analytics && $mode === 'schema' && ($profile['grant_mode'] ?? null) === 'schema')) {
+            throw new RuntimeException;
+        }
         $name = $single ? '/\A[a-zA-Z][a-zA-Z0-9_]{0,31}\z/' : '/\Aobi_[a-z0-9_]{1,28}\z/';
         $schema = $single ? '/\A[a-zA-Z][a-zA-Z0-9_]{0,63}\z/' : '/\Aobi_[a-z0-9_]{1,60}\z/';
-        if ((! $single && $endpoint['mode'] !== 'socket') || count($profile) !== ($analytics ? 9 : ($single ? 7 : 5))
+        if ((! $single && $endpoint['mode'] !== 'socket') || count($profile) !== ($analytics ? 9 + (int) ($mode === 'schema') : ($single ? 7 : 5))
             || ($single && ($source->code !== 'company' || $source->driver !== 'mariadb' || $source->endpoint_ref !== 'installation')) || ($profile['credential_ref'] ?? null) !== $source->credential_ref
             || ! preg_match('/\A[a-f0-9]{64}\z/', $profile['digest'] ?? '')
             || ! preg_match($name, $profile['user'] ?? '')
@@ -91,11 +96,27 @@ final readonly class ReaderProfile
             }
         }
 
-        return new self(
+        $reader = new self(
             $id, $profile['schema'], $profile['user'], $profile['columns'], $endpoint['path'] ?? '',
             $source->credential_ref, $profile['digest'], Catalog::binding($source), $source->policy,
-            $endpoint, $profile['account_host'] ?? 'localhost', $profile['ca'] ?? null, $analytics, $json,
+            $endpoint, $profile['account_host'] ?? 'localhost', $profile['ca'] ?? null, $analytics, $json, $mode,
         );
+        if ($mode === 'schema' && ! in_array($reader->schema, $reader->schemas(), true)) {
+            throw new RuntimeException;
+        }
+
+        return $reader;
+    }
+
+    /** @return list<string> Physical databases selected by the private projection. */
+    public function schemas(): array
+    {
+        $schemas = [];
+        foreach (array_keys($this->columns) as $key) {
+            $schemas[$this->relation($key)[0]] = true;
+        }
+
+        return array_keys($schemas);
     }
 
     /** @return array{string, string} Physical schema and relation for an authorized profile key. */
@@ -136,6 +157,9 @@ final readonly class ReaderProfile
     public function connect(): PDO
     {
         $single = Installation::enabled();
+        if ($this->grantMode !== config('installation.grant_mode') || ($this->analytics && ! Installation::analytics())) {
+            throw new RuntimeException;
+        }
         if ($single) {
             if ($this->analytics !== Installation::analytics() || $this->endpoint !== Installation::endpoint('installation')) {
                 throw new RuntimeException;

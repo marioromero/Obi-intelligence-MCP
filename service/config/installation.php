@@ -2,6 +2,7 @@
 
 return [
     'profile' => env('OBI_INSTALL_PROFILE'),
+    'grant_mode' => env('OBI_DB_GRANT_MODE', 'columns'),
     'mode' => env('OBI_DB_MODE', 'socket'),
     'socket' => env('OBI_DB_SOCKET'),
     'host' => env('OBI_DB_HOST'),

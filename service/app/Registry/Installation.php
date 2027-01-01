@@ -18,6 +18,8 @@ final class Installation
     public static function enabled(): bool
     {
         return in_array(config('installation.profile'), ['synthetic-mariadb-v1', self::ANALYTICS], true)
+            && (config('installation.grant_mode') === 'columns'
+                || (config('installation.profile') === self::ANALYTICS && config('installation.grant_mode') === 'schema'))
             && app()->environment('staging') && config('app.debug') === false
             && config('app.url') === OAuthMode::issuer() && OAuthMode::enabled()
             && config('obi.retail_pilot') === null && config('obi.retail_socket') === null
@@ -87,7 +89,9 @@ final class Installation
             'digest' => hash('sha256', PrivateImport::read('reader.json')),
             'account_host' => $host,
             'ca' => config('installation.mode') === 'tls_verify_identity' ? hash('sha256', self::ca()) : null,
-        ] + (self::analytics() ? ['profile' => self::ANALYTICS, 'json_columns' => config('installation.json_columns')] : []);
+        ] + (self::analytics() ? ['profile' => self::ANALYTICS, 'json_columns' => config('installation.json_columns')] : [])
+            // Preserve existing column-mode bindings. A wider physical grant requires a new approval.
+            + (config('installation.grant_mode') === 'schema' ? ['grant_mode' => 'schema'] : []);
     }
 
     public static function ca(): string

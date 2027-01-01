@@ -18,6 +18,16 @@ final class InstallationProfileTest extends OAuthTestCase
             'installation.profile' => 'synthetic-mariadb-v1', 'installation.mode' => 'tls_verify_identity',
             'installation.host' => 'db.example.test', 'context.directory' => $dir, 'context.web_roots' => [$this->makeTempDir('web')]]);
         $this->assertTrue(Installation::enabled());
+        $this->assertSame('columns', config('installation.grant_mode'));
+        config(['installation.grant_mode' => 'schema']);
+        $this->assertFalse(Installation::enabled());
+        config(['installation.profile' => 'analytics-mariadb-v2']);
+        $this->assertTrue(Installation::analytics());
+        foreach ([null, '', true, 'Schema', 'auto', 'columns '] as $invalid) {
+            config(['installation.grant_mode' => $invalid]);
+            $this->assertFalse(Installation::enabled());
+        }
+        config(['installation.profile' => 'synthetic-mariadb-v1', 'installation.grant_mode' => 'columns']);
         foreach (['app.debug' => true, 'obi.demo_enabled' => true, 'obi.staging.enabled' => true, 'obi.oauth.enabled' => false, 'obi.retail_pilot' => 'retail-memory-v1', 'app.url' => 'https://other.test'] as $key => $value) {
             $old = config($key);
             config([$key => $value]);
