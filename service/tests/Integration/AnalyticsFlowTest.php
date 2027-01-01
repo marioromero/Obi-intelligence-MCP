@@ -149,6 +149,8 @@ final class AnalyticsFlowTest extends OAuthTestCase
             $this->both($token, $args + ['sql' => 'SELECT r.password FROM obi_flow.v_samples r'], 422, 'SQL_DENIED');
             $this->both($token, ['context_version' => (string) Str::uuid()] + $q, 409, 'CONTEXT_STALE');
             if ($schemaGrants) {
+                // Start a new rate window before the independent negative cases.
+                $this->travel(61)->seconds();
                 $this->checkProjectionBoundary($root, $token, $args, $q);
             }
             $audit = json_encode($db->table('obi_business_audit')->get(), JSON_UNESCAPED_UNICODE);
