@@ -12,3 +12,7 @@ Status: requisitos obligatorios, valores iniciales propuestos a validar.
 
 ## Alojamiento compartido
 El cliente y proveedor administran red, actualizaciones y cuentas. Compartir UID puede permitir a otra aplicación comprometida leer o alterar archivos del mismo titular aun con permisos 0600. No afirmar aislamiento del sistema operativo. No inspeccionar otros sitios ni exigirles señuelos. Revisar exclusivamente OBI, con directorios privados, ruta pública mínima, HTTPS, depuración desactivada y pruebas negativas sin leer secretos. Detener ante permisos incorrectos, filtraciones o acceso indebido comprobado. No relajar OAuth, denegación por defecto, límites, separación entre ámbitos, auditoría ni control de los lectores. Verificar CA e identidad TLS en toda conexión remota.
+
+## D20 · Información de negocio
+
+Los identificadores de expediente y datos de contacto, personas, observaciones y documentos autorizados pueden consultarse en detalle. No hay exigencia general de anonimizar o de agregar. Los filtros por baja, cierre o registros internos dependen de la pregunta y del indicador concreto. Contraseñas, hashes de autenticación, tokens y claves de conexión quedan fuera del catálogo y de los permisos efectivos. Una vista con privilegios del definidor exige revisión de su contenido y del lector. Mantener controles en cada rama anidada y límites de tiempo, bytes y filas por petición sin imponer un tope global de información.

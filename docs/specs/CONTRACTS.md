@@ -12,5 +12,8 @@ Input: source_id obligatorio, sql string único, context_version obligatorio, pa
 MCP tools tienen schemas, anotación readOnlyHint verdadera (informativa, no seguridad) y resultados estructurados legibles. REST paralelo: GET /v1/context?source_id=... y POST /v1/query, autenticados, mismo servicio de aplicación. POST no significa escritura empresarial. Endpoint MCP /mcp, health público mínimo sin información de tenants.
 ## Errores
 AUTH_REQUIRED (401), FORBIDDEN (403), SOURCE_NOT_AVAILABLE (404 opaco), CONTEXT_STALE (409, actualizar contexto), INVALID_SQL/SQL_DENIED (422), RESULT_LIMIT (respuesta marcada truncada o 422 según caso), TIMEOUT (504), RATE_LIMIT (429), SOURCE_UNAVAILABLE (503), INTERNAL_ERROR (500). Envelope {error:{code,message,request_id,retryable}}; MCP adapta nativamente al formato de error de herramienta. No diferencias que permitan enumerar tenants.
-## Casos ilustrativos
-Preguntar ventas netas por mes: catálogo explica anulaciones, IVA y fecha de emisión, GPT genera SELECT agregado, servidor devuelve cifras con fuente/corte; GPT genera gráfico. Pregunta por utilidad: si falta costo o fórmula, advertir, no inferir; el owner valida la semántica. Si consulta dos empresas, negar la no autorizada. Si pide borrar, no hay herramienta o permiso de escritura.
+## D20 · Contrato analítico ampliado
+
+El cliente descubre fuentes con get_business_context sin argumentos. Con source_id pide el índice de entidades y temas. Solicita estructura o semántica con entity o topic y recorre las páginas por offset, fijando context_version. La misma versión guía execute_query. Las consultas admiten detalle o agregación y pueden cruzar esquemas en una fuente. Cada página declara filas entregadas, truncamiento y cómo continuar. Fijar un orden total con desempate de claves para listados. Una nueva consulta no comparte una instantánea con la anterior.
+
+Los límites de transporte son por invocación. Una página incompleta nunca representa el total. Mantener el catálogo inicial para instalaciones anteriores. Al cambiar la firma actualizar las herramientas del complemento sin reemplazar la identidad OAuth.

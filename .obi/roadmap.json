@@ -132,7 +132,7 @@
     },
     {
       "id": "OBI-080",
-      "title": "Onboarding del CRM piloto y comparación con cifras de referencia",
+      "title": "Analítica general del CRM, contexto versionado y SQL de lectura sobre las fuentes autorizadas",
       "stage": "INTEGRATION",
       "depends_on": [
         "OBI-070",
