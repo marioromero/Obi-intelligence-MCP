@@ -40,7 +40,7 @@ class DemoEquivalenceTest extends TestCase
         $this->assertSame('2025-11-25', $initializeJson['result']['protocolVersion']);
         $this->assertArrayHasKey('tools', $initializeJson['result']['capabilities']);
         $this->assertSame('OBI Intelligence MCP', $initializeJson['result']['serverInfo']['name']);
-        $this->assertSame('0.1.0', $initializeJson['result']['serverInfo']['version']);
+        $this->assertSame('0.2.0', $initializeJson['result']['serverInfo']['version']);
 
         $list = $this->mcp([
             'jsonrpc' => '2.0',

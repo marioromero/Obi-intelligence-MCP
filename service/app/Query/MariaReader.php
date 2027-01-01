@@ -20,22 +20,24 @@ final class MariaReader implements ReadAdapter
 {
     public function __construct(private BusinessContext $context, private MariaSession $session) {}
 
-    public function query(Request $request, string $sourceId, string $version, #[\SensitiveParameter] string $sql): array
+    public function query(Request $request, string $sourceId, string $version, #[\SensitiveParameter] string $sql, int $pageOffset = 0): array
     {
         $error = 'SOURCE_UNAVAILABLE';
         try {
             [$profile,$tables] = $this->authorize($request, $sourceId, $version);
-            [$text,$args] = SelectGuard::compile($sql, $tables);
+            $plan = SelectGuard::compile($sql, $tables, $profile->analytics);
+            [$text,$args] = $plan;
+            [$suffix,$ordered] = QueryPage::limit($plan, $pageOffset, $profile->limits['rows']);
 
-            return $this->session->run($profile, function (PDO $pdo) use ($profile, $tables, $text, $args, $request, $sourceId, $version) {
+            return $this->session->run($profile, function (PDO $pdo) use ($profile, $tables, $text, $args, $suffix, $ordered, $request, $sourceId, $version) {
                 $live = Structure::inspect($pdo, $profile);
                 foreach ($tables as $i => $table) {
-                    if ($table->kind !== 'table' || $live[$i]['name'] !== $table->name) {
+                    if ($live[$i]['kind'] !== $table->kind || $live[$i]['name'] !== $table->name || count($live[$i]['columns']) !== count($table->columns)) {
                         throw new RuntimeException('CONTEXT_STALE');
                     }
                     foreach ($table->columns as $j => $column) {
                         $field = $live[$i]['columns'][$j];
-                        if ($column->type !== $field['type'] || $column->nullable !== $field['nullable']) {
+                        if ($column->name !== $field['name'] || ($column->physical_type ?? null) !== ($field['physical_type'] ?? null) || $column->type !== $field['type'] || $column->nullable !== $field['nullable']) {
                             throw new RuntimeException('CONTEXT_STALE');
                         }
                     }
@@ -43,7 +45,7 @@ final class MariaReader implements ReadAdapter
                 if (app()->environment('staging') && ! Installation::enabled()) {
                     Retail::verify($pdo, $profile->schema);
                 }
-                $stmt = $pdo->prepare($text.' LIMIT '.($profile->limits['rows'] + 1));
+                $stmt = $pdo->prepare($text.$suffix);
                 [$current] = $this->authorize($request, $sourceId, $version);
                 if ($current->binding !== $profile->binding) {
                     throw new RuntimeException('CONTEXT_STALE');
@@ -53,7 +55,7 @@ final class MariaReader implements ReadAdapter
                 try {
                     $stmt->execute($args);
 
-                    return $this->result($stmt, $profile->limits, $start);
+                    return $this->result($stmt, $profile->limits, $start) + ['ordered' => $ordered];
                 } finally {
                     $stmt->closeCursor();
                 }
@@ -63,6 +65,8 @@ final class MariaReader implements ReadAdapter
         } catch (PDOException $e) {
             if (in_array($e->errorInfo[1] ?? 0, [1969, 2013], true)) {
                 $error = 'TIMEOUT';
+            } elseif (in_array($e->errorInfo[1] ?? 0, [1055, 1064, 1111, 1140, 1241, 1242, 1582], true)) {
+                $error = 'SQL_DENIED';
             }
         } catch (Throwable $e) {
             if (in_array($e->getMessage(), ['SQL_DENIED', 'CONTEXT_STALE', 'RESULT_LIMIT', 'TIMEOUT', 'FORBIDDEN'], true)) {
@@ -85,7 +89,7 @@ final class MariaReader implements ReadAdapter
             foreach ($context['tables'] as $table) {
                 $columns[$table->name] = array_column($table->columns, 'name');
             }
-            if ($profile->columns !== $columns) {
+            if ($profile->analytics !== (($context['schema'] ?? 1) === 2) || $profile->columns !== $columns) {
                 throw new RuntimeException('CONTEXT_STALE');
             }
 

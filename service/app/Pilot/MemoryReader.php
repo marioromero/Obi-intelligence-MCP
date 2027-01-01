@@ -17,10 +17,10 @@ final class MemoryReader implements ReadAdapter
 {
     public function __construct(private BusinessContext $context) {}
 
-    public function query(Request $request, string $sourceId, string $version, #[\SensitiveParameter] string $sql): array
+    public function query(Request $request, string $sourceId, string $version, #[\SensitiveParameter] string $sql, int $pageOffset = 0): array
     {
         $shop = array_search($sourceId, Retail::SHOPS, true);
-        if (! $shop || ! PilotMode::memory()) {
+        if ($pageOffset !== 0 || ! $shop || ! PilotMode::memory()) {
             throw new RuntimeException('FORBIDDEN');
         }
         $context = $this->context->read($request, $sourceId, version: $version);

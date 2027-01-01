@@ -39,14 +39,14 @@ final class MariaSession
 
     private function verify(PDO $pdo, ReaderProfile $profile): void
     {
-        [$version,$db,$user,$role,$mode,$timeout,$charset,$lower] = $pdo->query('SELECT VERSION(), DATABASE(), CURRENT_USER(), CURRENT_ROLE(), @@sql_mode, @@max_statement_time, @@character_set_connection, @@lower_case_table_names')->fetchAll(PDO::FETCH_NUM)[0];
+        [$version,$db,$user,$role,$mode,$timeout,$charset,$lower,$timezone] = $pdo->query('SELECT VERSION(), DATABASE(), CURRENT_USER(), CURRENT_ROLE(), @@sql_mode, @@max_statement_time, @@character_set_connection, @@lower_case_table_names, @@session.time_zone')->fetchAll(PDO::FETCH_NUM)[0];
         $modes = explode(',', $mode);
         $expected = explode(',', self::MODE);
         sort($modes);
         sort($expected);
         if (! str_contains($version, '-MariaDB') || $db !== $profile->schema || $user !== $profile->user.'@'.$profile->accountHost
             || $role !== null || $modes !== $expected || (float) $timeout !== (float) $profile->limits['seconds']
-            || $charset !== 'utf8mb4' || (int) $lower !== 0) {
+            || $charset !== 'utf8mb4' || (int) $lower !== 0 || $timezone !== '+00:00') {
             throw new RuntimeException;
         }
         if ($profile->tls()) {
@@ -70,35 +70,12 @@ final class MariaSession
                 }
             }
         }
-        $usage = false;
-        $remaining = $profile->columns;
-        $account = preg_quote($profile->user, '/').'@'.preg_quote($profile->accountHost, '/');
-        $require = $profile->tls() ? ' REQUIRE SSL' : '';
-        $schema = preg_quote($profile->schema, '/');
-
         $grants = $pdo->query('SHOW GRANTS');
-        while (($line = $grants->fetchColumn()) !== false) {
-            $line = preg_replace('/\x60([A-Za-z0-9_.:-]+)\x60/', '$1', $line);
-            if (preg_match("/\AGRANT USAGE ON \*\.\* TO {$account}(?: IDENTIFIED BY PASSWORD '[*A-F0-9]{41}')?{$require}\z/", $line)) {
-                $usage = true;
-
-                continue;
-            }
-            if (! preg_match("/\AGRANT SELECT\s*\(([a-zA-Z0-9_, ]+)\) ON $schema\.([a-zA-Z0-9_]+) TO {$account}\z/", $line, $m)
-                || ! isset($remaining[$m[2]])) {
-                throw new RuntimeException;
-            }
-            $actual = array_map('trim', explode(',', $m[1]));
-            sort($actual);
-            sort($remaining[$m[2]]);
-            if ($actual !== $remaining[$m[2]]) {
-                throw new RuntimeException;
-            }
-            unset($remaining[$m[2]]);
-        }
-        $grants->closeCursor();
-        if (! $usage || $remaining) {
-            throw new RuntimeException;
+        try {
+            $grants->setFetchMode(PDO::FETCH_COLUMN, 0);
+            ColumnGrants::verify($profile, $grants);
+        } finally {
+            $grants->closeCursor();
         }
     }
 }

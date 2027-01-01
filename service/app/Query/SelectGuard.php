@@ -18,8 +18,11 @@ final class SelectGuard
 
     private array $parameters = [];
 
-    public static function compile(#[\SensitiveParameter] string $sql, array $tables): array
+    public static function compile(#[\SensitiveParameter] string $sql, array $tables, bool $analytics = false): array
     {
+        if ($analytics) {
+            return AnalyticGuard::compile($sql, $tables);
+        }
         try {
             return (new self)->build($sql, $tables);
         } catch (Throwable) {
