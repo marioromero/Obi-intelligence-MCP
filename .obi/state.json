@@ -5,8 +5,8 @@
   "default_branch": "main",
   "phase": "INTEGRATION",
   "status": "ACTIVE",
-  "next_actor": "OC",
-  "next_action": "Contrastar el catálogo privado con el esquema instalado y los permisos del lector. Conciliar los agregados de OBI con una referencia independiente antes del cierre. Sin activación ni despliegue.",
+  "next_actor": "ARCH",
+  "next_action": "Publicar el despacho de producto limpio después de integrar la decisión D20. Verificar el lector, el catálogo privado ampliado, la analítica de detalle y los resultados desde el cliente autorizado. No activar ni desplegar con este cambio documental.",
   "active_task": "OBI-080",
   "completed": [
     "OBI-000",
@@ -831,27 +831,30 @@
       "tracking": "813 segundos entre commit de control #26 y merge #28 según Git. Sin reintentos de CI de producto. Minutos activos del propietario no medidos."
     },
     "OBI-080": {
-      "status": "READ_ONLY_REVIEW_IN_PROGRESS",
+      "status": "GENERAL_ANALYTICS_DESIGN",
       "handoff": "service/docs/handoffs/OBI-080.md",
       "real_access": true,
       "deployment": false,
-      "authorization": "El propietario permite consultar producción sin modificar información. Derivar el contexto del funcionamiento observado y del código. Sin publicar datos privados ni desplegar.",
+      "authorization": "Consulta operativa autorizada en lectura. Detalle empresarial autorizado, sin secretos técnicos ni modificación de la aplicación. Una autorización de consulta no equivale a publicar la conexión.",
       "phase_review": "SOURCE_AND_LIVE_UI",
       "live_metadata": "NOT_VERIFIED",
-      "draft": "PRIVATE_V0.2_OFFLINE",
+      "draft": "PRIVATE_V0.3_IN_PROGRESS",
       "product_changed": false,
       "previous_candidate": {
         "pr": 31,
-        "sha": "f745a525171f97916306c94df55d843c2381fc88",
+        "sha": "7c9d2eddb7cf04cdedc3d382faddf4c580d0a85c",
         "checks": [
-          53047678755,
-          53047678775
+          53050306408,
+          53050306462
         ]
       },
       "evidence": "Se contrastaron las vistas de producción con dos revisiones de código. Los agregados anuales y mensuales se cotejaron con el listado mediante filtros temporales. Se constató un solapamiento al acumular períodos. Formato validado localmente. Pendientes la verificación de la fuente y la comparación independiente por OBI.",
       "access_channel": "AUTHORIZED_CRM_UI_READ_ONLY",
       "obi_real_source_active": false,
-      "direct_database_access": false
+      "direct_database_access": false,
+      "scope": "D20",
+      "inventory_location": "Archivos privados del propietario y directorio de contexto de la instalación una vez revisado. Ningún inventario del cliente en Git.",
+      "functional_acceptance": "PENDING_REAL_SOURCE_CLIENT_AND_REFERENCE"
     }
   },
   "infrastructure_policy": {

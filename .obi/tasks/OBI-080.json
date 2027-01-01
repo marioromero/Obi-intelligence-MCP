@@ -12,9 +12,9 @@
     "product"
   ],
   "acceptance": [
-    "Derivar el contexto de la interfaz autorizada, las fuentes y el código del CRM. El propietario permite consultar producción en lectura. Sin inferir reglas a partir del piloto, modificar registros o activar una conexión en OBI.",
-    "Mantener fuera de Git el catálogo privado versionado, la estructura, los datos y los resultados. Distinguir unidades de análisis, eventos, fechas, estados y procedencia de cada regla.",
-    "Verificar el formato y preparar el contraste del esquema, permisos y transporte. Conservar las dos herramientas y el aislamiento. Separar comprobaciones técnicas de evidencia operativa.",
-    "Cotejar indicadores de períodos cerrados con una referencia independiente de OBI. Aclarar límites de fecha, filtros y duplicaciones. No cerrar hasta conciliar resultados autorizados por la fuente real. Ningún despliegue en este despacho."
+    "Aplicar D20. Descubrimiento del modelo empresarial completo habilitado, relaciones y diccionario por tema o entidad, con versión. Separar evidencia de metadatos físicos, interpretación del código y aspectos no comprobados. Sin estructuras del cliente en Git.",
+    "Mantener dos herramientas y REST. Admitir detalle identificable autorizado y agregados, uniones entre esquemas del mismo servidor, vistas, expresiones, consultas anidadas, CTE y ventanas. Verificar cada rama, nombre y función con denegación por defecto. Conservar OAuth, aislamiento y lector dedicado de privilegios efectivos mínimos.",
+    "Permitir recorrer resultados y contexto por lotes con orden reproducible, continuidad explícita y metadatos de procedencia. Denegar escrituras, secretos técnicos y efectos laterales. Probar catálogos anteriores, MariaDB aislada y ambos transportes con muestras independientes del cliente.",
+    "Antes del cierre, contrastar consultas naturales sin precargar SQL desde el cliente real contra referencias privadas al mismo corte, incluidas granularidad, detalle, cohortes, importes y fechas. Documentar ausencias y supuestos. Mantener evidencia pública sanitizada y autorización específica de despliegue."
   ]
 }

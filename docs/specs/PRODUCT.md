@@ -5,7 +5,7 @@ Status: baseline de alcance; detalles técnicos pendientes de preflight/validaci
 Cada cliente instala el servicio en su servidor o alojamiento. El cliente controla su origen HTTPS, identidades, llaves, catálogo y auditoría. No hay operador SaaS global. El flujo básico requiere una sola empresa y una fuente. Las empresas adicionales son ámbitos privados de esa misma organización.
 
 ## Objetivo
-El empresario usa su asistente habitual para consultar su información empresarial vigente y pedir gráficos, informes, proyecciones y estrategias. OBI no genera SQL ni respuestas: ChatGPT/Claude entiende contexto, crea SQL, solicita resultados, interpreta y presenta. No se modifica el CRM ni se consume obligatoriamente una API de IA desde OBI. El piloto es un CRM del propietario en Laravel + Vue con MariaDB remota. No se subirán esquemas ni datos específicos del cliente a este repo público.
+El empresario usa su asistente habitual para consultar su información empresarial vigente y pedir gráficos, informes, proyecciones y estrategias. OBI no genera SQL ni respuestas: ChatGPT/Claude entiende contexto, crea SQL, solicita resultados, interpreta y presenta. No se modifica el CRM ni se consume obligatoriamente una API de IA desde OBI. El primer contexto utiliza una aplicación Laravel y Alpine con una API modular y MariaDB. No se subirán esquemas ni datos específicos del cliente a este repo público.
 
 ## Requisitos
 | ID | Requisito | Resultado verificable |
@@ -27,3 +27,8 @@ La interpretación estadística/estratégica y gráficos pertenecen al asistente
 
 ## Topologías soportadas (D12)
 El servicio es independiente de la ubicación e infraestructura del CRM: misma máquina, servidor remoto del cliente u otro hosting, incluidas varias fuentes heterogéneas por empresa. El primer driver MariaDB soportará destinos locales y remotos autorizados. El dominio de OBI es configuración de despliegue, no dato de negocio ni requisito del núcleo. La fase piloto no equivale a una implementación exclusiva para TraroCRM.
+
+
+## D20 · Analítica empresarial general
+
+El empresario puede consultar cualquier entidad de negocio habilitada, pedir una ficha identificable, relacionar módulos, obtener listados completos por páginas o solicitar estadísticas. El asistente elige la unidad, genera el SQL y presenta resultados y estimaciones. El servicio entrega contexto y ejecuta consultas de lectura. Las tarjetas existentes sirven de contraste. Ninguna fija el universo del producto. La documentación y los ejemplos del piloto no imponen reglas al negocio real.
