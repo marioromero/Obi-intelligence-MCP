@@ -6,7 +6,7 @@
   "phase": "INTEGRATION",
   "status": "BLOCKED",
   "next_actor": "OWNER",
-  "next_action": "OBI-080 · Disponer de un lector MariaDB dedicado y verificar sus permisos efectivos de solo lectura por columna. La inspección desde el panel ya está hecha. No usar la cuenta de la aplicación ni enviar secretos por chat.",
+  "next_action": "OBI-080 · Solicitar al administrador MariaDB del hosting la ejecución del archivo privado OBI080_SELECT.sql sobre el lector local ya creado. No ampliar permisos ni cambiar la clave.",
   "active_task": null,
   "completed": [
     "OBI-000",
@@ -831,14 +831,14 @@
       "tracking": "813 segundos entre commit de control #26 y merge #28 según Git. Sin reintentos de CI de producto. Minutos activos del propietario no medidos."
     },
     "OBI-080": {
-      "status": "PHYSICAL_RECONCILED_PENDING_READER_AND_RELEASE",
+      "status": "READER_CREATED_AWAITING_COLUMN_GRANTS",
       "handoff": "service/docs/handoffs/OBI-080.md",
       "real_access": true,
       "deployment": false,
-      "authorization": "Consulta operativa autorizada en lectura. Detalle empresarial autorizado, sin secretos técnicos ni modificación de la aplicación. Una autorización de consulta no equivale a publicar la conexión.",
-      "phase_review": "SOURCE_INSPECTION_AND_OFFLINE_CATALOG",
+      "authorization": "El propietario entregó OBI-080_Activar_Fuente_Real_y_Validar.md. Autoriza la cuenta lectora exclusiva, SELECT por columna, publicación compatible en el subdominio existente, contexto privado 0.4 y aceptación real en la cuenta autorizada. Mantener identidad OAuth, aislamiento y reversión. Sin alterar CRM, sus cuentas, datos, esquemas o infraestructura. Incluye corrección equivalente de OBI-080 solo tras revisión y CI del SHA sustituto.",
+      "phase_review": "PRIVATE_HOST_PREFLIGHT",
       "live_metadata": "DIRECT_READ_ONLY_AND_RECONCILED",
-      "draft": "PRIVATE_V0.4_VALIDATED_OFFLINE",
+      "draft": "PRIVATE_V0.4_STAGED_VALIDATED_NOT_ACTIVE",
       "product_changed": true,
       "previous_candidate": {
         "pr": 31,
@@ -849,12 +849,12 @@
         ]
       },
       "evidence": "Contraste directo de los esquemas, vistas, columnas, dominios, índices y relaciones frente al código y al diccionario. Referencias agregadas del panel reproducidas en el origen, con evidencia privada de solapamiento de períodos y límites de atribución. Catálogo v2 revisado localmente mediante el validador del producto, incluyendo ejemplos, índice, entidades y temas paginados. Sin transferencia de estructuras empresariales, cifras o consultas privadas al repositorio.",
-      "access_channel": "CPANEL_PHPMYADMIN_READ_ONLY_QUERIES",
+      "access_channel": "CPANEL_TERMINAL_AND_PHPMYADMIN",
       "obi_real_source_active": false,
       "direct_database_access": true,
       "scope": "D20",
       "inventory_location": "Paquete privado OBI-080 revisión 0.4 en los archivos del propietario. La configuración operativa se mantiene fuera del repositorio. La copia privada no es una instalación.",
-      "functional_acceptance": "SOURCE_REFERENCE_MATCHED_PENDING_REAL_OBI_CLIENT",
+      "functional_acceptance": "SOURCE_REFERENCE_MATCHED_REAL_OBI_PENDING_GRANTS_AND_DEPLOYMENT",
       "control_pr": 31,
       "control_merge": "83ccd827b8cee2598ab142bf0b1e8faf1a0ac33e",
       "control_head": "4f9ea76ad3fd0dec42a341508ebe2e7b6cf5b08e",
@@ -864,7 +864,7 @@
       ],
       "authorization_git": "OBI-080_Autorizacion_Integracion_Autonoma.md. El propietario autoriza a ARCH y DEV a crear, revisar, actualizar e integrar en main el PR 31 y los de despacho, producto, correcciones, pruebas, documentación y evidencia de esta etapa tras verificar cada candidato exacto y pasar todos los controles. Sin fuerza ni omisión de protecciones. No incluye desplegar, alterar infraestructura, datos o CRM ni modificar otros proyectos.",
       "contract": "service/docs/context-v2.md",
-      "release_authorization": false,
+      "release_authorization": true,
       "architecture_review": "ARCH y DEV en fases del mismo ejecutor. Revisión de los 36 archivos de producto bajo service/, sin modificar gates. Se verificaron bases, padres y árboles en los tres merges. Perfil de lectura aislado, permisos por columna, sintaxis resuelta por ámbito, parámetros, expiración, orden y límites. Se conservan OAuth y los contratos anteriores.",
       "history": [
         {
@@ -1038,6 +1038,49 @@
           ],
           "tree_verified": true,
           "tree": "35a2c511f58f7e6fa1dd1df35fbbc70c7b4c83e2"
+        },
+        {
+          "pr": 35,
+          "stage": "PHYSICAL_RECONCILIATION",
+          "base": "3016b39658d359f2acf8b01e6f59ed203c7d6b3c",
+          "head": "c168a0db726a58cea8951a0768b3efa4ba7ed74b",
+          "merge": "2d8b7969df882ec09b7f5eb4cf25039cc31070bc",
+          "pr_runs": [
+            [
+              "verify",
+              "success",
+              53067613127
+            ],
+            [
+              "MariaDB 11.8 synthetic integration",
+              "success",
+              53067613193
+            ],
+            [
+              "service",
+              "success",
+              53067613193
+            ]
+          ],
+          "main_runs": [
+            [
+              "verify",
+              "success",
+              53067759179
+            ],
+            [
+              "MariaDB 11.8 synthetic integration",
+              "success",
+              53067759238
+            ],
+            [
+              "service",
+              "success",
+              53067759238
+            ]
+          ],
+          "tree_verified": true,
+          "tree": "11eab6caa8f85ce993143c0d3a951802f3549345"
         }
       ],
       "local": "PHP 8.4.27. validate, 5 pruebas de harness, scope y verify en el candidato exacto. Lint, Pint, composer validate --strict y plataforma correctos. Transporte con socket en CI. MariaDB 11.8.9 local sin red para pruebas de sintaxis sobre vistas vacías.",
@@ -1048,12 +1091,24 @@
         "result": "La prueba de tamaño del lector detectó que el indicador de orden se agregaba después de contar bytes. Corrección limitada al lector. Se conserva la prueba original. Ningún merge del candidato fallido."
       },
       "tracking": "Un ciclo de corrección de CI en producto. 1280 segundos entre el candidato D20 y la integración de producto según Git. Minutos activos del propietario no medidos.",
-      "limitations": "Consultas de lectura desde el panel del propietario. Esta sesión no representa los permisos de un lector dedicado. La fuente de OBI sigue en el piloto. Se documentaron diferencias de tipos, enlaces, zona horaria, intercalaciones y coste de consultas. Los campos técnicos mixtos pendientes quedan fuera del candidato. No hubo escrituras en el CRM, cambios de privilegios, instalación ni aceptación en el cliente real.",
+      "limitations": "El lector autentica con USAGE solamente. MariaDB devuelve 1142 ante una proyección sin filas. La sesión de administración del panel no puede delegar SELECT a nivel global, de esquema, tabla ni columna. La interfaz UAPI ofrece asignación por base, incompatible con el perfil. El servicio público sigue en el piloto.",
       "remaining": [
-        "Verificar un lector dedicado de mínimos privilegios, acceso por columna y dependencias de las vistas. Comparar el resultado de obi:structure con la revisión privada y resolver cualquier diferencia antes de activarla.",
-        "Publicación posterior con autorización por SHA y entorno, preflight, respaldos, restauración verificada, conservación de identidad y actualización de herramientas.",
-        "Validar preguntas naturales en el cliente contra referencias del mismo corte, incluyendo detalle paginado, relaciones y fechas. Mantener la etapa abierta hasta comprobarlo."
-      ]
+        "Tras la intervención del hosting comprobar la identidad local, USAGE, concesiones exactas por columna, PUBLIC, vistas y comparación efectiva mediante obi:structure. Mantener la fuente real sin publicar si hay diferencias.",
+        "Actualizar respaldo consistente al abrir la ventana. El candidato usa una copia aislada del control. Antes de conmutar enlazar al control vigente y verificar revocaciones, identidad y configuración. Importar, revisar, aprobar y activar la versión exacta. Preservar la ruta de retorno.",
+        "Verificar autenticación, denegaciones y catálogo real. Actualizar las firmas una vez y validar preguntas naturales y paginación contra el mismo corte en un chat nuevo. Mantener la etapa abierta hasta la aceptación."
+      ],
+      "host_preflight": {
+        "approved_sha": "2d8b7969df882ec09b7f5eb4cf25039cc31070bc",
+        "service_tree": "1ba925945346f0b7c6eed2c397594a792549fe5b",
+        "staged_only": true,
+        "deployed_sha": null,
+        "previous_service_active": true,
+        "identity": "Principal existente comprobado contra el perfil de la cuenta. Sin alta ni renovación OAuth.",
+        "backup": "Versión y configuración privadas verificadas. Copia SQLite consistente mediante API y restauración en memoria con integridad y claves foráneas correctas. No restaurar copias antiguas sobre revocaciones posteriores.",
+        "candidate": "Comprobados archivo de entrega, manifiesto, dependencias fijadas, plataforma PHP 8.3, arranque aislado y lectura del catálogo v2 en el hosting. Directorio privado separado de las raíces web y credencial generada únicamente en el servidor.",
+        "reader": "Cuenta dedicada local creada mediante UAPI. Autenticación por socket comprobada en MariaDB 11.4. Acceso a datos denegado. Script de SELECT por columna derivado de la selección privada y comparado antes de entregar. Ningún permiso amplio concedido.",
+        "public_probe": "Petición MCP anónima rechazada con HTTP 401 en la versión anterior. La consulta autenticada de fuentes muestra únicamente el piloto. Sin aceptación empresarial por MCP."
+      }
     }
   },
   "infrastructure_policy": {
