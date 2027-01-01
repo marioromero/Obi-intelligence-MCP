@@ -55,7 +55,7 @@ final class MariaReader implements ReadAdapter
                 try {
                     $stmt->execute($args);
 
-                    return $this->result($stmt, $profile->limits, $start) + ['ordered' => $ordered];
+                    return $this->result($stmt, $profile->limits, $start, $profile->analytics ? $ordered : null);
                 } finally {
                     $stmt->closeCursor();
                 }
@@ -97,7 +97,7 @@ final class MariaReader implements ReadAdapter
         });
     }
 
-    private function result(PDOStatement $stmt, array $limits, int $start): array
+    private function result(PDOStatement $stmt, array $limits, int $start, ?bool $ordered): array
     {
         $columns = [];
         for ($i = 0; $i < $stmt->columnCount(); $i++) {
@@ -105,6 +105,9 @@ final class MariaReader implements ReadAdapter
             $columns[] = ['name' => $meta['name'], 'type' => $meta['native_type']];
         }
         $result = ['columns' => $columns, 'rows' => [], 'row_count' => 0, 'truncated' => false, 'duration_ms' => 0, 'bytes' => 0];
+        if ($ordered !== null) {
+            $result['ordered'] = $ordered;
+        }
         $size = 0;
         while (($row = $stmt->fetch(PDO::FETCH_NUM)) !== false) {
             if (hrtime(true) - $start > $limits['seconds'] * 1e9) {
