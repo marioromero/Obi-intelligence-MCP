@@ -6,7 +6,7 @@
   "phase": "INTEGRATION",
   "status": "ACTIVE",
   "next_actor": "OC",
-  "next_action": "OBI-080 · Implementar D21 en el lector v2. Comprobar el alcance de los dos modos con MariaDB antes de configurar el lector dedicado y continuar la activación autorizada.",
+  "next_action": "OBI-080 · Aplicar D21 en service/ desde el despacho de producto, con pruebas de proyección del lector y sin cambios en el harness.",
   "active_task": "OBI-080",
   "completed": [
     "OBI-000",
@@ -836,7 +836,7 @@
       "real_access": true,
       "deployment": false,
       "authorization": "El propietario entregó OBI-080_Activar_Fuente_Real_y_Validar.md. Autoriza la cuenta lectora exclusiva, SELECT por columna, publicación compatible en el subdominio existente, contexto privado 0.4 y aceptación real en la cuenta autorizada. Mantener identidad OAuth, aislamiento y reversión. Sin alterar CRM, sus cuentas, datos, esquemas o infraestructura. Incluye corrección equivalente de OBI-080 solo tras revisión y CI del SHA sustituto.",
-      "phase_review": "D21",
+      "phase_review": "D21_PRODUCT_DISPATCH",
       "live_metadata": "DIRECT_READ_ONLY_AND_RECONCILED",
       "draft": "PRIVATE_V0.4_STAGED_VALIDATED_NOT_ACTIVE",
       "product_changed": true,
@@ -1124,6 +1124,49 @@
           ],
           "tree_verified": true,
           "tree": "0aac22ac26ef1838b71a69333b2d8a995e43ecee"
+        },
+        {
+          "pr": 37,
+          "stage": "D21",
+          "base": "ebec82e65da57587692e15bfbd59cc6070e43bc3",
+          "head": "259579f5b4502fef3848cbf4ae6e1291d087d2c4",
+          "merge": "b1092a2a65072f2eac4ff039c5d04a8041a4c2c4",
+          "pr_runs": [
+            [
+              "verify",
+              "success",
+              53082835362
+            ],
+            [
+              "MariaDB 11.8 synthetic integration",
+              "success",
+              53082835349
+            ],
+            [
+              "service",
+              "success",
+              53082835349
+            ]
+          ],
+          "main_runs": [
+            [
+              "verify",
+              "success",
+              53084106663
+            ],
+            [
+              "service",
+              "success",
+              53084106720
+            ],
+            [
+              "MariaDB 11.8 synthetic integration",
+              "success",
+              53084106720
+            ]
+          ],
+          "tree_verified": true,
+          "tree": "e668dbd3e7a60109f7bf0696709bba4ea6cc4532"
         }
       ],
       "local": "PHP 8.4.27. validate, 5 pruebas de harness, scope y verify en el candidato exacto. Lint, Pint, composer validate --strict y plataforma correctos. Transporte con socket en CI. MariaDB 11.8.9 local sin red para pruebas de sintaxis sobre vistas vacías.",
