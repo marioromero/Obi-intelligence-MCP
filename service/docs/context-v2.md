@@ -11,14 +11,24 @@ En la instalación individual hay una fuente por perfil. Varias bases de la mism
 1. Comprobar el candidato exacto, la autorización de publicación, PHP y sus extensiones, almacenamiento privado, aislamiento de las raíces web y módulos de MariaDB. Respaldar la versión anterior, las ubicaciones de configuración y claves y una copia consistente de las bases de control y OAuth. Verificar restauración sin emitir credenciales nuevas. Aplicar el procedimiento de [operaciones](../../docs/specs/OPERATIONS.md).
 2. Usar el entorno de servicio restringido `staging` con HTTPS, el mismo emisor y URL, OAuth activo, depuración, demostración y tokens de staging desactivados. Retirar del entorno efectivo la selección del piloto y los perfiles o endpoints manuales incompatibles. Conservar la configuración anterior en el respaldo. No cambiar variables del sistema de origen.
 3. Inspeccionar en privado los esquemas, tablas, vistas, definidores, funciones usadas por las vistas, filtros y claves. Una vista actualizable solo es apta si sus dependencias y proyecciones son de lectura segura. Una columna JSON, una bitácora o un ajuste que mezcle credenciales con otros atributos requiere verificar su contenido antes de incluirla. Los nombres por sí solos no bastan. El lector de OBI no debe usar la cuenta de escritura de la aplicación.
-4. Usar un lector dedicado, sin roles ni privilegios efectivos adicionales. Solo se admite USAGE y SELECT de las columnas exactas de cada objeto. Se contrasta también PUBLIC. No conceder acceso global, por base o al objeto entero. Para un servidor remoto se exige TLS con validación de CA e identidad y cuenta con REQUIRE SSL. Hay transporte local por socket o loopback. Usar la misma configuración de transporte probada en [OBI-075](handoffs/OBI-075.md).
+4. Usar un lector dedicado, sin roles ni privilegios efectivos adicionales. Verificar la identidad y el host exactos. Se admite USAGE junto con SELECT según el modo elegido. Comprobar también PUBLIC. Rechazar permisos globales, GRANT OPTION y mezclas de modos. Para un servidor remoto se exige TLS con validación de CA e identidad y cuenta con REQUIRE SSL. Hay transporte local por socket o loopback. Usar la misma configuración de transporte probada en [OBI-075](handoffs/OBI-075.md).
 5. Mantener `OBI_CONTEXT_DIRECTORY` fuera de todas las raíces declaradas en `OBI_CONTEXT_WEB_ROOTS`. Directorio 0700 y ficheros privados 0600, sin enlaces. Guardar la credencial de la cuenta dedicada como cadena JSON de 64 dígitos hexadecimales en minúscula generados a partir de 32 bytes aleatorios en `reader.json`. Si corresponde, instalar allí también `ca.pem`. No guardar credenciales en el catálogo, SQL, logs ni parámetros de comandos.
+
+### Permisos del lector
+
+Elegir el modo en la configuración privada antes del alta. La selección forma parte de la vinculación del contexto. Un cambio exige revisar y activar una versión nueva. Un error de permisos detiene la lectura.
+
+- `columns` conserva la vinculación histórica y es el valor predeterminado. MariaDB debe conceder SELECT únicamente sobre las columnas indicadas de cada tabla o vista.
+- `schema` requiere el perfil analítico v2. En cPanel, seleccionar el lector dedicado en la gestión de bases de datos y asignarle únicamente SELECT en cada base representada en el mapa de columnas. La base inicial debe formar parte del conjunto. Comprobar con la cuenta lectora los permisos y las bases visibles. En permisos por base, MariaDB interpreta los guiones bajos como comodines incluso entre comillas de identificador. Cada uno debe aparecer escapado como `\_` en SHOW GRANTS. Un patrón más amplio, un permiso faltante u otra base visible aparte de information_schema impide el alta y la ejecución.
+
+Con `schema` la credencial permite leer directamente todas las tablas, vistas y columnas de esas bases, incluidas las que se agreguen después. Guardarla exclusivamente en el servidor. OBI restringe la exportación, el contexto y el SQL al mapa aprobado. Un asterisco se expande a los campos habilitados en su ámbito. Esta protección depende también de que cada vista y campo compuesto seleccionado tenga contenido empresarial revisado. Verificar de nuevo tras cambios de definición.
 
 ### Diferencias respecto del piloto
 
 | Variable | Uso |
 | --- | --- |
 | OBI_INSTALL_PROFILE | analytics-mariadb-v2 |
+| OBI_DB_GRANT_MODE | columns o schema, según el permiso físico verificado |
 | OBI_DB_SCHEMA | Base inicial de la sesión |
 | OBI_DB_USER y OBI_DB_ACCOUNT_HOST | Lector y host efectivo de su cuenta |
 | OBI_DB_COLUMNS_FILE | Nombre simple de archivo privado, por ejemplo columns.json. En este modo dejar sin definir OBI_DB_COLUMNS. El mapa tiene la forma `{"lab.readings":["id","observed_at","value"]}`. Mantener orden de objetos y campos. |
@@ -42,7 +52,7 @@ php artisan obi:context approve "$VERSION"
 php artisan obi:context activate "$VERSION"
 ```
 
-La exportación contiene metadatos de columnas visibles. No incluye muestras, definiciones de vistas, índices ni garantías de cardinalidad. Conciliar con el inventario de la instalación antes de aprobar. Confirmar el resumen de revisión sobre el archivo exacto. El contexto activo caduca a los 90 días. Un cambio de configuración, columnas o credencial exige revisar nuevamente la vinculación. Si el perfil no coincide se deniega la lectura. La comparación estructural no detecta un cambio de lógica de vista que conserve su forma.
+La exportación contiene metadatos de las columnas seleccionadas y verificadas. No incluye muestras, definiciones de vistas, índices ni garantías de cardinalidad. Conciliar con el inventario de la instalación antes de aprobar. Confirmar el resumen de revisión sobre el archivo exacto. El contexto activo caduca a los 90 días. Un cambio de configuración, columnas o credencial exige revisar nuevamente la vinculación. Si el perfil no coincide se deniega la lectura. La comparación estructural no detecta un cambio de lógica de vista que conserve su forma.
 
 ## Diccionario privado
 

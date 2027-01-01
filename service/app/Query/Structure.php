@@ -79,6 +79,10 @@ final class Structure
                         || ! in_array($nullable, ['YES', 'NO'], true) || ! is_string($physical) || $physical === '') {
                         throw new RuntimeException;
                     }
+                    // A schema reader sees other physical fields, including types outside the catalog.
+                    if ($profile->grantMode === 'schema' && ! in_array($column, $profile->columns[$relation], true)) {
+                        continue;
+                    }
                     $kinds[$relation] = match ($kind) {
                         'BASE TABLE', 'SYSTEM VERSIONED' => 'table',
                         'VIEW' => 'view',

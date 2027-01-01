@@ -141,6 +141,79 @@ final class AnalyticsReaderProfileTest extends OAuthTestCase
         }
     }
 
+    public function test_schema_mode_is_explicit_and_changes_the_context_binding(): void
+    {
+        $id = $this->source(['entries' => ['id']])['id'];
+        $default = ReaderProfile::resolve($id);
+        $this->assertSame('columns', $default->grantMode);
+        $this->assertArrayNotHasKey('grant_mode', Installation::profile($id));
+        config(['installation.grant_mode' => 'columns']);
+        $this->assertSame($default->binding, ReaderProfile::resolve($id)->binding);
+        config(['installation.grant_mode' => 'schema']);
+        $profile = ReaderProfile::resolve($id);
+        $this->assertSame('schema', $profile->grantMode);
+        $this->assertNotSame($default->binding, $profile->binding);
+
+        $usage = 'GRANT USAGE ON *.* TO reviewer@localhost';
+        $schema = 'GRANT SELECT ON ledger.* TO reviewer@localhost';
+        $column = 'GRANT SELECT (id) ON ledger.entries TO reviewer@localhost';
+        ColumnGrants::verify($profile, [$usage, $schema]);
+        $this->denied(fn () => ColumnGrants::verify($profile, [$usage, $column]));
+        $this->denied(fn () => ColumnGrants::verify($default, [$usage, $schema]));
+        config(['installation.profile' => 'synthetic-mariadb-v1']);
+        $this->denied(fn () => ReaderProfile::resolve($id));
+        config(['installation.profile' => 'analytics-mariadb-v2']);
+        foreach (['', 'SCHEMA', ' schema', 'auto', 'table', false, 1, null] as $invalid) {
+            config(['installation.grant_mode' => $invalid]);
+            $this->denied(fn () => ReaderProfile::resolve($id));
+        }
+    }
+
+    public function test_schema_mode_requires_the_default_database_in_the_projection(): void
+    {
+        $id = $this->source(['calendar.entries' => ['id']])['id'];
+        $this->assertSame(['calendar'], ReaderProfile::resolve($id)->schemas());
+        config(['installation.grant_mode' => 'schema']);
+        $this->denied(fn () => ReaderProfile::resolve($id));
+        config(['installation.schema' => 'calendar']);
+        $profile = ReaderProfile::resolve($id);
+        $this->assertSame(['calendar'], $profile->schemas());
+        ColumnGrants::verify($profile, ['GRANT USAGE ON *.* TO reviewer@localhost', 'GRANT SELECT ON calendar.* TO reviewer@localhost']);
+    }
+
+    public function test_schema_grants_are_exact_including_quoted_patterns_and_account(): void
+    {
+        $id = $this->source(['entries' => ['id'], 'cp_work_log.events' => ['id'], 'cp_work_log.links' => ['id']])['id'];
+        config(['installation.grant_mode' => 'schema']);
+        $profile = ReaderProfile::resolve($id);
+        $this->assertEqualsCanonicalizing(['ledger', 'cp_work_log'], $profile->schemas());
+        $account = "\x60reviewer\x60@\x60localhost\x60";
+        $usage = "GRANT USAGE ON *.* TO $account";
+        $first = "GRANT SELECT ON \x60ledger\x60.* TO $account";
+        $second = "GRANT SELECT ON \x60cp\\_work\\_log\x60.* TO $account";
+        ColumnGrants::verify($profile, [$second, $usage, $first]);
+        foreach (['cp_work_log', 'cp\\_work_log', 'cp\\\\_work\\_log', 'cp\\_work\\_log%', 'cp%log',
+            'cp\\_work\\_log2', 'Cp\\_work\\_log', 'cp\\_work\\_log.*', 'other'] as $invalid) {
+            $line = "GRANT SELECT ON \x60$invalid\x60.* TO $account";
+            $this->denied(fn () => ColumnGrants::verify($profile, [$usage, $first, $line]));
+        }
+        foreach ([[$first, $second], [$usage, $first], [$usage, $first, $first],
+            [$usage, $usage, $first, $second], [$usage, $first, $second, $second],
+            [$usage, $first, $second.' WITH GRANT OPTION'],
+            [$usage.' WITH GRANT OPTION', $first, $second],
+            [$usage.' REQUIRE SSL', $first, $second],
+            [$usage, $first, str_replace('reviewer', 'other', $second)],
+            [$usage, $first, str_replace('localhost', '%', $second)],
+            [str_replace('localhost', '127.0.0.1', $usage), $first, $second],
+            [$usage, $first, str_replace('SELECT', 'SELECT, INSERT', $second)]] as $grants) {
+            $this->denied(fn () => ColumnGrants::verify($profile, $grants));
+        }
+        foreach (['SELECT ON *.*', 'SELECT ON archive.*', 'SELECT ON ledger.entries',
+            'SELECT (id) ON ledger.entries', 'UPDATE ON ledger.*', 'FILE ON *.*', 'analyst'] as $extra) {
+            $this->denied(fn () => ColumnGrants::verify($profile, [$usage, $first, $second, "GRANT $extra TO $account"]));
+        }
+    }
+
     private function metadata(array $params, array $rows): PDOStatement
     {
         $stmt = $this->createMock(PDOStatement::class);
