@@ -4,10 +4,10 @@
   "repository": "marioromero/Obi-intelligence-MCP",
   "default_branch": "main",
   "phase": "INTEGRATION",
-  "status": "ACTIVE",
-  "next_actor": "OC",
-  "next_action": "Implementar D20 en service/ sobre este despacho. Verificar el alcance y ambas versiones con pruebas de producto e integración. La publicación de Git no cambia el CRM ni autoriza despliegue.",
-  "active_task": "OBI-080",
+  "status": "BLOCKED",
+  "next_actor": "OWNER",
+  "next_action": "OBI-080 · Habilitar en el entorno de ejecución el canal MCP de MariaDB para contrastar metadatos en lectura. El consentimiento para inspeccionar ya existe. No se solicitan credenciales. La identidad activa de OBI solo muestra el piloto.",
+  "active_task": null,
   "completed": [
     "OBI-000",
     "OBI-010",
@@ -831,15 +831,15 @@
       "tracking": "813 segundos entre commit de control #26 y merge #28 según Git. Sin reintentos de CI de producto. Minutos activos del propietario no medidos."
     },
     "OBI-080": {
-      "status": "GENERAL_ANALYTICS_DISPATCH",
+      "status": "PRODUCT_INTEGRATED_PENDING_PHYSICAL_RECONCILIATION",
       "handoff": "service/docs/handoffs/OBI-080.md",
       "real_access": true,
       "deployment": false,
       "authorization": "Consulta operativa autorizada en lectura. Detalle empresarial autorizado, sin secretos técnicos ni modificación de la aplicación. Una autorización de consulta no equivale a publicar la conexión.",
-      "phase_review": "SOURCE_UI_AND_OWNER_DICTIONARY",
+      "phase_review": "PRODUCT_AND_PUBLIC_EVIDENCE",
       "live_metadata": "OWNER_DICTIONARY_ONLY",
-      "draft": "PRIVATE_V0.3_CANDIDATE",
-      "product_changed": false,
+      "draft": "PRIVATE_V0.3_VALIDATED_OFFLINE",
+      "product_changed": true,
       "previous_candidate": {
         "pr": 31,
         "sha": "7c9d2eddb7cf04cdedc3d382faddf4c580d0a85c",
@@ -848,7 +848,7 @@
           53050306462
         ]
       },
-      "evidence": "Se contrastaron las vistas de producción con dos revisiones de código. Los agregados anuales y mensuales se cotejaron con el listado mediante filtros temporales. Se constató un solapamiento al acumular períodos. Formato validado localmente. Pendientes la verificación de la fuente y la comparación independiente por OBI.",
+      "evidence": "Paquete privado OBI-080 revisión 0.3 en los archivos del propietario. Inventario de código, vistas y reglas, conciliador, matriz de aceptación. Recorrido completo de índices, entidades y temas del candidato, más 14 ejemplos en laboratorio sin filas. Referencias independientes de interfaz y diccionario aportado. No acreditan cobertura física de las tablas ni resultados empresariales por OBI.",
       "access_channel": "AUTHORIZED_CRM_UI_READ_ONLY",
       "obi_real_source_active": false,
       "direct_database_access": false,
@@ -862,7 +862,155 @@
         53061374021,
         53061374044
       ],
-      "authorization_git": "OBI-080_Autorizacion_Integracion_Autonoma.md. El propietario autoriza a ARCH y DEV a crear, revisar, actualizar e integrar en main el PR 31 y los de despacho, producto, correcciones, pruebas, documentación y evidencia de esta etapa tras verificar cada candidato exacto y pasar todos los controles. Sin fuerza ni omisión de protecciones. No incluye desplegar, alterar infraestructura, datos o CRM ni modificar otros proyectos."
+      "authorization_git": "OBI-080_Autorizacion_Integracion_Autonoma.md. El propietario autoriza a ARCH y DEV a crear, revisar, actualizar e integrar en main el PR 31 y los de despacho, producto, correcciones, pruebas, documentación y evidencia de esta etapa tras verificar cada candidato exacto y pasar todos los controles. Sin fuerza ni omisión de protecciones. No incluye desplegar, alterar infraestructura, datos o CRM ni modificar otros proyectos.",
+      "contract": "service/docs/context-v2.md",
+      "release_authorization": false,
+      "architecture_review": "ARCH y DEV en fases del mismo ejecutor. Revisión de los 36 archivos de producto bajo service/, sin modificar gates. Se verificaron bases, padres y árboles en los tres merges. Perfil de lectura aislado, permisos por columna, sintaxis resuelta por ámbito, parámetros, expiración, orden y límites. Se conservan OAuth y los contratos anteriores.",
+      "history": [
+        {
+          "pr": 31,
+          "stage": "D20",
+          "base": "caa059a678ae1092f4e6387eb077700d5b0d6643",
+          "head": "4f9ea76ad3fd0dec42a341508ebe2e7b6cf5b08e",
+          "merge": "83ccd827b8cee2598ab142bf0b1e8faf1a0ac33e",
+          "pr_runs": [
+            [
+              "verify",
+              "success",
+              53061374044
+            ],
+            [
+              "service",
+              "success",
+              53061374021
+            ],
+            [
+              "MariaDB 11.8 synthetic integration",
+              "success",
+              53061374021
+            ]
+          ],
+          "main_runs": [
+            [
+              "service",
+              "success",
+              53062915628
+            ],
+            [
+              "MariaDB 11.8 synthetic integration",
+              "success",
+              53062915628
+            ],
+            [
+              "verify",
+              "success",
+              53062915503
+            ]
+          ],
+          "tree_verified": true,
+          "tree": "e1447d0379886f7d6fe2f16312054ba58af3ce2a"
+        },
+        {
+          "pr": 32,
+          "stage": "DISPATCH",
+          "base": "83ccd827b8cee2598ab142bf0b1e8faf1a0ac33e",
+          "head": "4efbe7b5db557c725704b01951581573e660508e",
+          "merge": "a421f80e98ee2fe128e4872935709d0f50169c53",
+          "pr_runs": [
+            [
+              "verify",
+              "success",
+              53063053045
+            ],
+            [
+              "service",
+              "success",
+              53063053012
+            ],
+            [
+              "MariaDB 11.8 synthetic integration",
+              "success",
+              53063053012
+            ]
+          ],
+          "main_runs": [
+            [
+              "verify",
+              "success",
+              53063178156
+            ],
+            [
+              "MariaDB 11.8 synthetic integration",
+              "success",
+              53063178212
+            ],
+            [
+              "service",
+              "success",
+              53063178212
+            ]
+          ],
+          "tree_verified": true,
+          "tree": "e468d4bdc590324b614f31350046e29dde90b7b8"
+        },
+        {
+          "pr": 33,
+          "stage": "PRODUCT",
+          "base": "a421f80e98ee2fe128e4872935709d0f50169c53",
+          "head": "8c7d64d8ee063a83f4dc644db880d0c3304dd40d",
+          "merge": "f6a0833f9aa4ec0aa374843d3e71340dbbfd659a",
+          "pr_runs": [
+            [
+              "verify",
+              "success",
+              53063681888
+            ],
+            [
+              "service",
+              "success",
+              53063681842
+            ],
+            [
+              "MariaDB 11.8 synthetic integration",
+              "success",
+              53063681842
+            ]
+          ],
+          "main_runs": [
+            [
+              "service",
+              "success",
+              53063858710
+            ],
+            [
+              "MariaDB 11.8 synthetic integration",
+              "success",
+              53063858710
+            ],
+            [
+              "verify",
+              "success",
+              53063858666
+            ]
+          ],
+          "tree_verified": true,
+          "tree": "34c1a7aaacf219a76a82830a1166dd3c61b17ef7"
+        }
+      ],
+      "local": "PHP 8.4.27. validate, 5 pruebas de harness, scope y verify en el candidato exacto. Lint, Pint, composer validate --strict y plataforma correctos. Transporte con socket en CI. MariaDB 11.8.9 local sin red para pruebas de sintaxis sobre vistas vacías.",
+      "ci_results": "Producto #33 corregido y main verificados con PHP 8.3.38. 80 pruebas con 3032 aserciones y 9 pruebas de integración con MariaDB 11.8 y 1080 aserciones. 5 pruebas de harness en main. La integración incluye grants, OAuth preexistente, página de detalle, aislamiento y denegaciones de escritura.",
+      "ci_correction": {
+        "head": "25464f079802b4b8103694c3f455d493953e40ed",
+        "run": 53063430905,
+        "result": "La prueba de tamaño del lector detectó que el indicador de orden se agregaba después de contar bytes. Corrección limitada al lector. Se conserva la prueba original. Ningún merge del candidato fallido."
+      },
+      "tracking": "Un ciclo de corrección de CI en producto. 1280 segundos entre el candidato D20 y la integración de producto según Git. Minutos activos del propietario no medidos.",
+      "limitations": "La fuente visible de OBI es sintética. Sin canal directo de metadatos en esta sesión. Conciliar estructura, zonas, permisos reales y definidores con lector dedicado. No usar cuenta de escritura. Páginas en transacciones separadas. No se ha desplegado ni validado el producto en el cliente real.",
+      "remaining": [
+        "Contrastar inventario de código y diccionario con la instalación y una identidad dedicada de lectura. No cambiar el CRM.",
+        "Publicación posterior con autorización por SHA y entorno, preflight, respaldos, restauración verificada, conservación de identidad y actualización de herramientas.",
+        "Aceptación empresarial con consultas naturales en el cliente, comparadas a igual corte. Para otra modificación de producto emitir despacho limpio."
+      ]
     }
   },
   "infrastructure_policy": {
