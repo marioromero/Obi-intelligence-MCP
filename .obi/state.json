@@ -3,10 +3,10 @@
   "harness_version": "1.0.0",
   "repository": "marioromero/Obi-intelligence-MCP",
   "default_branch": "main",
-  "phase": "INTEGRATION",
-  "status": "BLOCKED",
-  "next_actor": "OWNER",
-  "next_action": "OBI-080 · Actualizar una vez las herramientas de la instalación existente y validar las preguntas naturales en un chat nuevo de la cuenta autorizada. Sin reinstalar identidad ni cambiar la fuente.",
+  "phase": "RELEASE",
+  "status": "READY",
+  "next_actor": "ARCH",
+  "next_action": "OBI-090 · Preparar el despacho operativo desde la integración del cierre de OBI-080. Incluir instalación reproducible, verificación, recuperación y renovación antes de vencer el contexto.",
   "active_task": null,
   "completed": [
     "OBI-000",
@@ -18,7 +18,8 @@
     "OBI-050",
     "OBI-060",
     "OBI-070",
-    "OBI-075"
+    "OBI-075",
+    "OBI-080"
   ],
   "runtime": {
     "php": "8.3.38 (CLI, evidencia OWNER)",
@@ -116,7 +117,7 @@
     "hostname": "obi-mcp.trarocrm.cl",
     "document_root": "~/obi-mcp.trarocrm.cl",
     "tls": "OWNER_VERIFIED_CURL_0",
-    "status": "OAUTH_ANALYTICS_V2_ACTIVE_CLIENT_ACCEPTANCE_PENDING",
+    "status": "OAUTH_ANALYTICS_V2_ACTIVE_CLIENT_VERIFIED",
     "private_app_root": "~/apps/obi-mcp",
     "http_probe": 200,
     "note": "Vigente desde la activación de OBI-080 en el mismo subdominio. Las observaciones del piloto a continuación son históricas. Ver integration_reviews.OBI-080.d21_release para el despliegue comprobado y la validación pendiente.",
@@ -831,12 +832,12 @@
       "tracking": "813 segundos entre commit de control #26 y merge #28 según Git. Sin reintentos de CI de producto. Minutos activos del propietario no medidos."
     },
     "OBI-080": {
-      "status": "CLIENT_ACCEPTANCE_PENDING",
+      "status": "PASS_REAL_PRIMARY",
       "handoff": "service/docs/handoffs/OBI-080.md",
       "real_access": true,
       "deployment": true,
       "authorization": "El propietario entregó OBI-080_Activar_Fuente_Real_y_Validar.md. Autoriza la cuenta lectora exclusiva, SELECT por columna, publicación compatible en el subdominio existente, contexto privado 0.4 y aceptación real en la cuenta autorizada. Mantener identidad OAuth, aislamiento y reversión. Sin alterar CRM, sus cuentas, datos, esquemas o infraestructura. Incluye corrección equivalente de OBI-080 solo tras revisión y CI del SHA sustituto.",
-      "phase_review": "D21_DEPLOYED",
+      "phase_review": "D21_CLIENT",
       "live_metadata": "DIRECT_READ_ONLY_AND_RECONCILED",
       "draft": "PRIVATE_V0.4_RECONCILED_R1_ACTIVE",
       "product_changed": true,
@@ -854,7 +855,7 @@
       "direct_database_access": true,
       "scope": "D20+D21",
       "inventory_location": "Paquete privado OBI-080 revisión 0.4 en los archivos del propietario. La configuración operativa se mantiene fuera del repositorio. La copia privada no es una instalación.",
-      "functional_acceptance": "AUTHENTICATED_TOOLS_VERIFIED_NEW_CHAT_PENDING",
+      "functional_acceptance": "REAL_PRIMARY_ACCEPTED",
       "control_pr": 31,
       "control_merge": "83ccd827b8cee2598ab142bf0b1e8faf1a0ac33e",
       "control_head": "4f9ea76ad3fd0dec42a341508ebe2e7b6cf5b08e",
@@ -1296,6 +1297,49 @@
           ],
           "tree_verified": true,
           "tree": "1f78f4b42eba19746cf72873cf78b2c4cd4d0d96"
+        },
+        {
+          "pr": 41,
+          "stage": "D21_ACTIVATION",
+          "base": "d46cae9195f1a85420493b7940ff065e4ef5cf94",
+          "head": "be1441b954a8d6ed7061b52f68b62dfdfc97a13d",
+          "merge": "1a3917792a5311ba5088a061c039fa098a486df9",
+          "pr_runs": [
+            [
+              "verify",
+              "success",
+              53085837159
+            ],
+            [
+              "service",
+              "success",
+              53085837090
+            ],
+            [
+              "MariaDB 11.8 synthetic integration",
+              "success",
+              53085837090
+            ]
+          ],
+          "main_runs": [
+            [
+              "verify",
+              "success",
+              53085926563
+            ],
+            [
+              "MariaDB 11.8 synthetic integration",
+              "success",
+              53085926569
+            ],
+            [
+              "service",
+              "success",
+              53085926569
+            ]
+          ],
+          "tree_verified": true,
+          "tree": "9d56e1c0ab4af0fa57600db02966da16572291de"
         }
       ],
       "local": "PHP 8.4.27. validate, 5 pruebas de harness, scope y verify en el candidato exacto. Lint, Pint, composer validate --strict y plataforma correctos. Transporte con socket en CI. MariaDB 11.8.9 local sin red para pruebas de sintaxis sobre vistas vacías.",
@@ -1306,11 +1350,8 @@
         "result": "La prueba de tamaño del lector detectó que el indicador de orden se agregaba después de contar bytes. Corrección limitada al lector. Se conserva la prueba original. Ningún merge del candidato fallido."
       },
       "tracking": "Un ciclo de corrección de CI en producto. 1280 segundos entre el candidato D20 y la integración de producto según Git. Minutos activos del propietario no medidos.",
-      "limitations": "El modo schema presta al lector acceso físico adicional de lectura en los esquemas seleccionados. La credencial se conserva exclusivamente en el servidor. El catálogo y el compilador aplican en OBI la selección de relaciones y columnas. Las consultas se realizan en transacciones independientes. La sesión de desarrollo conserva descripciones y parámetros anteriores del cliente.",
-      "remaining": [
-        "Actualizar las herramientas del cliente para reconocer la selección de temas, entidades y desplazamiento.",
-        "Validar preguntas abiertas y detalle con continuación nativa en un chat nuevo de la misma cuenta. Contrastar referencias equivalentes y registrar únicamente resultados sanitizados antes de cerrar OBI-080."
-      ],
+      "limitations": "SELECT físico por esquema y proyección aplicada en OBI. Credencial exclusiva del servidor. Las páginas son transacciones independientes. Las fichas pueden cambiar. Una sola consulta simultánea por directorio de contexto. La sesión original conservó descripciones anteriores tras la actualización y las sesiones nuevas recibieron las firmas v2.",
+      "remaining": [],
       "host_preflight": {
         "approved_sha": "2d8b7969df882ec09b7f5eb4cf25039cc31070bc",
         "service_tree": "1ba925945346f0b7c6eed2c397594a792549fe5b",
@@ -1351,9 +1392,24 @@
         "reader_checks": "Diez consultas de lectura correctas en MariaDB 11.4.14, con la proyección completa. Los seis controles anuales se reprodujeron por separado y coincidieron con la referencia privada. Se verificaron también JSON, CTE, unión y fechas. La llamada más lenta del ensayo tomó 2079 ms y el máximo medido de SQL fue 142 ms. Sin cambio del límite.",
         "activation": "Nueva copia consistente y restauración de prueba antes de la publicación. Alta, comparación, revisión y activación en transacción sobre el control compartido. Cambio de enlace al servicio aprobado. Conservados el emisor, el cliente OAuth, la cuenta, el enlace de retorno y la configuración anterior. El MCP anónimo rechazó tools/list con HTTP 401.",
         "authenticated": "Desde la conexión existente, get_business_context descubre una sola fuente MariaDB y devuelve versión v2 e índice de temas. execute_query comprobó series sin solapamiento frente al corte anual, cruce con aseguradoras, pagos registrados, saldos por cohorte, agenda, transiciones con ventanas, documentos y detalle individual. Las series filtradas y la distribución por etapa cuadraron con referencias independientes. Una proyección excluida y un intento de bloqueo sin filas dieron SQL_DENIED.",
-        "pagination": "Recorrido real por orden único en seis bloques, sin claves repetidas y con recuento independiente coincidente. En esta sesión se usó OFFSET en SQL ante la firma antigua del cliente. La continuación nativa por page_offset solo está probada en CI. No se presenta esta prueba dirigida como aceptación de preguntas abiertas.",
-        "maintenance": "Antes de la caducidad, exportar y conciliar nuevamente la estructura, revisar e importar una versión nueva del contexto y contrastarla con referencias del mismo corte. Incluir su procedimiento operativo en OBI-090 tras la aceptación."
+        "pagination": "El primer recorrido por OFFSET SQL quedó complementado por un listado real con page_offset nativo. Se mantuvo SQL idéntico, versión, corte y orden por clave única en seis páginas hasta next_offset nulo. Coincidieron total independiente, identificadores distintos y serie mensual. Otro control con límite de una fila por encima del tamaño de página recuperó exactamente la fila final en una segunda llamada.",
+        "maintenance": "Antes de la caducidad, exportar y conciliar nuevamente la estructura, revisar e importar una versión nueva del contexto y contrastarla con referencias del mismo corte. Incluir su procedimiento operativo en OBI-090 tras la aceptación.",
+        "client_validation": {
+          "refresh": "El propietario confirmó la actualización en la aplicación existente. Dos sesiones nuevas de agente en ChatGPT recibieron las firmas v2 desde el inicio. Se usó únicamente el conector autorizado con preguntas en lenguaje natural, sin SQL precargado ni acceso de los agentes de aceptación al código o a los archivos del origen.",
+          "discovery": "Una fuente autorizada y una versión común. Paginación de índice, selección de temas y entidades concretas y continuación del detalle de entidad. No se solicitó una descarga integral del catálogo para responder.",
+          "business": "La serie mensual sin solapamiento y el conteo anual de Inicio coinciden con el contraste independiente. Se comprobó el extremo inclusivo, la distribución por aseguradora y etapa, los casos sin aseguradora y la cardinalidad de los documentos de Técnico frente a las referencias privadas. Se reprodujo la cifra de pagos, distinguiendo monto en ficha y fecha de atribución. La deuda actual se contrastó por separado, sin convertir saldos desconocidos en cero.",
+          "history": "Contraste del último intento con la ficha de un expediente real. Se distinguieron citas sucesivas, postergación prevista y retraso efectivo. En transiciones se separaron eventos y expedientes y se midieron intervalos sin imputar autoría ausente al asignado actual. Otra lectura secuencial confirmó promedios, pares de agenda y saldos.",
+          "concurrency": "Durante lecturas simultáneas hubo respuestas reintentables SOURCE_UNAVAILABLE, coherentes con el único turno de consulta por directorio. Las comprobaciones de continuación y mediana se completaron en serie. El cliente debe serializar y reintentar de forma acotada sin interpretar un error como un resultado vacío.",
+          "target_chat": "Tras actualizar las herramientas, el propietario aportó la respuesta de un chat nuevo de la cuenta objetivo. El total anual de ingresos de casos y cada uno de los doce recuentos mensuales coinciden exactamente con el contraste directo del mismo universo. Se comprobaron sumas trimestrales y semestrales y variaciones redondeadas. Los criterios de Inicio reproducen ese panel y no constituyen un filtro universal. La estacionalidad observada no acredita una causa.",
+          "comparison": "Se comprobó la tabla recibida. El texto pegado incluye la referencia al gráfico, pero no permite certificar la representación visual en el otro cliente."
+        }
       }
+    },
+    "OBI-090": {
+      "status": "PREPARED_NOT_DISPATCHED",
+      "scope": "Entrega operativa de la instalación existente. Documentar instalación repetible desde SHA y lock, selección del modo de lectura, aislamiento de secretos y contextos, respaldo y reversión conservando revocaciones, recuperación de fallos reintentables y señales de salud sin datos de negocio.",
+      "renewal": "Usar la caducidad comunicada por el contexto activo para programar con antelación la exportación y conciliación de la proyección, importación y revisión de huella, aprobación y activación antes de 90 días. Verificar versión nueva y controles equivalentes por MCP. Conservar la versión previa para reimportación verificada, sin reactivar credenciales revocadas.",
+      "limit": "Preparación documental, sin inicio de desarrollo, nueva publicación, cambios de infraestructura ni permisos."
     }
   },
   "infrastructure_policy": {
