@@ -3,6 +3,7 @@
 namespace App\Query;
 
 use App\Context\Catalog;
+use App\Context\Metadata;
 use App\Context\PrivateImport;
 use App\Pilot\PilotMode;
 use App\Registry\Installation;
@@ -13,7 +14,22 @@ use RuntimeException;
 
 final readonly class ReaderProfile
 {
-    private function __construct(private string $sourceId, public string $schema, public string $user, public array $columns, public string $socket, private string $reference, private string $digest, public string $binding, public array $limits, private array $endpoint, public string $accountHost, private ?string $caDigest) {}
+    private function __construct(
+        private string $sourceId,
+        public string $schema,
+        public string $user,
+        public array $columns,
+        public string $socket,
+        private string $reference,
+        private string $digest,
+        public string $binding,
+        public array $limits,
+        private array $endpoint,
+        public string $accountHost,
+        private ?string $caDigest,
+        public bool $analytics,
+        public array $jsonColumns,
+    ) {}
 
     public static function resolve(string $id): self
     {
@@ -21,10 +37,11 @@ final readonly class ReaderProfile
         $endpoint = Installation::endpoint($source->endpoint_ref);
         $profiles = config('readers.profiles');
         $single = Installation::enabled();
+        $analytics = Installation::analytics();
         $profile = Installation::profile($id) ?? [];
         $name = $single ? '/\A[a-zA-Z][a-zA-Z0-9_]{0,31}\z/' : '/\Aobi_[a-z0-9_]{1,28}\z/';
         $schema = $single ? '/\A[a-zA-Z][a-zA-Z0-9_]{0,63}\z/' : '/\Aobi_[a-z0-9_]{1,60}\z/';
-        if ((! $single && $endpoint['mode'] !== 'socket') || count($profile) !== ($single ? 7 : 5)
+        if ((! $single && $endpoint['mode'] !== 'socket') || count($profile) !== ($analytics ? 9 : ($single ? 7 : 5))
             || ($single && ($source->code !== 'company' || $source->driver !== 'mariadb' || $source->endpoint_ref !== 'installation')) || ($profile['credential_ref'] ?? null) !== $source->credential_ref
             || ! preg_match('/\A[a-f0-9]{64}\z/', $profile['digest'] ?? '')
             || ! preg_match($name, $profile['user'] ?? '')
@@ -42,19 +59,53 @@ final readonly class ReaderProfile
                 }
             }
         }
+        if ($analytics && count($profile['columns']) !== count($source->policy['allowlist'])) {
+            throw new RuntimeException;
+        }
         foreach ($profile['columns'] as $table => $columns) {
             if (! in_array($table, $source->policy['allowlist'], true) || ! is_array($columns) || ! array_is_list($columns)
-                || ! $columns || count($columns) > 64 || count(array_unique(array_map('strtolower', $columns))) !== count($columns)) {
+                || ! $columns || count($columns) > ($analytics ? 4096 : 64)) {
                 throw new RuntimeException;
             }
+            $seen = [];
             foreach ($columns as $column) {
-                if (! is_string($column) || ! preg_match('/\A[A-Za-z_][A-Za-z0-9_]{0,63}\z/', $column)) {
+                if (! is_string($column) || ! preg_match('/\A[A-Za-z_][A-Za-z0-9_]{0,63}\z/', $column)
+                    || ($analytics && ! Metadata::safeName($column)) || isset($seen[strtolower($column)])) {
                     throw new RuntimeException;
                 }
+                $seen[strtolower($column)] = true;
             }
         }
 
-        return new self($id, $profile['schema'], $profile['user'], $profile['columns'], $endpoint['path'] ?? '', $source->credential_ref, $profile['digest'], Catalog::binding($source), $source->policy, $endpoint, $profile['account_host'] ?? 'localhost', $profile['ca'] ?? null);
+        $json = [];
+        if ($analytics) {
+            if (! is_array($profile['json_columns']) || ! array_is_list($profile['json_columns'])) {
+                throw new RuntimeException;
+            }
+            foreach ($profile['json_columns'] as $reference) {
+                if (! is_string($reference) || ! ($dot = strrpos($reference, '.')) || isset($json[$reference])
+                    || ! in_array(substr($reference, $dot + 1), $profile['columns'][substr($reference, 0, $dot)] ?? [], true)) {
+                    throw new RuntimeException;
+                }
+                $json[$reference] = true;
+            }
+        }
+
+        return new self(
+            $id, $profile['schema'], $profile['user'], $profile['columns'], $endpoint['path'] ?? '',
+            $source->credential_ref, $profile['digest'], Catalog::binding($source), $source->policy,
+            $endpoint, $profile['account_host'] ?? 'localhost', $profile['ca'] ?? null, $analytics, $json,
+        );
+    }
+
+    /** @return array{string, string} Physical schema and relation for an authorized profile key. */
+    public function relation(string $name): array
+    {
+        if (! isset($this->columns[$name])) {
+            throw new RuntimeException;
+        }
+
+        return str_contains($name, '.') ? explode('.', $name, 2) : [$this->schema, $name];
     }
 
     public function verifyCredential(): void
@@ -86,7 +137,7 @@ final readonly class ReaderProfile
     {
         $single = Installation::enabled();
         if ($single) {
-            if ($this->endpoint !== Installation::endpoint('installation')) {
+            if ($this->analytics !== Installation::analytics() || $this->endpoint !== Installation::endpoint('installation')) {
                 throw new RuntimeException;
             }
         } elseif (app()->environment('staging')) {

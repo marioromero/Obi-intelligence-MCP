@@ -45,7 +45,7 @@ final class PrivateImport
         $path = $dir.'/'.$name;
         $stat = @lstat($path);
         if (! $stat || ($stat['mode'] & 0170077) !== 0100000 || $stat['nlink'] !== 1
-            || $stat['size'] > Metadata::MAX_BYTES || $path !== PrivatePath::privateFileWithin($path, $dir)) {
+            || $stat['size'] > Metadata::DOCUMENT_BYTES || $path !== PrivatePath::privateFileWithin($path, $dir)) {
             throw new RuntimeException;
         }
         $handle = @fopen($path, 'rb');
@@ -59,7 +59,7 @@ final class PrivateImport
                     throw new RuntimeException;
                 }
             }
-            $json = stream_get_contents($handle, Metadata::MAX_BYTES + 1);
+            $json = stream_get_contents($handle, Metadata::DOCUMENT_BYTES + 1);
             if (! is_string($json) || strlen($json) !== $stat['size']) {
                 throw new RuntimeException;
             }

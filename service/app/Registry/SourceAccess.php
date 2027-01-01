@@ -69,9 +69,13 @@ final class SourceAccess
                 throw new AuthorizationException;
             }
 
-            if (Installation::enabled() && (count($visible) !== 1 || $visible[0]['code'] !== 'company'
-                || $db->table('obi_sources')->count() !== 1 || $db->table('obi_principals')->count() !== 1)) {
-                throw new AuthorizationException;
+            if (Installation::enabled()) {
+                $pin = Installation::analytics() ? config('analytics.principal') : null;
+                if (count($visible) !== 1 || $visible[0]['code'] !== 'company'
+                    || ($pin !== null && (! is_string($pin) || $principal->id !== $pin || $principal->selected_tenant !== $link->tenant_id))
+                    || ($pin === null && ($db->table('obi_sources')->count() !== 1 || $db->table('obi_principals')->count() !== 1))) {
+                    throw new AuthorizationException;
+                }
             }
             if (PilotMode::enabled()) {
                 $shop = $visible[0]['code'] ?? '';

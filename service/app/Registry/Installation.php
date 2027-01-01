@@ -8,9 +8,16 @@ use RuntimeException;
 
 final class Installation
 {
+    private const ANALYTICS = 'analytics-mariadb-v2';
+
+    public static function analytics(): bool
+    {
+        return config('installation.profile') === self::ANALYTICS && self::enabled();
+    }
+
     public static function enabled(): bool
     {
-        return config('installation.profile') === 'synthetic-mariadb-v1'
+        return in_array(config('installation.profile'), ['synthetic-mariadb-v1', self::ANALYTICS], true)
             && app()->environment('staging') && config('app.debug') === false
             && config('app.url') === OAuthMode::issuer() && OAuthMode::enabled()
             && config('obi.retail_pilot') === null && config('obi.retail_socket') === null
@@ -39,6 +46,30 @@ final class Installation
         return ['mode' => $mode, 'host' => config('installation.host'), 'port' => $port];
     }
 
+    /** @return array<string, list<string>> */
+    public static function columns(): array
+    {
+        $columns = config('installation.columns');
+        $file = config('installation.columns_file');
+        if ($file !== null) {
+            if (! self::analytics() || $columns !== [] || ! is_string($file) || $file === 'reader.json') {
+                throw new RuntimeException;
+            }
+            $raw = PrivateImport::read($file);
+            $columns = json_decode($raw, true, 4, JSON_THROW_ON_ERROR);
+            // Only identifier keys and lists of identifiers are valid. Duplicate keys
+            // would otherwise silently replace an earlier authorization.
+            if (! is_array($columns) || substr_count($raw, ':') !== count($columns)) {
+                throw new RuntimeException;
+            }
+        }
+        if (! is_array($columns) || ! $columns || array_is_list($columns)) {
+            throw new RuntimeException;
+        }
+
+        return $columns;
+    }
+
     public static function profile(string $id): ?array
     {
         if (! self::enabled()) {
@@ -52,11 +83,11 @@ final class Installation
 
         return [
             'schema' => config('installation.schema'), 'user' => config('installation.user'),
-            'columns' => config('installation.columns'), 'credential_ref' => 'reader',
+            'columns' => self::columns(), 'credential_ref' => 'reader',
             'digest' => hash('sha256', PrivateImport::read('reader.json')),
             'account_host' => $host,
             'ca' => config('installation.mode') === 'tls_verify_identity' ? hash('sha256', self::ca()) : null,
-        ];
+        ] + (self::analytics() ? ['profile' => self::ANALYTICS, 'json_columns' => config('installation.json_columns')] : []);
     }
 
     public static function ca(): string

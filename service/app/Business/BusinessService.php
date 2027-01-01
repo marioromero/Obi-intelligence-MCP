@@ -3,6 +3,7 @@
 namespace App\Business;
 
 use App\Context\BusinessContext;
+use App\Context\ContextPage;
 use App\Context\Metadata;
 use App\Context\Section;
 use App\Http\Middleware\AuthenticateMcp;
@@ -64,15 +65,27 @@ final class BusinessService
             if ($source !== null && ! $visible) {
                 throw new AuthorizationException;
             }
-            $context = $this->context->read($request, $source, $section, $args['context_version'] ?? null);
+            $context = $this->context->read($request, $source, Section::All, $args['context_version'] ?? null);
+            $v2 = ($context['schema'] ?? 1) === 2;
+            if ($source !== null && $v2 !== Installation::analytics()) {
+                throw new RuntimeException('CONTEXT_STALE');
+            }
             if ($query) {
-                [$template] = SelectGuard::compile($args['sql'], $context['tables']);
+                if (! $v2 && isset($args['page_offset'])) {
+                    throw new RuntimeException('INVALID_INPUT');
+                }
+                [$template] = SelectGuard::compile($args['sql'], $context['tables'], $v2);
                 $fingerprint = hash('sha256', preg_replace('/[0-9]+/', '?', $template));
-                $result = $this->reader->query($request, $source, $args['context_version'], $args['sql']);
-                $data = $this->envelope($id, $context, $result);
+                $result = $this->reader->query($request, $source, $args['context_version'], $args['sql'], (int) ($args['page_offset'] ?? 0));
+                $data = $this->envelope($id, $context, $result, (int) ($args['page_offset'] ?? 0));
             } else {
-                $data = ['request_id' => $id] + $context;
-                if ($source !== null) {
+                if (! $v2 && $section === Section::Semantics) {
+                    unset($context['tables'],$context['relationships']);
+                } elseif (! $v2 && $section === Section::Structure) {
+                    unset($context['metrics'],$context['dates'],$context['states']);
+                }
+                $data = ['request_id' => $id] + ContextPage::render($context, $args);
+                if ($source !== null && ! $v2) {
                     $data['capabilities'] = ['single_select' => true, 'parameters' => false, 'sql_max_bytes' => 65536, 'content_is_data' => true];
                 }
                 if (strlen(json_encode($data, JSON_THROW_ON_ERROR)) > Metadata::MAX_BYTES) {
@@ -103,12 +116,19 @@ final class BusinessService
 
     private function validate(bool $query, array $args): Section
     {
-        $fields = $query ? ['source_id', 'context_version', 'sql'] : ['source_id', 'section'];
-        if (array_diff(array_keys($args), $fields) || ($query && count($args) !== 3)
-            || (isset($args['section']) && ! isset($args['source_id']))) {
+        $fields = $query ? ['source_id', 'context_version', 'sql', 'page_offset'] : ['source_id', 'section', 'context_version', 'entity', 'topic', 'offset'];
+        if (array_diff(array_keys($args), $fields) || ($query && ! isset($args['source_id'],$args['context_version'],$args['sql']))
+            || ($args && ! isset($args['source_id'])) || (isset($args['offset']) && ! isset($args['context_version']))) {
             throw new RuntimeException('INVALID_INPUT');
         }
         foreach ($args as $key => $value) {
+            if (in_array($key, ['offset', 'page_offset'], true)) {
+                if ((! is_int($value) && ! is_string($value)) || ! preg_match('/\A(?:0|[1-9][0-9]{0,15})\z/', (string) $value)) {
+                    throw new RuntimeException('INVALID_INPUT');
+                }
+
+                continue;
+            }
             if (! is_string($value) || $value === '' || (in_array($key, ['source_id', 'context_version'], true) && ! Str::isUuid($value))) {
                 throw new RuntimeException('INVALID_INPUT');
             }
@@ -117,7 +137,7 @@ final class BusinessService
         return Section::tryFrom($args['section'] ?? 'all') ?? throw new RuntimeException('INVALID_INPUT');
     }
 
-    private function envelope(string $id, array $context, array $result): array
+    private function envelope(string $id, array $context, array $result, int $offset): array
     {
         $out = ['request_id' => $id, 'source_id' => $context['source_id'], 'context_version' => $context['context_version'],
             'executed_at' => now()->utc()->toIso8601String(), 'timezone' => $context['timezone'], 'elapsed_ms' => $result['duration_ms'],
@@ -125,6 +145,22 @@ final class BusinessService
         while (true) {
             $out['row_count'] = count($out['rows']);
             $out['warnings'] = $out['truncated'] ? ['DATA_ONLY', 'PARTIAL_RESULT_REFINE_QUERY'] : ['DATA_ONLY'];
+            if (($context['schema'] ?? 1) === 2) {
+                $out['session_timezone'] = '+00:00';
+                $out['page_offset'] = $offset;
+                $out['next_offset'] = null;
+                if ($out['truncated']) {
+                    if (! $out['rows']) {
+                        throw new RuntimeException('RESULT_LIMIT');
+                    }
+                    if ($result['ordered']) {
+                        $out['next_offset'] = $offset + count($out['rows']);
+                        $out['warnings'] = ['DATA_ONLY', 'PARTIAL_REPEAT_SAME_SQL_WITH_NEXT_OFFSET', 'USE_UNIQUE_ORDER_AND_FIXED_CUTOFF'];
+                    } else {
+                        $out['warnings'] = ['DATA_ONLY', 'PARTIAL_RESTART_WITH_UNIQUE_ORDER_BY'];
+                    }
+                }
+            }
             if (strlen(json_encode($out, JSON_THROW_ON_ERROR)) <= $context['limits']['bytes']) {
                 return $out;
             }

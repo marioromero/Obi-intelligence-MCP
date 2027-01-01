@@ -2,6 +2,7 @@
 
 namespace App\Registry;
 
+use App\Context\Metadata;
 use App\Pilot\PilotMode;
 use App\Pilot\Retail;
 use InvalidArgumentException;
@@ -30,11 +31,31 @@ final class SourceConfig
         foreach (['rows' => 1000, 'seconds' => 5, 'bytes' => 1048576] as $key => $max) {
             self::requireValid(is_int($policy[$key] ?? null) && $policy[$key] > 0 && $policy[$key] <= $max);
         }
+        $analytics = Installation::analytics();
         $views = $policy['allowlist'] ?? null;
-        self::requireValid(is_array($views) && array_is_list($views) && count($views) >= 1 && count($views) <= 100);
+        self::requireValid(is_array($views) && array_is_list($views) && count($views) >= 1 && count($views) <= ($analytics ? 1024 : 100));
+        $seen = [];
         foreach ($views as $view) {
-            self::requireValid(is_string($view) && preg_match('/\A[a-zA-Z_][a-zA-Z0-9_]{0,63}\z/', $view));
+            self::requireValid(is_string($view));
+            if (! $analytics) {
+                self::requireValid((bool) preg_match('/\A[a-zA-Z_][a-zA-Z0-9_]{0,63}\z/', $view));
+
+                continue;
+            }
+            $schema = config('installation.schema');
+            self::requireValid(is_string($schema) && self::businessSchema($schema));
+            [$db, $table] = str_contains($view, '.') ? explode('.', $view, 2) : [$schema, $view];
+            self::requireValid(self::businessSchema($db) && Metadata::safeName($table));
+            $physical = strtolower($db.'.'.$table);
+            self::requireValid(! isset($seen[$physical]));
+            $seen[$physical] = true;
         }
+    }
+
+    private static function businessSchema(string $schema): bool
+    {
+        return Metadata::safeName($schema)
+            && ! in_array(strtolower($schema), ['mysql', 'sys', 'information_schema', 'performance_schema', 'mariadb_schema'], true);
     }
 
     private static function endpoint(array $endpoint): void

@@ -55,7 +55,14 @@ final class BusinessContext
                     && ($row->document !== (PilotMode::memory() ? Retail::memoryDocument() : Retail::document()) || $source->policy !== Retail::POLICY)) {
                     throw new RuntimeException;
                 }
-                $doc = Metadata::parse($row->document, $source->policy['allowlist']);
+                // Only the immutable parse result can be reused in this request.
+                // Authorization, expiry, active version and binding are always rechecked.
+                $cacheKey = self::class.'.'.hash('sha256', serialize([$row->version, $source->policy['allowlist'], $row->document]));
+                $doc = $request->attributes->get($cacheKey);
+                if (! $doc instanceof \stdClass) {
+                    $doc = Metadata::parse($row->document, $source->policy['allowlist']);
+                    $request->attributes->set($cacheKey, $doc);
+                }
             } catch (Throwable) {
                 throw new RuntimeException('CONTEXT_STALE');
             }
@@ -76,6 +83,15 @@ final class BusinessContext
                 $out['metrics'] = $doc->metrics;
                 $out['states'] = $doc->states;
                 $out['dates'] = $doc->dates;
+            }
+
+            if ($doc->schema === 2) {
+                $out['schema'] = 2;
+                if ($section !== Section::Structure) {
+                    $out['topics'] = $doc->topics;
+                }
+
+                return $out;
             }
 
             return $this->bounded($out);

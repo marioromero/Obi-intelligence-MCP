@@ -33,6 +33,10 @@ trait RetailScenarios
             }
         }
         if (! $code) {
+            if (isset($args['page_offset'])) {
+                $this->assertSame($rest['page_offset'], $mcp['page_offset']);
+                $this->assertSame($rest['next_offset'], $mcp['next_offset']);
+            }
             foreach (['rows', 'columns', 'row_count', 'truncated', 'warnings', 'context_version', 'source_id'] as $field) {
                 $this->assertSame($rest[$field], $mcp[$field]);
             }

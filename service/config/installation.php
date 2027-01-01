@@ -10,4 +10,8 @@ return [
     'schema' => env('OBI_DB_SCHEMA'),
     'user' => env('OBI_DB_USER'),
     'columns' => json_decode((string) env('OBI_DB_COLUMNS', '{}'), true),
+    // Optional private JSON map for installations too large for a single environment variable.
+    'columns_file' => env('OBI_DB_COLUMNS_FILE'),
+    // MariaDB exposes JSON as LONGTEXT when the reader cannot see CHECK constraints.
+    'json_columns' => json_decode((string) env('OBI_DB_JSON_COLUMNS', '[]'), true),
 ];

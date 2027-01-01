@@ -39,6 +39,23 @@ final class Catalog
         return hash('sha256', json_encode($binding, JSON_THROW_ON_ERROR));
     }
 
+    private static function checkedDocument(string $json, stdClass $source): void
+    {
+        $doc = Metadata::parse($json, $source->policy['allowlist']);
+        if (($doc->schema === 2) !== Installation::analytics()) {
+            throw new RuntimeException('INVALID_CONTEXT');
+        }
+        if ($doc->schema === 2) {
+            $shape = [];
+            foreach ($doc->tables as $table) {
+                $shape[$table->name] = array_column($table->columns, 'name');
+            }
+            if ($shape !== Installation::columns()) {
+                throw new RuntimeException('INVALID_CONTEXT');
+            }
+        }
+    }
+
     public function manage(string $action, string $id, ?string $file = null): string
     {
         if (! Str::isUuid($id)) {
@@ -53,7 +70,7 @@ final class Catalog
             $records = $db->table('obi_contexts');
             if ($action === 'import') {
                 $source = self::source($db, $id);
-                Metadata::parse($json, $source->policy['allowlist']);
+                self::checkedDocument($json, $source);
                 $version = (string) Str::uuid();
                 $records->insert(['version' => $version, 'source_id' => $id, 'binding' => self::binding($source),
                     'document' => $json, 'created_at' => $now]);
@@ -70,7 +87,7 @@ final class Catalog
                 if (! hash_equals($row->binding, self::binding($source))) {
                     throw new RuntimeException;
                 }
-                Metadata::parse($row->document, $source->policy['allowlist']);
+                self::checkedDocument($row->document, $source);
                 if ($action === 'review') {
                     return $row->source_id.' '.$row->state.' '.hash('sha256', $row->document);
                 }
