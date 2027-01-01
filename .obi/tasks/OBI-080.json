@@ -1,7 +1,7 @@
 {
   "id": "OBI-080",
   "status": "APPROVED",
-  "base": "83ccd827b8cee2598ab142bf0b1e8faf1a0ac33e",
+  "base": "ebec82e65da57587692e15bfbd59cc6070e43bc3",
   "branch": "obi/OBI-080",
   "issue": null,
   "allowed_paths": [
@@ -15,6 +15,8 @@
     "Aplicar D20. Descubrimiento del modelo empresarial completo habilitado, relaciones y diccionario por tema o entidad, con versión. Separar evidencia de metadatos físicos, interpretación del código y aspectos no comprobados. Sin estructuras del cliente en Git.",
     "Mantener dos herramientas y REST. Admitir detalle identificable autorizado y agregados, uniones entre esquemas del mismo servidor, vistas, expresiones, consultas anidadas, CTE y ventanas. Verificar cada rama, nombre y función con denegación por defecto. Conservar OAuth, aislamiento y lector dedicado de privilegios efectivos mínimos.",
     "Permitir recorrer resultados y contexto por lotes con orden reproducible, continuidad explícita y metadatos de procedencia. Denegar escrituras, secretos técnicos y efectos laterales. Probar catálogos anteriores, MariaDB aislada y ambos transportes con muestras independientes del cliente.",
-    "Antes del cierre, contrastar consultas naturales sin precargar SQL desde el cliente real contra referencias privadas al mismo corte, incluidas granularidad, detalle, cohortes, importes y fechas. Documentar ausencias y supuestos. Mantener evidencia pública sanitizada y autorización específica de despliegue."
+    "Antes del cierre, contrastar consultas naturales sin precargar SQL desde el cliente real contra referencias privadas al mismo corte, incluidas granularidad, detalle, cohortes, importes y fechas. Documentar ausencias y supuestos. Mantener evidencia pública sanitizada y autorización específica de despliegue.",
+    "D21. Preservar el modo por columnas y su vinculación histórica. Incorporar selección privada explícita por esquema para analítica v2, vinculada al contexto y sin fallback. Verificar identidad, host, PUBLIC, transporte y SELECT exactos. Denegar comodines efectivos, permisos adicionales, roles y escritura.",
+    "Probar en MariaDB la proyección de tablas y vistas con permisos físicos de esquema. Cubrir campos omitidos, alias, JSON, CTE, subconsultas, uniones y páginas. Mantener el contrato de dos herramientas. Documentar el riesgo de acceso físico adicional y la separación del catálogo."
   ]
 }
