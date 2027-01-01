@@ -4,10 +4,10 @@
   "repository": "marioromero/Obi-intelligence-MCP",
   "default_branch": "main",
   "phase": "INTEGRATION",
-  "status": "BLOCKED",
-  "next_actor": "OWNER",
-  "next_action": "OBI-080 · Solicitar al administrador MariaDB del hosting la ejecución del archivo privado OBI080_SELECT.sql sobre el lector local ya creado. No ampliar permisos ni cambiar la clave.",
-  "active_task": null,
+  "status": "ACTIVE",
+  "next_actor": "OC",
+  "next_action": "OBI-080 · Implementar D21 en el lector v2. Comprobar el alcance de los dos modos con MariaDB antes de configurar el lector dedicado y continuar la activación autorizada.",
+  "active_task": "OBI-080",
   "completed": [
     "OBI-000",
     "OBI-010",
@@ -831,12 +831,12 @@
       "tracking": "813 segundos entre commit de control #26 y merge #28 según Git. Sin reintentos de CI de producto. Minutos activos del propietario no medidos."
     },
     "OBI-080": {
-      "status": "READER_CREATED_AWAITING_COLUMN_GRANTS",
+      "status": "SCHEMA_READER_DISPATCH",
       "handoff": "service/docs/handoffs/OBI-080.md",
       "real_access": true,
       "deployment": false,
       "authorization": "El propietario entregó OBI-080_Activar_Fuente_Real_y_Validar.md. Autoriza la cuenta lectora exclusiva, SELECT por columna, publicación compatible en el subdominio existente, contexto privado 0.4 y aceptación real en la cuenta autorizada. Mantener identidad OAuth, aislamiento y reversión. Sin alterar CRM, sus cuentas, datos, esquemas o infraestructura. Incluye corrección equivalente de OBI-080 solo tras revisión y CI del SHA sustituto.",
-      "phase_review": "PRIVATE_HOST_PREFLIGHT",
+      "phase_review": "D21",
       "live_metadata": "DIRECT_READ_ONLY_AND_RECONCILED",
       "draft": "PRIVATE_V0.4_STAGED_VALIDATED_NOT_ACTIVE",
       "product_changed": true,
@@ -852,7 +852,7 @@
       "access_channel": "CPANEL_TERMINAL_AND_PHPMYADMIN",
       "obi_real_source_active": false,
       "direct_database_access": true,
-      "scope": "D20",
+      "scope": "D20+D21",
       "inventory_location": "Paquete privado OBI-080 revisión 0.4 en los archivos del propietario. La configuración operativa se mantiene fuera del repositorio. La copia privada no es una instalación.",
       "functional_acceptance": "SOURCE_REFERENCE_MATCHED_REAL_OBI_PENDING_GRANTS_AND_DEPLOYMENT",
       "control_pr": 31,
@@ -1081,6 +1081,49 @@
           ],
           "tree_verified": true,
           "tree": "11eab6caa8f85ce993143c0d3a951802f3549345"
+        },
+        {
+          "pr": 36,
+          "stage": "READER_PREFLIGHT",
+          "base": "2d8b7969df882ec09b7f5eb4cf25039cc31070bc",
+          "head": "9843fd406b8e1263791e821058d68ed7e03327f0",
+          "merge": "ebec82e65da57587692e15bfbd59cc6070e43bc3",
+          "pr_runs": [
+            [
+              "verify",
+              "success",
+              53078384608
+            ],
+            [
+              "service",
+              "success",
+              53078384604
+            ],
+            [
+              "MariaDB 11.8 synthetic integration",
+              "success",
+              53078384604
+            ]
+          ],
+          "main_runs": [
+            [
+              "service",
+              "success",
+              53078495589
+            ],
+            [
+              "MariaDB 11.8 synthetic integration",
+              "success",
+              53078495589
+            ],
+            [
+              "verify",
+              "success",
+              53078495593
+            ]
+          ],
+          "tree_verified": true,
+          "tree": "0aac22ac26ef1838b71a69333b2d8a995e43ecee"
         }
       ],
       "local": "PHP 8.4.27. validate, 5 pruebas de harness, scope y verify en el candidato exacto. Lint, Pint, composer validate --strict y plataforma correctos. Transporte con socket en CI. MariaDB 11.8.9 local sin red para pruebas de sintaxis sobre vistas vacías.",
@@ -1091,9 +1134,9 @@
         "result": "La prueba de tamaño del lector detectó que el indicador de orden se agregaba después de contar bytes. Corrección limitada al lector. Se conserva la prueba original. Ningún merge del candidato fallido."
       },
       "tracking": "Un ciclo de corrección de CI en producto. 1280 segundos entre el candidato D20 y la integración de producto según Git. Minutos activos del propietario no medidos.",
-      "limitations": "El lector autentica con USAGE solamente. MariaDB devuelve 1142 ante una proyección sin filas. La sesión de administración del panel no puede delegar SELECT a nivel global, de esquema, tabla ni columna. La interfaz UAPI ofrece asignación por base, incompatible con el perfil. El servicio público sigue en el piloto.",
+      "limitations": "El lector dedicado autentica con USAGE. La preparación aislada anterior sigue sin publicar. El permiso por esquema da al lector técnico visibilidad adicional fuera de OBI. El perfil y el compilador limitan la proyección del cliente. Credencial solo en servidor, sin ampliación automática de permisos.",
       "remaining": [
-        "Tras la intervención del hosting comprobar la identidad local, USAGE, concesiones exactas por columna, PUBLIC, vistas y comparación efectiva mediante obi:structure. Mantener la fuente real sin publicar si hay diferencias.",
+        "Tras integrar el ajuste y comprobar CI, otorgar solo SELECT en los esquemas elegidos mediante cPanel. Comprobar identidad, grants exactos, PUBLIC y proyección con el lector real. Comparar obi:structure antes de activar.",
         "Actualizar respaldo consistente al abrir la ventana. El candidato usa una copia aislada del control. Antes de conmutar enlazar al control vigente y verificar revocaciones, identidad y configuración. Importar, revisar, aprobar y activar la versión exacta. Preservar la ruta de retorno.",
         "Verificar autenticación, denegaciones y catálogo real. Actualizar las firmas una vez y validar preguntas naturales y paginación contra el mismo corte en un chat nuevo. Mantener la etapa abierta hasta la aceptación."
       ],
@@ -1108,7 +1151,8 @@
         "candidate": "Comprobados archivo de entrega, manifiesto, dependencias fijadas, plataforma PHP 8.3, arranque aislado y lectura del catálogo v2 en el hosting. Directorio privado separado de las raíces web y credencial generada únicamente en el servidor.",
         "reader": "Cuenta dedicada local creada mediante UAPI. Autenticación por socket comprobada en MariaDB 11.4. Acceso a datos denegado. Script de SELECT por columna derivado de la selección privada y comparado antes de entregar. Ningún permiso amplio concedido.",
         "public_probe": "Petición MCP anónima rechazada con HTTP 401 en la versión anterior. La consulta autenticada de fuentes muestra únicamente el piloto. Sin aceptación empresarial por MCP."
-      }
+      },
+      "reader_authorization": "OBI-080_Compatibilidad_cPanel_Solo_SELECT.md sustituye la dependencia de concesiones por columna en este alojamiento. El propietario autoriza el modo estándar en los esquemas del perfil, el lector ya creado y la continuidad de la publicación aprobada con el candidato equivalente integrado y verificado. No cambiar cuentas de la aplicación, infraestructura o datos."
     }
   },
   "infrastructure_policy": {
